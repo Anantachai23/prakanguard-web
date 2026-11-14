@@ -2228,16 +2228,36 @@ body.sidebar-open-lock {
 /* ==========================================================================
    Mobile Bottom Navigation Bar — Strictly Hidden on Desktop (> 768px)
    ========================================================================== */
-.admin-mobile-bottom-nav {
+.admin-mobile-bottom-nav,
+#admin-mobile-bottom-nav {
   display: none !important;
+}
+
+@media (min-width: 769px) {
+  .admin-mobile-bottom-nav,
+  #admin-mobile-bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
 }
 
 .admin-mobile-nav-item {
   all: unset;
-  box-sizing: border-box;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  box-sizing: border-box !important;
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
+  box-shadow: none !important;
   outline: none !important;
+  color: var(--text-muted);
+  cursor: pointer;
 }
 
 .login-admin-only-badge {

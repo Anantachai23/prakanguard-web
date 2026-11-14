@@ -1,5 +1,5 @@
 // PrakanGuard Service Worker — Offline Resilience & Asset Caching
-const CACHE_NAME = 'prakanguard-cache-v1';
+const CACHE_NAME = 'prakanguard-cache-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -50,6 +50,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Bypass external map tile services completely (Google Maps, Esri, OSM)
+  // Ensures map tiles load natively from network or native browser cache,
+  // preventing Service Worker fallback from ever returning logo.png as a map tile!
+  if (
+    url.hostname.includes('google.com') ||
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('arcgisonline.com') ||
+    url.hostname.includes('openstreetmap.org') ||
+    url.pathname.includes('/vt/lyrs=') ||
+    url.pathname.includes('/MapServer/tile/')
+  ) {
+    return;
+  }
+
   // Network first with cache fallback for HTML navigation
   if (event.request.mode === 'navigate') {
     event.respondWith(
@@ -79,8 +93,11 @@ self.addEventListener('fetch', (event) => {
         });
         return response;
       }).catch(() => {
-        // Return offline fallback if available
-        return caches.match('/logo.png');
+        // Return offline fallback only for same-origin static assets
+        if (url.origin === self.location.origin) {
+          return caches.match(event.request);
+        }
+        return new Response('', { status: 408, statusText: 'Offline' });
       });
     })
   );
