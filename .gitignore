@@ -161,3 +161,7 @@ admin/data/*.json
 *.secret
 *.credentials
 secrets/
+
+# Confidential Audit Reports and PDFs (Local Private Reading Only)
+*.pdf
+scratch/
