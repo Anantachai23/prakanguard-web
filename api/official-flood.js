@@ -276,14 +276,32 @@ function computeVersionStamp(floodPoints, weather) {
   return crypto.createHash('sha256').update(raw).digest('hex').substring(0, 16);
 }
 
+function getCorsOrigin(req) {
+  const origin = (req.headers && (req.headers.origin || req.headers.Origin)) || '';
+  const allowed = [
+    'https://prakanguard-web.vercel.app',
+    'https://prakanguard.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3000'
+  ];
+  if (allowed.includes(origin) || /^https:\/\/prakanguard[a-z0-9-]*\.vercel\.app$/i.test(origin)) {
+    return origin;
+  }
+  return 'https://prakanguard-web.vercel.app';
+}
+
 /**
  * Main API Route Handler
  */
 export default async function handler(req, res) {
+  const safeOrigin = getCorsOrigin(req);
   const headers = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': safeOrigin,
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin',
     'Content-Type': 'application/json; charset=utf-8'
   };
 
@@ -361,7 +379,7 @@ export default async function handler(req, res) {
     const fallbackPayload = cacheStore.data || {
       status: 'error',
       version: 'fallback-0000',
-      message: error.message || 'Official feed unavailable',
+      message: 'ข้อมูลโทรมาตรระดับน้ำทางการไม่พร้อมใช้งานชั่วคราว',
       floodPoints: [],
       weather: { districts: {} }
     };

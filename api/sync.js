@@ -231,15 +231,33 @@ async function fetchDistrictsWeather() {
   };
 }
 
+function getCorsOrigin(req) {
+  const origin = (req.headers && (req.headers.origin || req.headers.Origin)) || '';
+  const allowed = [
+    'https://prakanguard-web.vercel.app',
+    'https://prakanguard.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3000'
+  ];
+  if (allowed.includes(origin) || /^https:\/\/prakanguard[a-z0-9-]*\.vercel\.app$/i.test(origin)) {
+    return origin;
+  }
+  return 'https://prakanguard-web.vercel.app';
+}
+
 /**
  * Main Controller Handler (Vercel Serverless Function & Standalone HTTP)
  */
 export default async function handler(req, res) {
-  // CORS Headers
+  const safeOrigin = getCorsOrigin(req);
+  // Hardened Dynamic CORS Headers
   const headers = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': safeOrigin,
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin',
     'Content-Type': 'application/json; charset=utf-8'
   };
 
@@ -313,7 +331,7 @@ export default async function handler(req, res) {
   } catch (error) {
     const fallbackPayload = memoryCache.data || {
       status: 'error',
-      message: error.message || 'Sync error',
+      message: 'บริการข้อมูลอุทกภัยชั่วคราวขัดข้อง กรุณาลองใหม่อีกครั้ง',
       floodPoints: [],
       weather: { districts: {}, summary: {} }
     };

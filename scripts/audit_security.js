@@ -83,6 +83,7 @@ try {
     assertCheck('Header Permissions-Policy present', headerKeys.includes('Permissions-Policy'));
     assertCheck('Header Strict-Transport-Security (HSTS) present', headerKeys.includes('Strict-Transport-Security'));
     assertCheck('Header Cross-Origin-Opener-Policy present', headerKeys.includes('Cross-Origin-Opener-Policy'));
+    assertCheck('Header Content-Security-Policy (CSP) present', headerKeys.includes('Content-Security-Policy'));
   }
 } catch (e) {
   assertCheck('Read vercel.json headers', false, e.message);
@@ -123,6 +124,16 @@ try {
   assertCheck('Public report fetch excludes citizen phone numbers for anonymous users', cloudSyncCode.includes('REPORT_PUBLIC_SELECT_COLS') && !cloudSyncCode.match(/REPORT_PUBLIC_SELECT_COLS\s*=\s*['"][^'"]*phone/));
   assertCheck('Admin action publisher enforces session token verification', cloudSyncCode.includes('verifyAdminSessionToken()'));
   assertCheck('Vite build plugin isolates admin static assets (no data/server leak)', viteConfigCode.includes("copyDirSync(assetsSrc, resolve(dest, 'assets'))") && !fs.existsSync(path.join(ROOT_DIR, 'dist/admin/data')) && !fs.existsSync(path.join(ROOT_DIR, 'dist/admin/server')));
+
+  const secServiceCode = fs.readFileSync(path.join(ROOT_DIR, 'src/services/securityService.js'), 'utf8');
+  const swCode = fs.readFileSync(path.join(ROOT_DIR, 'public/sw.js'), 'utf8');
+  const adminHtmlCode = fs.readFileSync(path.join(ROOT_DIR, 'admin/index.html'), 'utf8');
+  const apiSyncCode = fs.readFileSync(path.join(ROOT_DIR, 'api/sync.js'), 'utf8');
+
+  assertCheck('Base64 photo payload size limiter active (max 700KB)', secServiceCode.includes('700000'));
+  assertCheck('Service Worker supports secure logout cache flush', swCode.includes('LOGOUT_CLEAR_CACHE'));
+  assertCheck('Subresource Integrity (SRI) enabled on Leaflet CDN', adminHtmlCode.includes('integrity="sha256-'));
+  assertCheck('API CORS dynamic origin protection enabled', apiSyncCode.includes('getCorsOrigin') && !apiSyncCode.includes("'Access-Control-Allow-Origin': '*'"));
 } catch (e) {
   assertCheck('Privacy & secret verification checks', false, e.message);
 }

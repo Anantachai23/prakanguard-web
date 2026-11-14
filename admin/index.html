@@ -11,11 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Leaflet & Chart Libraries (CDN with Local Fallback) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <!-- Leaflet & Chart Libraries (CDN with SRI & Local Fallback) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="./assets/css/admin.css?v=20261030_2">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="./assets/css/admin.css?v=20261114_1">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script>
     if (typeof L === 'undefined') {
       document.write('<script src="./assets/vendor/leaflet/leaflet.js"><\/script>');
@@ -141,7 +141,7 @@
       try {
         var s = JSON.parse(sessionStorage.getItem('pg_admin_session_v2') || 'null');
         var TTL = 12 * 60 * 60 * 1000;
-        if (s && s.ts && (Date.now() - s.ts < TTL)) {
+        if (s && s.ts && s.username && (s.username === 'admin_prakanguard01' || s.username === 'admin_prakanguard02') && (Date.now() - s.ts < TTL)) {
           document.documentElement.classList.add('admin-authenticated');
         }
       } catch(e) {}
@@ -264,7 +264,10 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-label">ศูนย์ปฏิบัติการ (OPERATIONS)</div>
+        <div class="nav-label">
+          <span class="nav-label-dot" style="background: var(--primary);"></span>
+          <span>ศูนย์ปฏิบัติการและเหตุการณ์ (COMMAND OPERATIONS)</span>
+        </div>
         <a class="nav-item active" data-tab="overview">
           <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
           <span>ภาพรวมศูนย์ปฏิบัติการ</span>
@@ -276,25 +279,33 @@
         </a>
         <a class="nav-item" data-tab="stations">
           <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>สถานีตรวจวัดหลัก 30 จุด</span>
+          <span>สถานีโทรมาตรหลัก 30 จุด</span>
           <span id="badge-stations-count" class="nav-badge">30</span>
         </a>
+        <a class="nav-item" data-tab="announcements">
+          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          <span>ประกาศเตือนภัยพิบัติ</span>
+        </a>
+
+        <div class="nav-label" style="margin-top: 14px;">
+          <span class="nav-label-dot" style="background: var(--success);"></span>
+          <span>บริการประชาชนและภาคสนาม (CIVIC SERVICE & FIELD)</span>
+        </div>
         <a class="nav-item" data-tab="feedback">
           <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>ข้อเสนอแนะประชาชน</span>
           <span id="badge-feedback-count" class="nav-badge">0</span>
         </a>
-        <a class="nav-item" data-tab="announcements">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-          <span>ประกาศแจ้งเตือนภัย</span>
-        </a>
-
-        <div class="nav-label" style="margin-top: 12px;">ระบบและธรรมาภิบาล (GOVERNANCE)</div>
         <a class="nav-item" data-tab="visitors">
           <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>ผู้เข้าใช้งานสด</span>
+          <span>ติดตามผู้ใช้งานสด</span>
           <span id="badge-visitors-count" class="nav-badge">0</span>
         </a>
+
+        <div class="nav-label" style="margin-top: 14px;">
+          <span class="nav-label-dot" style="background: var(--warning);"></span>
+          <span>ความมั่นคงปลอดภัยและระบบ (GOVERNANCE & SECURITY)</span>
+        </div>
         <a class="nav-item" data-tab="logins">
           <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>ประวัติเข้าใช้งานแอดมิน</span>
@@ -306,10 +317,10 @@
         </a>
         <a class="nav-item" data-tab="supabase">
           <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
-          <span>ฐานข้อมูลระบบ (DB)</span>
+          <span>ฐานข้อมูลคลาวด์ (DB)</span>
         </a>
         <a class="nav-item" data-tab="settings">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>ตั้งค่าและสำรองข้อมูล</span>
         </a>
       </nav>
@@ -1235,7 +1246,7 @@
               </div>
             </div>
 
-            <form id="form-supabase-config" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: flex-end;">
+            <form id="form-supabase-config" class="sp-config-form-grid">
               <div class="form-group" style="margin: 0;">
                 <label class="form-label" for="input-sp-custom-url" style="font-size: 12px; font-weight: 600;">Supabase Project URL</label>
                 <input type="url" id="input-sp-custom-url" class="form-input" placeholder="https://xxxxxxxxxxxx.supabase.co" required style="font-family: var(--font-mono); font-size: 12.5px;">

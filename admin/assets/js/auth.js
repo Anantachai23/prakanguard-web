@@ -118,7 +118,8 @@ export function adminDeviceLabel() {
 export function currentAdmin() {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-    if (!s || Date.now() - s.ts > SESSION_TTL_MS) return null;
+    if (!s || !s.username || !s.ts || Date.now() - s.ts > SESSION_TTL_MS) return null;
+    if (s.username !== 'admin_prakanguard01' && s.username !== 'admin_prakanguard02') return null;
     return s;
   } catch {
     return null;
@@ -247,6 +248,11 @@ export async function logout() {
   stopHeartbeat();
   sessionStorage.removeItem(KEY);
   setAdminToken(null);
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller) {
+    try {
+      navigator.serviceWorker.controller.postMessage({ type: 'LOGOUT_CLEAR_CACHE' });
+    } catch (_) {}
+  }
   if (s && s.loginId) await endAdminSession(s.loginId);
 }
 

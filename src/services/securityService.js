@@ -83,8 +83,12 @@ export function sanitizeUrl(url) {
     return trimmed;
   }
 
-  // อนุญาต base64 รูปภาพ
+  // อนุญาต base64 รูปภาพ (จำกัดขนาดไม่เกิน 700KB เพื่อป้องกัน Payload Stuffing / Storage Denial of Service)
   if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) {
+    if (trimmed.length > 700000) {
+      recordSecurityEvent('OVERSIZED_BASE64_PHOTO', `รูปภาพ Base64 มีขนาดเกินพิกัดความปลอดภัย (${Math.round(trimmed.length / 1024)} KB)`);
+      return null;
+    }
     return trimmed;
   }
 

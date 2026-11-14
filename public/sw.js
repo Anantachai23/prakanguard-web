@@ -27,6 +27,17 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Cache Flush Signal for Secure Logout
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'LOGOUT_CLEAR_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) => {
+        return Promise.all(keys.map((key) => caches.delete(key)));
+      })
+    );
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 

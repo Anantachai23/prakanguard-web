@@ -5,10 +5,21 @@
 export const DEFAULT_SUPABASE_URL = 'https://uyszfmcumloxwuojmndy.supabase.co';
 export const DEFAULT_SUPABASE_KEY = 'sb_publishable_Y73zrfwvP8NnXyjJ5q6bSA_xYqU0jF7';
 
+const ALLOWED_SUPABASE_DOMAIN = /^https:\/\/[a-z0-9_-]+\.supabase\.co$/i;
+const ALLOWED_KEY_FORMAT = /^sb_publishable_[A-Za-z0-9_-]{20,}$/;
+
 export function getSupabaseUrl() {
   if (typeof localStorage !== 'undefined') {
     const custom = localStorage.getItem('pg_supabase_url');
-    if (custom && custom.trim().startsWith('http')) return custom.trim().replace(/\/+$/, '');
+    if (custom && custom.trim()) {
+      const cleanUrl = custom.trim().replace(/\/+$/, '');
+      if (ALLOWED_SUPABASE_DOMAIN.test(cleanUrl)) {
+        return cleanUrl;
+      } else {
+        console.warn('[Security Shield] Rejected unverified Supabase URL from localStorage:', cleanUrl);
+        localStorage.removeItem('pg_supabase_url');
+      }
+    }
   }
   return DEFAULT_SUPABASE_URL;
 }
@@ -16,15 +27,37 @@ export function getSupabaseUrl() {
 export function getSupabaseKey() {
   if (typeof localStorage !== 'undefined') {
     const custom = localStorage.getItem('pg_supabase_key');
-    if (custom && custom.trim()) return custom.trim();
+    if (custom && custom.trim()) {
+      const cleanKey = custom.trim();
+      if (ALLOWED_KEY_FORMAT.test(cleanKey) || cleanKey === DEFAULT_SUPABASE_KEY) {
+        return cleanKey;
+      } else {
+        console.warn('[Security Shield] Rejected unverified Supabase Key format from localStorage');
+        localStorage.removeItem('pg_supabase_key');
+      }
+    }
   }
   return DEFAULT_SUPABASE_KEY;
 }
 
 export function setCustomSupabaseConfig(url, key) {
   if (typeof localStorage !== 'undefined') {
-    if (url && url.trim()) localStorage.setItem('pg_supabase_url', url.trim().replace(/\/+$/, ''));
-    if (key && key.trim()) localStorage.setItem('pg_supabase_key', key.trim());
+    if (url && url.trim()) {
+      const cleanUrl = url.trim().replace(/\/+$/, '');
+      if (ALLOWED_SUPABASE_DOMAIN.test(cleanUrl)) {
+        localStorage.setItem('pg_supabase_url', cleanUrl);
+      } else {
+        throw new Error('URL ไม่ถูกต้อง ต้องเป็นโดเมน https://*.supabase.co เท่านั้น');
+      }
+    }
+    if (key && key.trim()) {
+      const cleanKey = key.trim();
+      if (ALLOWED_KEY_FORMAT.test(cleanKey) || cleanKey === DEFAULT_SUPABASE_KEY) {
+        localStorage.setItem('pg_supabase_key', cleanKey);
+      } else {
+        throw new Error('Key ไม่ถูกต้อง รูปแบบต้องขึ้นต้นด้วย sb_publishable_');
+      }
+    }
   }
 }
 
