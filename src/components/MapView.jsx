@@ -430,10 +430,10 @@ export default function MapView({
         }
       };
     }
-    // Default: Google Roadmap (ถนน) — เมื่อเป็นธีมสีดำ จะถูกปรับฟิลเตอร์ที่ tilePane อัตโนมัติ โดยไม่ต้องโหลดภาพใหม่
+    // Default: Google Roadmap (ถนน) — fallback เป็น /logo.png ตราสัญลักษณ์มาสคอตน้ำท่วมสมุทรปราการอันเป็นเอกลักษณ์ดั้งเดิม
     return {
       url: 'https://mt{s}.google.com/vt/lyrs=m&hl=th&x={x}&y={y}&z={z}',
-      fallbackUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      fallbackUrl: '/logo.png',
       options: {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 20,
