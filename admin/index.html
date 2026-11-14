@@ -27,8 +27,12 @@
   <style>
     #app-shell { display: none !important; }
     #login-wall { display: flex !important; }
+    .admin-mobile-bottom-nav { display: none !important; }
     html.admin-authenticated #app-shell { display: flex !important; }
     html.admin-authenticated #login-wall { display: none !important; }
+    @media (max-width: 768px) {
+      html.admin-authenticated .admin-mobile-bottom-nav { display: flex !important; }
+    }
 
     /* Native OS Hardware Water Droplet Cursor Guard (Ensures cursor is ALWAYS visible) */
     @media (hover: hover) and (pointer: fine) {
@@ -151,29 +155,30 @@
 <body>
 
   <!-- =========================================================================
-       1. OFFICIAL ENTERPRISE LOGIN WALL
+       1. OFFICIAL ENTERPRISE LOGIN WALL (MINIMAL & SECURE)
        ========================================================================= -->
   <div id="login-wall">
     <div class="login-wrapper">
       
       <div class="login-card-clean">
         <!-- Institutional Crest Header -->
-        <div class="login-official-header">
+        <div class="login-official-header" style="text-align: center; justify-content: center; flex-direction: column; align-items: center; gap: 8px;">
           <div class="login-brand-logo-wrap">
-            <img src="./assets/img/logo.png" alt="PrakanGuard Emblem" class="login-brand-logo" width="48" height="48">
+            <img src="./assets/img/logo.png" alt="PrakanGuard" class="login-brand-logo" width="48" height="48">
           </div>
-          <div class="login-brand-text">
-            <div class="login-brand-org">ศูนย์ปฏิบัติการข้อมูลอุทกภัย จังหวัดสมุทรปราการ</div>
-            <h1 class="login-brand-title">PrakanGuard Admin Console</h1>
-            <p class="login-subtitle">ระบบบริหารจัดการข้อมูลสารสนเทศและการแจ้งเตือนภัยสำหรับเจ้าหน้าที่</p>
+          <div class="login-brand-text" style="text-align: center;">
+            <h1 class="login-brand-title" style="font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 0; color: #f8fafc;">PrakanGuard Samutprakan</h1>
+            <div class="login-admin-only-badge" style="display: inline-block; margin-top: 6px; color: #ef4444; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;">
+              Admin Only
+            </div>
           </div>
         </div>
 
-        <div id="login-error" class="login-error"></div>
+        <div id="login-error" class="login-error" style="display: none;"></div>
 
-        <form id="login-form" autocomplete="on" method="post" action="#">
+        <form id="login-form" autocomplete="on" method="post" action="#" style="margin-top: 18px;">
           <div class="floating-input-group">
-            <label class="floating-label" for="login-username">รหัสผู้ดูแลระบบ (Administrator ID)</label>
+            <label class="floating-label" for="login-username">User</label>
             <div class="floating-input-box">
               <svg class="floating-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <input 
@@ -181,7 +186,7 @@
                 id="login-username" 
                 name="username" 
                 class="floating-input-field" 
-                placeholder="ระบุชื่อบัญชีผู้ดูแลระบบ" 
+                placeholder="User" 
                 autocomplete="username" 
                 required
                 value=""
@@ -190,7 +195,7 @@
           </div>
 
           <div class="floating-input-group">
-            <label class="floating-label" for="login-password">รหัสผ่านยืนยันตัวตน (Password)</label>
+            <label class="floating-label" for="login-password">Password</label>
             <div class="floating-input-box">
               <svg class="floating-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               <input 
@@ -198,35 +203,22 @@
                 id="login-password" 
                 name="password" 
                 class="floating-input-field" 
-                placeholder="ระบุรหัสผ่านเข้าสู่ระบบ" 
+                placeholder="Password" 
                 autocomplete="current-password" 
                 required
                 value=""
               >
-              <button type="button" id="btn-toggle-login-pass" class="toggle-pass-btn" title="แสดง/ซ่อนรหัสผ่าน">
+              <button type="button" id="btn-toggle-login-pass" class="toggle-pass-btn" title="Show / Hide Password">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
           </div>
 
-          <div class="login-options-row">
-            <label class="remember-checkbox-label">
-              <input type="checkbox" id="login-remember-me" checked>
-              <span class="checkbox-custom"></span>
-              <span>คงสถานะเซสชันการทำงาน (12 ชั่วโมง)</span>
-            </label>
-          </div>
-
-          <button type="submit" id="btn-login-submit" class="split-login-btn">
-            <span>ยืนยันตัวตนเข้าสู่ระบบ</span>
+          <button type="submit" id="btn-login-submit" class="split-login-btn" style="margin-top: 18px;">
+            <span>Sign In</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
         </form>
-
-        <div class="login-official-footer">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>สงวนสิทธิ์เฉพาะเจ้าหน้าที่ผู้ได้รับมอบหมาย ระบบบันทึกประวัติการเข้าถึงข้อมูลตามมาตรฐานความมั่นคงปลอดภัย</span>
-        </div>
       </div>
     </div>
   </div>

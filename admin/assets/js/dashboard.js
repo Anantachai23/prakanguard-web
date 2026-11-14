@@ -269,27 +269,27 @@ async function handleLoginSubmit(e) {
 
   if (!u || !p) {
     if (errEl) {
-      errEl.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน';
+      errEl.textContent = 'Please enter User and Password';
       errEl.style.display = 'block';
     }
     return;
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'กำลังตรวจสอบสิทธิ์...';
+  submitBtn.textContent = 'Verifying...';
 
   try {
     const res = await login(u, p);
     if (res.ok) {
-      toast(`ยินดีต้อนรับ ${res.admin.label}`, 'success');
+      toast(`Welcome, ${res.admin.label}`, 'success');
       renderLoginWall();
       await refreshAllData(true);
     } else {
       if (errEl) {
         if (res.reason === 'locked') {
-          errEl.textContent = `ระบบล็อกป้องกันการสุ่มรหัสชั่วคราว กรุณารออีก ${res.remainingSeconds || 60} วินาที`;
+          errEl.textContent = `Too many failed attempts. Try again in ${res.remainingSeconds || 60}s`;
         } else {
-          errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+          errEl.textContent = 'Invalid User or Password';
         }
         errEl.style.display = 'block';
       }
@@ -297,12 +297,12 @@ async function handleLoginSubmit(e) {
     }
   } catch (err) {
     if (errEl) {
-      errEl.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง';
+      errEl.textContent = 'Connection error. Please try again.';
       errEl.style.display = 'block';
     }
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = 'เข้าสู่ระบบ Admin';
+    submitBtn.innerHTML = `<span>Sign In</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
   }
 }
 
