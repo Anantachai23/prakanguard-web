@@ -126,6 +126,48 @@
   padding: 0;
 }
 
+/* Flaticon UIcons Alignment in Civic Glass Shell */
+i.fi,
+.fi.ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-style: normal;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.nav-item .fi.ico {
+  font-size: 16px;
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn .fi.ico {
+  font-size: 16px;
+}
+
+.btn-sm .fi.ico {
+  font-size: 13px;
+}
+
+.admin-mobile-nav-item .fi.ico {
+  font-size: 18px;
+}
+
+.floating-input-icon.fi {
+  font-size: 15px;
+}
+
+.search-ic.fi {
+  font-size: 14px;
+}
+
+.eye-open.fi {
+  font-size: 15px;
+}
+
 html, body {
   height: 100%;
   font-family: var(--font-sans);
@@ -3418,15 +3460,15 @@ textarea.login-input {
   text-transform: uppercase;
 }
 
-/* Main Clean Centered Login Card */
+/* Main Clean Centered Login Card (Minimal Civic Glass) */
 .login-card-clean {
   width: 100%;
   border-radius: 26px;
-  background: linear-gradient(155deg, rgba(14, 23, 38, 0.96) 0%, rgba(6, 11, 18, 0.98) 100%);
-  border: 1.5px solid rgba(56, 189, 248, 0.2);
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.94) 0%, rgba(8, 15, 30, 0.97) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.22);
   box-shadow: 
-    0 30px 80px -15px rgba(0, 0, 0, 0.85),
-    0 0 50px rgba(6, 182, 212, 0.1),
+    0 30px 80px -15px rgba(2, 6, 23, 0.88),
+    0 0 42px rgba(14, 165, 233, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, Clock } from 'lucide-react';
+import React from 'react';
+import { UiIcon } from './CivicIcons';
 
 const THAI_DAYS = [
   'วันอาทิตย์',
@@ -25,9 +25,9 @@ const THAI_MONTHS_SHORT = [
 
 export default function RealTimeClock({ theme = 'light', variant = 'default', className = '' }) {
   const isDark = theme === 'dark';
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = React.useState(new Date());
 
-  useEffect(() => {
+  React.useEffect(() => {
     // 1-second interval for real-time live clock ticking
     const timer = setInterval(() => {
       setNow(new Date());
@@ -56,7 +56,7 @@ export default function RealTimeClock({ theme = 'light', variant = 'default', cl
         title={`วัน${dayNameFull}ที่ ${date} ${monthNameFull} พ.ศ. ${yearBE} เวลา ${hours}:${minutes}:${seconds} น. (เวลามาตรฐานประเทศไทย ICT)`}
       >
         <div className="flex items-center gap-1 text-blue-500 dark:text-cyan-400 shrink-0">
-          <Clock className="w-3.5 h-3.5" />
+          <UiIcon name="clock" className="w-3.5 h-3.5" />
         </div>
 
         {/* Date display */}
@@ -86,7 +86,7 @@ export default function RealTimeClock({ theme = 'light', variant = 'default', cl
       title={`วัน${dayNameFull}ที่ ${date} ${monthNameFull} พ.ศ. ${yearBE} เวลา ${hours}:${minutes}:${seconds} น. (เวลามาตรฐานประเทศไทย ICT)`}
     >
       <div className="flex items-center gap-1 text-blue-500 dark:text-cyan-400 shrink-0">
-        <Clock className="w-3.5 h-3.5" />
+        <UiIcon name="clock" className="w-3.5 h-3.5" />
       </div>
 
       {/* Date display */}

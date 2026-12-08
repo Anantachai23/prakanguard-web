@@ -1,19 +1,5 @@
-import React, { useState } from 'react';
-import { 
-  X, 
-  RefreshCw, 
-  Check, 
-  AlertTriangle, 
-  TrendingDown, 
-  Clock, 
-  PhoneCall,
-  MapPin,
-  Radio,
-  ChevronDown,
-  ChevronUp,
-  Navigation
-} from 'lucide-react';
-import { CivicBroadcast } from './CivicIcons';
+import React, { useState, useMemo } from 'react';
+import { CivicBroadcast, UiIcon } from './CivicIcons';
 import { isTimestampTodayBangkok, getBangkokDateKey } from '../services/dailyUpdatesService';
 import { playCloseSound, playEmergencySound, playRefreshSound, playClickSound } from '../services/soundEffects';
 
@@ -70,6 +56,46 @@ export default function PublicUpdatesModal({
     if (id.includes('probe') || id.includes('test-inspect') || id.includes('test-check')) return false;
     return true;
   };
+
+  const activeFloodList = useMemo(() => {
+    const all = [...(points || []), ...(citizenReports || [])];
+    return all.filter((p) => {
+      if (!p) return false;
+      const status = String(p.status || '').toLowerCase();
+      if (p.isDeleted || status === 'rejected' || status === 'deleted') return false;
+      if (p.isCitizenReport && !p.isApproved && status !== 'approved') return false;
+      if (p.isResolved || p.autoRemovedBecauseDry || p.waterTrend === 'dry') return false;
+      const depth = Number(p.depthCm) || 0;
+      const lvl = Number(p.level) || 0;
+      return depth > 0 || lvl > 0 || Boolean(p.isFlooding || p.isActive);
+    });
+  }, [points, citizenReports]);
+
+  const districtStatusSummary = useMemo(() => {
+    const names = [
+      'เมืองสมุทรปราการ',
+      'บางพลี',
+      'บางบ่อ',
+      'บางเสาธง',
+      'พระประแดง',
+      'พระสมุทรเจดีย์',
+    ];
+    return names.map((name) => {
+      const distPoints = activeFloodList.filter((p) =>
+        String(p.district || '').replace(/^อ\./, '').includes(name)
+      );
+      if (distPoints.length === 0) {
+        return { name, desc: 'ผิวทางแห้ง สัญจรปกติ', count: 0, maxDepth: 0 };
+      }
+      const maxDepth = Math.max(...distPoints.map((p) => Number(p.depthCm) || 0));
+      return {
+        name,
+        desc: `พบจุดเฝ้าระวัง ${distPoints.length} จุด (${maxDepth > 0 ? `สูงสุด ${maxDepth} ซม.` : 'ติดตามสถานการณ์'})`,
+        count: distPoints.length,
+        maxDepth,
+      };
+    });
+  }, [activeFloodList]);
 
   const items = [...(dailyUpdates || [])]
     .filter(isRealUpdateItem)
@@ -157,7 +183,7 @@ export default function PublicUpdatesModal({
                 }`}
                 title="ซิงก์ข้อมูลล่าสุด"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-blue-500' : ''}`} />
+                <UiIcon icon="fi-rr-rotate-right" size={14} className={isRefreshing ? 'animate-spin text-blue-500' : ''} />
               </button>
             )}
 
@@ -172,7 +198,7 @@ export default function PublicUpdatesModal({
               }`}
               title="ปิด"
             >
-              <X className="w-4 h-4" />
+              <UiIcon icon="fi-rr-cross-small" size={18} />
             </button>
           </div>
         </div>
@@ -180,18 +206,24 @@ export default function PublicUpdatesModal({
         {/* Content Body — Streamlined Update Feed (ไม่ซูมแผนที่ แตะเพื่อดูอัปเดต) */}
         <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-5 space-y-3 custom-scrollbar-thin">
           
-          {/* Quick Overall Status Capsule */}
+          {/* Quick Overall Status Capsule (Real-time computed) */}
           <div className={`p-3 rounded-2xl border transition-colors ${
-            isDark ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200/70 text-emerald-900'
+            activeFloodList.length === 0
+              ? (isDark ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200/70 text-emerald-900')
+              : (isDark ? 'bg-amber-950/25 border-amber-800/50 text-amber-300' : 'bg-amber-50/80 border-amber-200 text-amber-900')
           }`}>
             <div className="flex items-center gap-2 mb-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${activeFloodList.length === 0 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`} />
               <span className="text-xs font-bold">
-                ทุกเส้นทางหลักสัญจรได้ปกติ ผิวทางแห้ง
+                {activeFloodList.length === 0
+                  ? 'สถานการณ์ปกติ • ทุกเส้นทางหลักสัญจรได้ตามปกติ ผิวทางแห้ง'
+                  : `พบจุดมีน้ำท่วมขัง / เฝ้าระวังทั้งหมด ${activeFloodList.length} จุด`}
               </span>
             </div>
             <p className={`text-[11.5px] leading-relaxed pl-4.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-              ไม่มีน้ำท่วมขังบนถนนทางบก มีเพียงเฝ้าระวังน้ำหนุน 2 จุดริมเจ้าพระยา (ปากน้ำ และ ป้อมพระจุลฯ) ซึ่งน้ำลดลงต่อเนื่อง
+              {activeFloodList.length === 0
+                ? 'ขณะนี้ยังไม่มีรายงานน้ำท่วมขังบนถนนสายหลักในทั้ง 6 อำเภอ จ.สมุทรปราการ ระบบตรวจวัดติดตามข้อมูลแบบเรียลไทม์ 24 ชม.'
+                : 'โปรดตรวจสอบรายละเอียดจุดที่มีน้ำท่วมขังด้านล่างหรือบนแผนที่ ก่อนออกเดินทาง'}
             </p>
           </div>
 
@@ -200,7 +232,7 @@ export default function PublicUpdatesModal({
             <div className={`p-3 rounded-2xl border flex items-start gap-2.5 ${
               isDark ? 'bg-amber-950/20 border-amber-800/50 text-amber-200' : 'bg-amber-50/80 border-amber-200 text-amber-900'
             }`}>
-              <Radio className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 animate-pulse" />
+              <UiIcon icon="fi-sr-megaphone" size={15} className="text-amber-500 shrink-0 mt-0.5 animate-pulse" />
               <div className="flex-1 min-w-0 text-xs">
                 <strong className="block text-amber-700 dark:text-amber-300">ประกาศเจ้าหน้าที่:</strong>
                 <p className="mt-0.5 leading-relaxed">{latestAnnouncement.message}</p>
@@ -214,22 +246,21 @@ export default function PublicUpdatesModal({
               สถานะรายอำเภอ (สมุทรปราการ)
             </span>
             <div className="grid grid-cols-2 gap-1.5 text-xs">
-              {[
-                { name: 'เมืองสมุทรปราการ', desc: 'ปกติ (เฝ้าระวังปากน้ำ)' },
-                { name: 'บางพลี', desc: 'ผิวทางแห้ง สัญจรปกติ' },
-                { name: 'บางบ่อ', desc: 'ผิวทางแห้ง สัญจรปกติ' },
-                { name: 'บางเสาธง', desc: 'ผิวทางแห้ง สัญจรปกติ' },
-                { name: 'พระประแดง', desc: 'ผิวทางแห้ง สัญจรปกติ' },
-                { name: 'พระสมุทรเจดีย์', desc: 'ปกติ (ป้อมพระจุลฯ น้ำลด)' },
-              ].map((d, i) => (
+              {districtStatusSummary.map((d, i) => (
                 <div 
                   key={i} 
-                  className={`p-2 rounded-xl flex items-center justify-between gap-1 border ${
+                  title={d.desc}
+                  className={`p-2 rounded-xl flex items-center justify-between gap-1.5 border ${
                     isDark ? 'bg-slate-800/40 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-150 text-slate-700'
                   }`}
                 >
-                  <span className="font-semibold truncate text-[11.5px]">{d.name}</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-semibold truncate text-[11.5px] block">{d.name}</span>
+                    <span className="text-[9.5px] opacity-75 truncate block">{d.desc}</span>
+                  </div>
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${
+                    d.maxDepth > 50 ? 'bg-rose-500' : d.count > 0 ? 'bg-amber-500' : 'bg-emerald-500'
+                  }`} />
                 </div>
               ))}
             </div>
@@ -245,7 +276,7 @@ export default function PublicUpdatesModal({
               <div className={`p-4 rounded-2xl border text-center text-xs ${
                 isDark ? 'bg-slate-900/40 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
               }`}>
-                <Check className="w-5 h-5 text-emerald-500 mx-auto mb-1.5" />
+                <UiIcon icon="fi-rr-check" size={18} className="text-emerald-500 mx-auto mb-1.5" />
                 <p className="font-bold text-slate-800 dark:text-slate-200">ยังไม่มีรายงานน้ำท่วมขังรุนแรงวันนี้</p>
                 <p className="text-[11px] mt-0.5 opacity-80">ทุกจุดใน 6 อำเภอสัญจรได้ตามปกติ ระบบติดตามข้อมูลตลอด 24 ชม.</p>
               </div>
@@ -288,7 +319,7 @@ export default function PublicUpdatesModal({
                           </div>
                           <div className="flex items-center gap-2 text-[10.5px] text-slate-500 mt-1">
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-slate-400" />
+                              <UiIcon icon="fi-rr-clock" size={11} className="text-slate-400" />
                               <span>{formatDisplayTime(item.itemTime, item.timestamp)}</span>
                             </span>
                             {item.district && (
@@ -308,7 +339,7 @@ export default function PublicUpdatesModal({
                             {item.statusLabel || (isDry ? 'แห้งแล้ว' : 'น้ำลด')}
                           </span>
                           <span className="text-slate-400">
-                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                            {isExpanded ? <UiIcon icon="fi-rr-angle-small-up" size={14} /> : <UiIcon icon="fi-rr-angle-small-down" size={14} />}
                           </span>
                         </div>
                       </div>
@@ -391,7 +422,7 @@ export default function PublicUpdatesModal({
                                 }}
                                 className="inline-flex items-center gap-1 text-blue-600 dark:text-cyan-400 font-bold hover:underline cursor-pointer"
                               >
-                                <Navigation className="w-3 h-3" />
+                                <UiIcon icon="fi-rr-arrow-up-right-from-square" size={11} />
                                 <span>ดูบนแผนที่</span>
                               </button>
                             )}
@@ -420,7 +451,7 @@ export default function PublicUpdatesModal({
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 transition-colors cursor-pointer active:scale-95"
             title="โทรสายด่วนสาธารณภัย ปภ. 1784 ฟรี 24 ชม."
           >
-            <PhoneCall className="w-3.5 h-3.5 text-rose-600" />
+            <UiIcon icon="fi-rr-phone-call" size={13} className="text-rose-600" />
             <span>สายด่วน 1784</span>
           </button>
 

@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { getLiveSamutPrakanWeather } from '../services/weatherService';
 import { playClickSound, playCloseSound } from '../services/soundEffects';
-import { CivicRadar, CivicWeather, CivicStationPin } from './CivicIcons';
+import { CivicRadar, CivicWeather, CivicStationPin, UiIcon } from './CivicIcons';
 
 export default function AiForecastModal({ isOpen, onClose, userDistrict, theme = 'light' }) {
   const [weather, setWeather] = useState(null);
@@ -243,7 +243,7 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
               }`}
               title="รีเฟรชข้อมูลสภาพอากาศ"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingWeather ? 'animate-spin text-blue-500' : ''}`} />
+              <UiIcon icon="fi-rr-rotate-right" size={14} className={loadingWeather ? 'animate-spin text-blue-500' : ''} />
             </button>
             <button 
               type="button"
@@ -256,7 +256,7 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
               }`}
               title="ปิด"
             >
-              <X className="w-4 h-4" />
+              <UiIcon icon="fi-rr-cross-small" size={18} />
             </button>
           </div>
         </div>
@@ -598,7 +598,7 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
             </span>
             <CivicRadar className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span className="group-hover:underline">เรดาร์ตรวจฝนสด (กทม.-สมุทรปราการ)</span>
-            <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0 opacity-70" />
+            <UiIcon icon="fi-rr-arrow-up-right-from-square" size={11} className="shrink-0 opacity-70" />
           </a>
 
           <button

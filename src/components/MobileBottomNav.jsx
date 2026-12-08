@@ -9,15 +9,8 @@ import {
   playTabSound,
   playGpsSound
 } from '../services/soundEffects';
-import { 
-  Activity, 
-  Grid, 
-  X,
-  Share2,
-  Smartphone,
-  PhoneCall
-} from 'lucide-react';
 import {
+  UiIcon,
   CivicCctv,
   CivicReportCamera,
   CivicFeedback,
@@ -96,7 +89,7 @@ export default function MobileBottomNav({
                 className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 cursor-pointer"
                 aria-label="ปิดเมนู"
               >
-                <X className="w-3.5 h-3.5" />
+                <UiIcon name="cross-small" className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -169,7 +162,7 @@ export default function MobileBottomNav({
                 className="p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 transition-colors text-left cursor-pointer"
               >
                 <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0">
-                  <Activity className="w-3 h-3" />
+                  <UiIcon name="pulse" className="w-3 h-3" />
                 </div>
                 <div className="min-w-0">
                   <span className="text-[11px] font-semibold block text-slate-900 dark:text-white truncate">อัปเดตสถานการณ์น้ำ</span>
@@ -205,7 +198,7 @@ export default function MobileBottomNav({
                   className="p-2.5 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center gap-2.5 transition-colors text-left cursor-pointer"
                 >
                   <div className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                    <Share2 className="w-3 h-3" />
+                    <UiIcon name="share" className="w-3 h-3" />
                   </div>
                   <div className="min-w-0">
                     <span className="text-[11px] font-semibold block truncate">แชร์สรุปน้ำ</span>
@@ -222,7 +215,7 @@ export default function MobileBottomNav({
                   className="p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 transition-colors text-left cursor-pointer"
                 >
                   <div className="w-7 h-7 rounded-full bg-sky-600 text-white flex items-center justify-center shrink-0">
-                    <PhoneCall className="w-3 h-3" />
+                    <UiIcon name="phone-call" className="w-3 h-3" />
                   </div>
                   <div className="min-w-0">
                     <span className="text-[11px] font-semibold block text-slate-900 dark:text-white truncate">สายด่วน 6 อำเภอ</span>
@@ -240,7 +233,7 @@ export default function MobileBottomNav({
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                      <Smartphone className="w-3.5 h-3.5 text-white" />
+                      <UiIcon name="smartphone" className="w-3.5 h-3.5 text-white" />
                     </div>
                     <div>
                       <span className="text-[11px] font-bold block leading-tight">ติดตั้งแอป PrakanGuard บนมือถือ</span>
@@ -349,7 +342,7 @@ export default function MobileBottomNav({
             }`}
             title="เมนูบริการทางการ"
           >
-            <Grid className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+            <UiIcon name="apps" className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
             <span className="text-[9.5px] font-medium leading-none">เมนู</span>
           </button>
 

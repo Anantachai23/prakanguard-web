@@ -9,7 +9,7 @@ import {
   Phone
 } from 'lucide-react';
 import { checkRateLimit, sanitizeFeedbackPayload } from '../services/securityService';
-import { CivicFeedback, CivicShield } from './CivicIcons';
+import { CivicFeedback, CivicShield, UiIcon } from './CivicIcons';
 
 export const FEEDBACK_CATEGORIES = [
   { id: 'suggestion', label: 'ข้อเสนอแนะระบบ', desc: 'เสนอแนะฟังก์ชันหรือข้อมูลเพิ่มเติม' },
@@ -139,7 +139,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
             }`}
             title="ปิด"
           >
-            <X className="w-4 h-4" />
+            <UiIcon icon="fi-rr-cross-small" size={18} />
           </button>
         </div>
 
@@ -148,7 +148,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
           {isSuccess ? (
             <div className="py-8 text-center space-y-3.5">
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-500">
-                <CheckCircle2 className="w-6 h-6" />
+                <UiIcon icon="fi-sr-check-circle" size={24} />
               </div>
               <div className="space-y-1">
                 <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -216,12 +216,14 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                       onMouseLeave={() => setHoverRating(0)}
                       className="p-1 transition-transform cursor-pointer text-amber-400"
                     >
-                      <Star 
-                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
+                      <UiIcon 
+                        icon={(hoverRating || rating) >= star ? 'fi-sr-star' : 'fi-rr-star'}
+                        size={17}
+                        className={
                           (hoverRating || rating) >= star 
-                            ? 'fill-amber-400 text-amber-400' 
+                            ? 'text-amber-400' 
                             : isDark ? 'text-slate-700' : 'text-slate-300'
-                        }`} 
+                        } 
                       />
                     </button>
                   ))}
@@ -254,7 +256,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                     ชื่อผู้แจ้ง (ไม่บังคับ)
                   </label>
                   <div className="relative">
-                    <User className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                    <UiIcon icon="fi-rr-user" size={13} className="absolute left-3 top-2.5 text-slate-400" />
                     <input
                       type="text"
                       value={senderName}
@@ -274,7 +276,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                     ข้อมูลติดต่อกลับ (ไม่บังคับ)
                   </label>
                   <div className="relative">
-                    <Phone className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                    <UiIcon icon="fi-rr-phone-call" size={13} className="absolute left-3 top-2.5 text-slate-400" />
                     <input
                       type="text"
                       value={contact}
@@ -292,7 +294,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
 
               {errorMsg && (
                 <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <UiIcon icon="fi-rr-triangle-warning" size={15} className="shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -307,7 +309,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                   disabled={isSubmitting || !message.trim()}
                   className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-xs"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <UiIcon icon="fi-rr-paper-plane" size={13} />
                   <span>{isSubmitting ? 'กำลังบันทึก...' : 'ส่งข้อมูลข้อเสนอแนะ'}</span>
                 </button>
               </div>

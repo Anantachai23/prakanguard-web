@@ -67,175 +67,10 @@ export function resetDailyUpdates() {
   return [];
 }
 
-// สร้างชุดข้อมูลตั้งต้นของ "วันนี้" ตามเวลาจริงของวันนี้ (อ้างอิงสถานีโทรมาตรหลัก 6 อำเภอ)
+// คืนค่าอาร์เรย์ว่างเป็นค่าเริ่มต้น — ไม่สร้างเหตุการณ์น้ำท่วมจำลองเมื่อสถานการณ์จริงปกติ
+// รายการใหม่จะเกิดขึ้นเฉพาะเมื่อมีข้อมูลจากโทรมาตรฝนตกหนักจริง รายงานประชาชนที่อนุมัติแล้ว หรือประกาศจาก Admin
 export function getTodayBaselineUpdates() {
-  const now = new Date();
-  const currentHour = now.getHours();
-  const currentMinute = now.getMinutes();
-
-  // กำหนดจุดตรวจการณ์โทรมาตรทางการ 6 อำเภอ
-  const stations = [
-    {
-      id: 'upd-spk-01',
-      locationKey: 'sp-15',
-      locationName: 'สถานีป้อมพระจุลจอมเกล้า (ปากอ่าวไทย)',
-      district: 'พระสมุทรเจดีย์',
-      subdistrict: 'ต.แหลมฟ้าผ่า',
-      locationSub: 'พระสมุทรเจดีย์ • ต.แหลมฟ้าผ่า',
-      statusType: 'rising',
-      statusLabel: 'เริ่มท่วมแล้ว',
-      statusBadgeClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-      depthCm: 58,
-      source: 'กรมอุทกศาสตร์ กองทัพเรือ',
-      lat: 13.5412,
-      lng: 100.5845,
-      hour: 8,
-      minute: 30
-    },
-    {
-      id: 'upd-spk-02',
-      locationKey: 'sp-10',
-      locationName: 'การเคหะเมืองใหม่บางเสาธง (ซอย C1 - C5)',
-      district: 'บางเสาธง',
-      subdistrict: 'ต.บางเสาธง',
-      locationSub: 'บางเสาธง • ต.บางเสาธง',
-      statusType: 'rising',
-      statusLabel: 'เริ่มท่วมแล้ว',
-      statusBadgeClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-      depthCm: 55,
-      source: 'สนง.ปภ. สมุทรปราการ (1784)',
-      lat: 13.5875,
-      lng: 100.8250,
-      hour: 9,
-      minute: 15
-    },
-    {
-      id: 'upd-spk-03',
-      locationKey: 'cat-sp-03',
-      locationName: 'ถนนท้ายบ้าน ปากซอย 38 (เลียบคลองตาเจี่ย)',
-      district: 'เมืองสมุทรปราการ',
-      subdistrict: 'ต.ท้ายบ้านใหม่',
-      locationSub: 'เมือง • ต.ท้ายบ้านใหม่',
-      statusType: 'rising',
-      statusLabel: 'เริ่มท่วมแล้ว',
-      statusBadgeClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-      depthCm: 45,
-      source: 'เทศบาลตำบลท้ายบ้านใหม่',
-      lat: 13.5780,
-      lng: 100.6020,
-      hour: 10,
-      minute: 5
-    },
-    {
-      id: 'upd-spk-04',
-      locationKey: 'sp-30',
-      locationName: 'แยกสุขสมาน (ถ.ลาดกระบัง - สุวรรณภูมิ 4)',
-      district: 'บางพลี',
-      subdistrict: 'ต.หนองปรือ',
-      locationSub: 'บางพลี • ต.หนองปรือ',
-      statusType: 'rising',
-      statusLabel: 'เริ่มท่วมแล้ว',
-      statusBadgeClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-      depthCm: 32,
-      source: 'แขวงทางหลวงสมุทรปราการ',
-      lat: 13.7275,
-      lng: 100.7686,
-      hour: 11,
-      minute: 30
-    },
-    {
-      id: 'upd-spk-05',
-      locationKey: 'sp-17',
-      locationName: 'ถนนบางนา-ตราด กม.18 (บางโฉลง / ม.หัวเฉียว)',
-      district: 'บางพลี',
-      subdistrict: 'ต.บางโฉลง',
-      locationSub: 'บางพลี • ต.บางโฉลง',
-      statusType: 'receding',
-      statusLabel: 'น้ำลดแล้ว',
-      statusBadgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-      depthCm: 18,
-      source: 'แขวงทางหลวงสมุทรปราการ (ทล.34)',
-      lat: 13.6135,
-      lng: 100.7420,
-      hour: 13,
-      minute: 10
-    },
-    {
-      id: 'upd-spk-06',
-      locationKey: 'sp-13',
-      locationName: 'ถนนปู่เจ้าสมิงพราย (ช่วงท่าน้ำเภตรา)',
-      district: 'พระประแดง',
-      subdistrict: 'ต.สำโรงใต้',
-      locationSub: 'พระประแดง • ต.สำโรงใต้',
-      statusType: 'receding',
-      statusLabel: 'น้ำลดแล้ว',
-      statusBadgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-      depthCm: 14,
-      source: 'สภ.สำโรงใต้ & เทศบาลเมืองปู่เจ้าฯ',
-      lat: 13.6475,
-      lng: 100.5620,
-      hour: 14,
-      minute: 20
-    },
-    {
-      id: 'upd-spk-07',
-      locationKey: 'sp-27',
-      locationName: 'ถนนปานวิถี หน้าตลาดสดเทศบาลบางบ่อ (ริมคลองสำโรง)',
-      district: 'บางบ่อ',
-      subdistrict: 'ต.บางบ่อ',
-      locationSub: 'บางบ่อ • ต.บางบ่อ',
-      statusType: 'receding',
-      statusLabel: 'น้ำลดแล้ว',
-      statusBadgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-      depthCm: 12,
-      source: 'เทศบาลตำบลบางบ่อ',
-      lat: 13.5685,
-      lng: 100.8350,
-      hour: 15,
-      minute: 45
-    },
-    {
-      id: 'upd-spk-08',
-      locationKey: 'sp-srithepha',
-      locationName: 'แยกศรีเทพา ถนนเทพารักษ์ (จุดตัด ถ.ศรีนครินทร์)',
-      district: 'เมืองสมุทรปราการ',
-      subdistrict: 'ต.สำโรงเหนือ',
-      locationSub: 'เมือง • ต.สำโรงเหนือ',
-      statusType: 'dry',
-      statusLabel: 'แห้งแล้ว',
-      statusBadgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-      depthCm: 0,
-      source: 'แขวงทางหลวงสมุทรปราการ (สูบระบายปกติ)',
-      lat: 13.6270,
-      lng: 100.6260,
-      hour: 16,
-      minute: 30
-    }
-  ];
-
-  // คัดกรองเฉพาะเวลาที่เกิดขึ้นแล้วใน "วันนี้" เท่านั้น ไม่สร้างเวลาในอนาคต
-  return stations
-    .filter(s => s.hour < currentHour || (s.hour === currentHour && s.minute <= currentMinute))
-    .map(s => {
-      const eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), s.hour, s.minute, 0);
-      return {
-        id: `${s.id}_${getBangkokDateKey(now)}`,
-        locationKey: s.locationKey,
-        locationName: s.locationName,
-        district: s.district,
-        subdistrict: s.subdistrict,
-        locationSub: s.locationSub,
-        statusType: s.statusType,
-        statusLabel: s.statusLabel,
-        statusBadgeClass: s.statusBadgeClass,
-        depthCm: s.depthCm,
-        itemTime: `${String(s.hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')} น.`,
-        timestamp: eventDate.getTime(),
-        source: s.source,
-        lat: s.lat,
-        lng: s.lng
-      };
-    });
+  return [];
 }
 
 export const SEED_REAL_DAILY_UPDATES = [];
@@ -274,6 +109,7 @@ export function loadDailyUpdatesFromStorage() {
             const locStr = `${item.locationName || ''} ${item.locationKey || ''} ${item.id || ''}`.toLowerCase();
             const subStr = String(item.locationSub || '');
             const distStr = String(item.district || '');
+            if (locStr.includes('upd-spk-0')) return false;
             if (locStr.includes('security-probe') || locStr.includes('auto-deleted') || locStr.includes('probe') || locStr.includes('ทดสอบ')) return false;
             if (locStr.includes('????') || subStr.includes('????') || distStr.includes('????')) return false;
             return true;

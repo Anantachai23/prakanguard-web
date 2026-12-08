@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowRight, ShieldCheck, MapPin, Radio, Eye } from 'lucide-react';
-import { CivicCrest, CivicShield } from './CivicIcons';
+import { CivicCrest, CivicShield, CivicCctv, CivicStationPin, CivicWeather, UiIcon } from './CivicIcons';
 import { playSelectSound } from '../services/soundEffects';
 
 /**
@@ -94,7 +93,7 @@ export default function WelcomeModal({
           }`}
           title="เข้าสู่เว็บไซต์"
         >
-          <X className="w-4 h-4" />
+          <UiIcon name="cross-small" className="w-4 h-4" />
         </button>
 
         {/* Header Banner */}
@@ -127,7 +126,7 @@ export default function WelcomeModal({
           <p className={`text-xs mt-1 font-medium ${
             isDark ? 'text-slate-400' : 'text-slate-500'
           }`}>
-            ติดตามระดับน้ำท่วมขังและพยากรณ์ฝนครบ 6 อำเภอ
+            ศูนย์ข้อมูลสถานการณ์น้ำท่วมและสภาพอากาศจริงครบ 6 อำเภอ
           </p>
         </div>
 
@@ -137,31 +136,31 @@ export default function WelcomeModal({
             <div className={`p-3 rounded-2xl border flex flex-col items-center text-center ${
               isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-slate-50 border-slate-200/80'
             }`}>
-              <MapPin className="w-4 h-4 text-blue-500 mb-1 shrink-0" />
+              <CivicStationPin className="w-4 h-4 text-blue-500 mb-1.5 shrink-0" />
               <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                 6 อำเภอ
               </span>
               <span className={`text-[10.5px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                จุดเสี่ยงน้ำท่วม
+                จุดเฝ้าระวังจริง
               </span>
             </div>
 
             <div className={`p-3 rounded-2xl border flex flex-col items-center text-center ${
               isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-slate-50 border-slate-200/80'
             }`}>
-              <Eye className="w-4 h-4 text-sky-500 mb-1 shrink-0" />
+              <CivicCctv className="w-4 h-4 text-sky-500 mb-1.5 shrink-0" />
               <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                กล้อง CCTV
+                16 สายหลัก
               </span>
               <span className={`text-[10.5px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                ถนนสายหลัก
+                จราจรและกล้อง
               </span>
             </div>
 
             <div className={`p-3 rounded-2xl border flex flex-col items-center text-center ${
               isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-slate-50 border-slate-200/80'
             }`}>
-              <Radio className="w-4 h-4 text-emerald-500 mb-1 shrink-0" />
+              <CivicWeather className="w-4 h-4 text-emerald-500 mb-1.5 shrink-0" />
               <span className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                 พยากรณ์ฝน
               </span>
@@ -183,9 +182,12 @@ export default function WelcomeModal({
               isDark ? 'bg-white text-slate-950 hover:bg-slate-100' : 'bg-slate-900 text-white hover:bg-slate-800'
             }`}
           >
-            <span>เข้าสู่แผนที่</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            <span>เข้าสู่ระบบเว็บไซต์</span>
+            <UiIcon name="arrow-right" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </button>
+          <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
+            ข้อมูลสภาพอากาศ Open-Meteo · ปภ.สมุทรปราการ · UIcons by Flaticon
+          </p>
         </div>
       </div>
     </div>

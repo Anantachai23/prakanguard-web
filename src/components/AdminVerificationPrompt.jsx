@@ -15,7 +15,8 @@ import {
   CivicShield,
   CivicReportCamera,
   CivicCompass,
-  CivicHailCrystal
+  CivicHailCrystal,
+  UiIcon
 } from './CivicIcons';
 
 export default function AdminVerificationPrompt({
@@ -162,7 +163,7 @@ export default function AdminVerificationPrompt({
               }`}
               title="ปิด"
             >
-              <X className="w-4 h-4" />
+              <UiIcon icon="fi-rr-cross-small" size={18} />
             </button>
           </div>
 
@@ -180,7 +181,7 @@ export default function AdminVerificationPrompt({
                   อ.{currentReport.district}
                 </span>
                 <span className="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
-                  <Clock className="w-3 h-3" />
+                  <UiIcon icon="fi-rr-clock" size={12} />
                   <span>{currentReport.reportedAt || 'เมื่อสักครู่'}</span>
                 </span>
               </div>

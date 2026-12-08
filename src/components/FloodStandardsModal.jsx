@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { X, Check, AlertTriangle, Ban, PhoneCall, ShieldCheck } from 'lucide-react';
 import {
   CivicStandards,
   CivicVehicleSedan,
   CivicVehicleMoto,
   CivicVehicleSuv,
-  CivicVehicleTruck
+  CivicVehicleTruck,
+  UiIcon
 } from './CivicIcons';
 import { playTabSound, playCloseSound, playEmergencySound } from '../services/soundEffects';
 
@@ -113,7 +113,7 @@ export default function FloodStandardsModal({ isOpen, onClose, theme = 'light' }
             }`}
             title="ปิด"
           >
-            <X className="w-4 h-4" />
+            <UiIcon icon="fi-rr-cross-small" size={18} />
           </button>
         </div>
 
@@ -218,9 +218,9 @@ export default function FloodStandardsModal({ isOpen, onClose, theme = 'light' }
                         ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
                         : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
                   }`}>
-                    {isSafe && <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
-                    {isWarning && <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />}
-                    {!isSafe && !isWarning && <Ban className="w-3 h-3 text-rose-600 dark:text-rose-400" />}
+                    {isSafe && <UiIcon icon="fi-rr-check" size={11} className="text-emerald-600 dark:text-emerald-400" />}
+                    {isWarning && <UiIcon icon="fi-rr-triangle-warning" size={11} className="text-amber-600 dark:text-amber-400" />}
+                    {!isSafe && !isWarning && <UiIcon icon="fi-rr-ban" size={11} className="text-rose-600 dark:text-rose-400" />}
                     <span>{v.label}</span>
                   </span>
                 </div>
@@ -232,7 +232,7 @@ export default function FloodStandardsModal({ isOpen, onClose, theme = 'light' }
           <div className={`p-2.5 sm:p-3 rounded-2xl flex items-start gap-2 text-xs leading-relaxed ${
             isDark ? 'bg-slate-800/40 text-slate-300' : 'bg-slate-100/70 text-slate-700'
           }`}>
-            <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+            <UiIcon icon="fi-rr-shield-check" size={15} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
             <div>
               <strong>คำแนะนำ:</strong> {current.advice}
             </div>
@@ -253,7 +253,7 @@ export default function FloodStandardsModal({ isOpen, onClose, theme = 'light' }
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 transition-colors cursor-pointer active:scale-95"
             title="โทรสายด่วนสาธารณภัย ปภ. 1784 ฟรี 24 ชม."
           >
-            <PhoneCall className="w-3.5 h-3.5 text-rose-600" />
+            <UiIcon icon="fi-rr-phone-call" size={13} className="text-rose-600" />
             <span>สายด่วน 1784</span>
           </button>
 

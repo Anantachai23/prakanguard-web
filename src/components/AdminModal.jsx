@@ -62,14 +62,15 @@ import {
   CivicWeather,
   CivicEmergencyPhone,
   CivicStandards,
-  CivicStationPin
+  CivicStationPin,
+  UiIcon
 } from './CivicIcons';
 import { BODY_WATER_LEVELS } from './CitizenReportModal';
 import { DISTRICTS } from '../data/samutPrakanPoints';
 import { OFFICIAL_LOCATION_CATALOG, formatPointForTracking, parseAndValidateExternalData } from '../data/officialLocationCatalog';
 import { validateCoordinatePrecision, detectDistrictForCoordinates, detectSubdistrictForLocation, isPointInSamutPrakan } from '../data/samutPrakanBoundary';
 import { getFloodLevel } from '../data/floodStandards';
-import { getDetailedDeviceInfo, getSupabaseUrl, getSupabaseKey } from '../services/cloudSyncService';
+import { getDetailedDeviceInfo, getSupabaseUrl, getSupabaseKey, getSupabaseHeaders } from '../services/cloudSyncService';
 import { 
   checkLockoutStatus, 
   recordFailedLogin, 
@@ -270,22 +271,25 @@ export default function AdminModal({
   // Manual Cloud Sync State & Refresh Toast
   const [isManualSyncing, setIsManualSyncing] = useState(false);
   const [supabasePingMs, setSupabasePingMs] = useState(null);
+  const [supabaseConnState, setSupabaseConnState] = useState('checking'); // 'checking' | 'connected' | 'error'
 
   const pingSupabaseLatency = async () => {
     const start = performance.now();
     try {
-      const res = await fetch(`${getSupabaseUrl()}/rest/v1/visitors?select=id&limit=1`, {
-        headers: {
-          'apikey': getSupabaseKey(),
-          'Authorization': `Bearer ${getSupabaseKey()}`
-        },
+      const res = await fetch(`${getSupabaseUrl()}/rest/v1/visitors?select=session_id&limit=1`, {
+        headers: getSupabaseHeaders(),
         signal: AbortSignal.timeout(4000)
       });
       if (res.ok) {
         setSupabasePingMs(Math.round(performance.now() - start));
+        setSupabaseConnState('connected');
+      } else {
+        setSupabasePingMs(null);
+        setSupabaseConnState('error');
       }
     } catch (_) {
       setSupabasePingMs(null);
+      setSupabaseConnState('error');
     }
   };
   const [showRefreshToast, setShowRefreshToast] = useState(false);
@@ -300,9 +304,9 @@ export default function AdminModal({
         setIsSyncSuccess(true);
         setTimeout(() => setIsSyncSuccess(false), 2400);
         if (res) {
-          showNotice(`🔄 ซิงก์ดึงข้อมูลสำเร็จ: รายงาน ${res.reportCount || 0} รายการ, ข้อเสนอแนะ ${res.feedbackCount || 0} รายการ`);
+          showNotice(`ซิงก์ดึงข้อมูลสำเร็จ: รายงาน ${res.reportCount || 0} รายการ, ข้อเสนอแนะ ${res.feedbackCount || 0} รายการ`);
         } else {
-          showNotice('🔄 ซิงก์ข้อมูลจากระบบคลาวด์เรียบร้อยแล้ว');
+          showNotice('ซิงก์ข้อมูลจากระบบคลาวด์เรียบร้อยแล้ว');
         }
       } catch (e) {
         showNotice('เชื่อมต่อระบบคลาวด์เรียบร้อย');
@@ -328,10 +332,7 @@ export default function AdminModal({
     try {
       const since = new Date(Date.now() - 30 * 1000).toISOString();
       const res = await fetch(`${getSupabaseUrl()}/rest/v1/visitors?last_ping=gte.${since}&order=last_ping.desc`, {
-        headers: {
-          'apikey': getSupabaseKey(),
-          'Authorization': `Bearer ${getSupabaseKey()}`
-        }
+        headers: getSupabaseHeaders()
       });
       if (res.ok) {
         const data = await res.json();
@@ -385,12 +386,10 @@ export default function AdminModal({
 
       fetch(`${getSupabaseUrl()}/rest/v1/admin_sessions`, {
         method: 'POST',
-        headers: {
-          'apikey': getSupabaseKey(),
-          'Authorization': `Bearer ${getSupabaseKey()}`,
+        headers: getSupabaseHeaders({
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
-        },
+        }),
         body: JSON.stringify({
           id: currentAdminSessionId,
           admin_key: credentials.username || 'admin01',
@@ -554,12 +553,10 @@ export default function AdminModal({
       // Persist to Cloud so all devices sync login history
       fetch(`${getSupabaseUrl()}/rest/v1/admin_sessions`, {
         method: 'POST',
-        headers: {
-          'apikey': getSupabaseKey(),
-          'Authorization': `Bearer ${getSupabaseKey()}`,
+        headers: getSupabaseHeaders({
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
-        },
+        }),
         body: JSON.stringify({
           id: currentAdminSessionId,
           admin_key: username,
@@ -577,10 +574,7 @@ export default function AdminModal({
   const fetchCloudAdminSessions = async () => {
     try {
       const res = await fetch(`${getSupabaseUrl()}/rest/v1/admin_sessions?order=last_seen.desc.nullslast&limit=50`, {
-        headers: {
-          'apikey': getSupabaseKey(),
-          'Authorization': `Bearer ${getSupabaseKey()}`
-        }
+        headers: getSupabaseHeaders()
       });
       if (res.ok) {
         const rows = await res.json();
@@ -923,6 +917,8 @@ export default function AdminModal({
           .then(data => {
             if (data?.access_token) {
               sessionStorage.setItem('pg_admin_token', data.access_token);
+              pingSupabaseLatency();
+              fetchCloudAdminSessions();
             }
           }).catch(() => {});
       } catch (e) {}
@@ -1758,17 +1754,24 @@ export default function AdminModal({
       window.dispatchEvent(new CustomEvent('pg_announcement_updated', { detail: announcementPayload }));
     }
 
-    // Background push to Supabase
+    // Background push to Supabase (strictly matching public.announcements SQL columns)
     try {
+      const dbAnnouncementRow = {
+        id: announcementPayload.id,
+        message: announcementPayload.message,
+        target_type: announcementPayload.target_type,
+        districts: announcementPayload.districts,
+        is_active: true,
+        created_by: credentials?.username || 'admin01',
+        created_at: announcementPayload.created_at
+      };
       fetch(`${getSupabaseUrl()}/rest/v1/announcements`, {
         method: 'POST',
-        headers: {
-          apikey: getSupabaseKey(),
-          Authorization: `Bearer ${getSupabaseKey()}`,
+        headers: getSupabaseHeaders({
           'Content-Type': 'application/json',
           Prefer: 'return=minimal'
-        },
-        body: JSON.stringify(announcementPayload)
+        }),
+        body: JSON.stringify(dbAnnouncementRow)
       }).catch(() => {});
     } catch (_) {}
 
@@ -1797,11 +1800,9 @@ export default function AdminModal({
     try {
       fetch(`${getSupabaseUrl()}/rest/v1/announcements?id=eq.${encodeURIComponent(annId)}`, {
         method: 'PATCH',
-        headers: {
-          apikey: getSupabaseKey(),
-          Authorization: `Bearer ${getSupabaseKey()}`,
+        headers: getSupabaseHeaders({
           'Content-Type': 'application/json'
-        },
+        }),
         body: JSON.stringify({ is_active: false })
       }).catch(() => {});
     } catch (_) {}
@@ -2088,10 +2089,14 @@ export default function AdminModal({
                 {isAuthenticated && (
                   <>
                     <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold border shrink-0 flex items-center gap-1.5 font-mono ${
-                      isDark ? 'bg-slate-950 text-emerald-400 border-slate-800' : 'bg-slate-50 text-emerald-700 border-slate-200'
+                      supabaseConnState === 'error'
+                        ? (isDark ? 'bg-rose-950/60 text-rose-400 border-rose-800' : 'bg-rose-50 text-rose-700 border-rose-200')
+                        : (isDark ? 'bg-slate-950 text-emerald-400 border-slate-800' : 'bg-slate-50 text-emerald-700 border-slate-200')
                     }`} title="สถานะเชื่อมต่อฐานข้อมูล Supabase Cloud">
-                      <CivicDatabase className="w-3 h-3 text-emerald-500" />
-                      <span>Supabase {supabasePingMs !== null ? `${supabasePingMs}ms` : 'Connected'}</span>
+                      <CivicDatabase className={`w-3 h-3 ${supabaseConnState === 'error' ? 'text-rose-500' : 'text-emerald-500'}`} />
+                      <span>
+                        Supabase {supabaseConnState === 'error' ? 'Error' : (supabasePingMs !== null ? `${supabasePingMs}ms` : 'Checking...')}
+                      </span>
                     </span>
 
                     <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold border shrink-0 flex items-center gap-1.5 ${
@@ -2200,33 +2205,23 @@ export default function AdminModal({
           </div>
         )}
 
-        {/* 1. LOGIN SCREEN (WHEN NOT AUTHENTICATED) */}
+        {/* 1. LOGIN SCREEN (UNIFIED MINIMAL WITH /admin/) */}
         {!isAuthenticated ? (
           <div className="p-5 sm:p-8 flex flex-col items-center justify-center my-auto overflow-y-auto">
             <div className="w-full max-w-sm space-y-4">
               
               <div className="text-center space-y-1.5">
-                <div className={`w-12 h-12 mx-auto rounded-full border flex items-center justify-center ${
-                  isDark ? 'bg-slate-800 border-slate-700 text-blue-400' : 'bg-slate-50 border-slate-200 text-blue-700'
+                <div className={`w-12 h-12 mx-auto rounded-full border overflow-hidden p-0.5 flex items-center justify-center ${
+                  isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200 shadow-xs'
                 }`}>
-                  <CivicCrest className="w-6 h-6" />
+                  <img src="/logo.png" alt="PrakanGuard" className="w-full h-full rounded-full object-cover" />
                 </div>
-                <h4 className={`text-base font-bold mt-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  เข้าสู่ระบบผู้ดูแล (Admin Portal)
+                <h4 className={`text-lg font-extrabold tracking-tight mt-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  PrakanGuard Samutprakan
                 </h4>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  สำหรับเจ้าหน้าที่ผู้รับผิดชอบระบบ PrakanGuard เท่านั้น
-                </p>
-              </div>
-
-              {/* Legal Disclaimer Notice Card */}
-              <div className={`p-3.5 rounded-2xl border text-[11px] leading-relaxed flex items-start gap-2.5 text-left ${
-                isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-600'
-              }`}>
-                <CivicShield className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
-                <span>
-                  สงวนสิทธิ์การเข้าถึงศูนย์ควบคุมข้อมูลเฉพาะเจ้าหน้าที่และผู้ร่วมพัฒนาที่ได้รับอนุญาตเท่านั้น
-                </span>
+                <div className="inline-block text-rose-500 text-xs font-extrabold tracking-[0.08em] uppercase">
+                  Admin Only
+                </div>
               </div>
 
               {loginError && (
@@ -2244,10 +2239,10 @@ export default function AdminModal({
                     htmlFor="admin-login-username"
                     className={`block text-[11px] font-semibold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
                   >
-                    ชื่อผู้ใช้งาน (Username)
+                    User
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <UiIcon name="user" className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                     <input
                       id="admin-login-username"
                       name="username"
@@ -2255,7 +2250,7 @@ export default function AdminModal({
                       autoComplete="username"
                       value={inputUsername}
                       onChange={(e) => setInputUsername(e.target.value)}
-                      placeholder="ระบุชื่อผู้ใช้งาน"
+                      placeholder="User"
                       disabled={lockoutSeconds > 0}
                       autoFocus
                       className={`w-full text-base sm:text-sm pl-10 pr-4 py-2.5 rounded-full border focus:outline-none transition-colors ${
@@ -2272,10 +2267,10 @@ export default function AdminModal({
                     htmlFor="admin-login-password"
                     className={`block text-[11px] font-semibold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
                   >
-                    รหัสผ่าน (Password)
+                    Password
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <UiIcon name="lock" className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                     <input
                       id="admin-login-password"
                       name="password"
@@ -2283,7 +2278,7 @@ export default function AdminModal({
                       autoComplete="current-password"
                       value={inputPassword}
                       onChange={(e) => setInputPassword(e.target.value)}
-                      placeholder="ระบุรหัสผ่าน"
+                      placeholder="Password"
                       disabled={lockoutSeconds > 0}
                       className={`w-full text-base sm:text-sm pl-10 pr-11 py-2.5 rounded-full border focus:outline-none transition-colors ${
                         isDark 
@@ -2296,7 +2291,7 @@ export default function AdminModal({
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-200 cursor-pointer"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      <UiIcon name={showPassword ? "eye-crossed" : "eye"} className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -2304,11 +2299,22 @@ export default function AdminModal({
                 <button
                   type="submit"
                   disabled={lockoutSeconds > 0 || !inputUsername.trim() || !inputPassword.trim()}
-                  className="w-full py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                  {lockoutSeconds > 0 ? `ระงับชั่วคราว (${lockoutSeconds}s)` : 'เข้าสู่ระบบผู้ดูแล'}
+                  <span>{lockoutSeconds > 0 ? `Locked (${lockoutSeconds}s)` : 'Sign In'}</span>
+                  <UiIcon name="arrow-right" className="w-3.5 h-3.5" />
                 </button>
               </form>
+
+              <div className="pt-1 text-center">
+                <a
+                  href="/admin/"
+                  className="text-[11px] font-medium text-blue-500 hover:text-blue-400 inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>เปิดแดชบอร์ด Admin เต็มรูปแบบ</span>
+                  <UiIcon name="arrow-up-right-from-square" className="w-3 h-3" />
+                </a>
+              </div>
 
             </div>
           </div>

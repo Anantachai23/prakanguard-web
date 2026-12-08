@@ -39,6 +39,7 @@ import {
   FLOOD_SAFETY_TIPS, 
   FAQS_OFFICIAL 
 } from '../data/chatKnowledgeBase';
+import { UiIcon } from './CivicIcons';
 
 // Civic AI sparkle star icon
 function AiSparkleIcon({ size = 18, className = "" }) {
@@ -2572,7 +2573,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className={ghostBtn}
                 title="เริ่มการสนทนาใหม่"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <UiIcon icon="fi-rr-rotate-right" size={14} />
               </button>
               <button
                 type="button"
@@ -2583,7 +2584,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className={ghostBtn}
                 title="ย่อหน้าต่าง"
               >
-                <Minus className="w-3.5 h-3.5" />
+                <UiIcon icon="fi-rr-minus-small" size={15} />
               </button>
               <button
                 type="button"
@@ -2594,7 +2595,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className={`${ghostBtn} !hidden sm:!flex`}
                 title={isExpanded ? 'คืนขนาดเดิม' : 'ขยายหน้าต่าง'}
               >
-                {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                {isExpanded ? <UiIcon icon="fi-rr-compress" size={13} /> : <UiIcon icon="fi-rr-expand" size={13} />}
               </button>
               <button
                 type="button"
@@ -2605,7 +2606,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                 title="ปิด"
               >
-                <X className="w-3.5 h-3.5" />
+                <UiIcon icon="fi-rr-cross-small" size={17} />
               </button>
             </div>
           </div>
@@ -2781,7 +2782,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                   }`}
                   title="หยุดตอบ"
                 >
-                  <Square className="w-3 h-3 fill-current" />
+                  <UiIcon icon="fi-rr-square" size={11} />
                 </button>
               ) : (
                 <button
@@ -2790,7 +2791,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                   className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-600 hover:bg-blue-700 text-white transition-all disabled:opacity-30 cursor-pointer shadow-xs active:scale-95"
                   title="ส่งคำถาม"
                 >
-                  <ArrowUp className="w-3.5 h-3.5" />
+                  <UiIcon icon="fi-rr-arrow-up" size={14} />
                 </button>
               )}
             </div>

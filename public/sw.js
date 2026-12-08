@@ -1,10 +1,12 @@
 // PrakanGuard Service Worker — Offline Resilience & Asset Caching
-const CACHE_NAME = 'prakanguard-cache-v4';
+const CACHE_NAME = 'prakanguard-cache-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/logo.png',
-  '/manifest.json'
+  '/manifest.json',
+  '/vendor/uicons/uicons-rounded.css',
+  '/vendor/leaflet/leaflet.css'
 ];
 
 self.addEventListener('install', (event) => {

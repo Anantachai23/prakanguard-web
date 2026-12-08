@@ -165,53 +165,35 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
       : isTorrentialDownpour;
     const isCurrentlyFloodingIncident = point.isFlooding || originalLevel >= 2;
 
-    // หากจุดนี้แห้งเป็นปกติอยู่แล้ว หรือถูกปลดออกเพราะแห้ง (autoRemovedBecauseDry / isResolved) ให้คงสถานะแห้งไว้เสมอ
-    // จะกลับมาท่วมใหม่ได้ก็ต่อเมื่อมีฝนตกหนักรุนแรงวิกฤตจริงในอำเภอนั้น (เฉพาะจุดริมแม่น้ำเจ้าพระยา sp-02 และ sp-15 เท่านั้นที่ตรวจจับน้ำหนุน)
+    // จุดเฝ้าระวังผิวจราจรจะแสดงสถานะน้ำท่วมเฉพาะเมื่อมีเหตุฝนตกหนักวิกฤตจริงตามเรดาร์/Open-Meteo
+    // หรือมีการเปิดใช้งานโดยผู้ดูแลระบบเท่านั้น ไม่จำลองน้ำท่วมจากสูตรคณิตศาสตร์น้ำขึ้น-น้ำลง
+    const manualAdminOverride = Boolean(point.manualAdminActive === true);
     if (point.autoRemovedBecauseDry === true || point.isResolved === true || point.isActive === false || originalDepthCm === 0) {
-      if (!isDistrictTorrential && (!isTidalSpot || !tideInfo.isHighTide)) {
+      if (!isDistrictTorrential && !manualAdminOverride) {
         shouldBeActive = false;
         calculatedDepthCm = 0;
       }
     }
 
-    // คำนวณความลึกและสถานะตามหลักวิทยาศาสตร์อุทกวิทยา:
-    if (isTidalSpot) {
-      if (!tideInfo.isHighTide) {
-        // หากเป็นจุดที่กำลังเฝ้าระวังน้ำลดอยู่เดิม (เช่น ท้ายบ้าน 8 ซม., ป้อมพระจุล 10 ซม.) ให้คงค่าระดับน้ำลดไว้
-        if (point.depthCm > 0 && !point.isResolved && point.isActive !== false) {
-          calculatedDepthCm = point.depthCm;
-          shouldBeActive = true;
-        } else {
-          shouldBeActive = false;
-          clearanceReason = `ระดับน้ำทะเลหนุนในแม่น้ำเจ้าพระยาลดลงเหลือ ${tideInfo.waterLevelM} ม.รทก. คืนผิวจราจรเป็นปกติ`;
-          calculatedDepthCm = 0;
-        }
-      } else {
-        // ช่วงน้ำหนุนริมเจ้าพระยา: ระดับน้ำหนุนผิวจราจรชิดแนวเขื่อน (ระดับ 1 เฝ้าระวังน้ำลด ~8-12 ซม.)
-        calculatedDepthCm = Math.min(18, Math.max(originalDepthCm, 8));
-        shouldBeActive = true;
-      }
-    } else if (isRainDependent || !isTidalSpot) {
-      if (!isDistrictTorrential && (point.autoRemovedBecauseDry || point.isResolved || !shouldBeActive)) {
-        shouldBeActive = false;
-        clearanceReason = 'กลุ่มฝนสลายตัวและเครื่องสูบน้ำผลักดันน้ำแห้งสนิท สัญจรได้ปกติ';
-        calculatedDepthCm = 0;
-      } else if (isDryWeather && !isDistrictRaining) {
-        shouldBeActive = false;
-        clearanceReason = 'กลุ่มฝนสลายตัวและเครื่องสูบน้ำผลักดันน้ำแห้งสนิท สัญจรได้ปกติ';
-        calculatedDepthCm = 0;
-      } else if (isDistrictTorrential) {
-        // ช่วงฝนตกหนักรุนแรงจริง น้ำท่วมขังเพิ่มขึ้น
-        calculatedDepthCm = Math.min(65, Math.round(Math.max(originalDepthCm, 10) * 1.3));
-        shouldBeActive = true;
-      } else if (isCurrentlyFloodingIncident && shouldBeActive) {
-        shouldBeActive = true;
-        calculatedDepthCm = originalDepthCm;
-      } else {
-        shouldBeActive = false;
-        clearanceReason = 'กลุ่มฝนสลายตัวและเครื่องสูบน้ำผลักดันน้ำแห้งสนิท สัญจรได้ปกติ';
-        calculatedDepthCm = 0;
-      }
+    // คำนวณความลึกและสถานะตามข้อมูลจริง (ไม่ปักหมุดท่วมหลอกเมื่อฝนไม่ตก):
+    if (manualAdminOverride && point.depthCm > 0) {
+      shouldBeActive = true;
+      calculatedDepthCm = Number(point.depthCm);
+    } else if (isDistrictTorrential) {
+      calculatedDepthCm = Math.min(65, Math.round(Math.max(originalDepthCm, 12) * 1.25));
+      shouldBeActive = true;
+    } else if (isTidalSpot && tideInfo.isSpringTidePeak && isDistrictRaining) {
+      calculatedDepthCm = Math.min(18, Math.max(originalDepthCm, 8));
+      shouldBeActive = true;
+    } else if (isCurrentlyFloodingIncident && shouldBeActive && isDistrictRaining) {
+      shouldBeActive = true;
+      calculatedDepthCm = originalDepthCm;
+    } else {
+      shouldBeActive = false;
+      clearanceReason = isTidalSpot
+        ? `ระดับน้ำทะเล ${tideInfo.waterLevelM} ม.รทก. (คาดการณ์ดาราศาสตร์) ผิวจราจรปกติ`
+        : 'ไม่มีกลุ่มฝนหนักในพื้นที่ ผิวจราจรแห้งสนิท สัญจรได้ปกติ';
+      calculatedDepthCm = 0;
     }
 
     const wasActive = point.isActive !== false && !point.isResolved;

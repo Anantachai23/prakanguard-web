@@ -31,20 +31,21 @@
       timestamp: Date.now()
     };
 
-    // 1. Send to local/network admin server if accessible
-    fetch(ADMIN_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      mode: 'cors'
-    }).catch(() => {
-      // 2. Fallback to Cloud Presence topic if admin server is on different network
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocalHost) {
+      fetch(ADMIN_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        mode: 'cors'
+      }).catch(() => {});
+    } else {
       fetch(CLOUD_PRESENCE, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       }).catch(() => {});
-    });
+    }
   }
 
   // Initial heartbeat

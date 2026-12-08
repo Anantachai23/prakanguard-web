@@ -41,10 +41,10 @@ export default async function handler(req, res) {
       geoFencing: 'Samut Prakan (6 Districts)'
     },
     services: {
-      weatherTelemetry: 'Open-Meteo ECMWF / TMD Radar Suvarnabhumi',
-      floodComplaints: 'Traffy Fondue Open API (Samut Prakan)',
-      astronomicalTide: 'Fort Chula Naval Hydrographic Department',
-      cloudSync: 'Supabase Real-Time Bridge'
+      weatherTelemetry: 'Open-Meteo ECMWF 6-District Telemetry & TMD Radar',
+      floodComplaints: 'Supabase Real-Time Approved Reports (Samut Prakan 6 Districts)',
+      astronomicalTide: 'Fort Chula Naval Hydrographic Astronomical Advisory',
+      cloudSync: 'Supabase REST & Real-Time Bridge'
     },
     latencyMs: Date.now() - startTime
   };

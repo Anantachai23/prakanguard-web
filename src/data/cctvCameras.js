@@ -22,7 +22,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าปากน้ำ - บางปู (เชื่อมต่อ กทม. แบริ่ง)",
     description: "ตรวจสอบสภาพการจราจรและระดับน้ำท่วมผิวทางแยกสำโรง เชื่อมต่อ ถ.สุขุมวิท และสะพานข้ามคลองสำโรง",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -40,7 +40,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าปากน้ำ / บางพลี (แนวรถไฟฟ้าสายสีเหลือง)",
     description: "จุดตัดสำคัญศรีนครินทร์-เทพารักษ์ เฝ้าระวังผิวทางระบายน้ำและอุโมงค์ทางลอด",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -76,7 +76,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าบางปู / ตลาดปากน้ำ",
     description: "จุดรวมเส้นทางสัญจรจาก ถ.ศรีนครินทร์ เข้าสู่ถนนสายลวดและสุขุมวิทสายเก่า",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (แขวงทางหลวงสมุทรปราการ)",
     resolution: "1080p HD"
   },
@@ -94,7 +94,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้านิคมอุตสาหกรรมบางปู / ปากน้ำ",
     description: "จุดสำคัญแนวระบายน้ำคลองชลประทานและเส้นทางสัญจรเข้าสู่นิคมอุตสาหกรรมบางปู",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -134,7 +134,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าชลบุรี / สี่แยกบางนา",
     description: "จุดรับน้ำและสัญจรหลักของ อ.บางพลี เชื่อมต่อสะพานกลับรถและทางด่วนบูรพาวิถี",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -152,7 +152,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าสุวรรณภูมิ / ลาดกระบัง / ชลบุรี",
     description: "จุดวิกฤติติดตามน้ำท่วมขังผิวจราจรคู่ขนานและทางลาดเข้า-ออกมอเตอร์เวย์",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -170,7 +170,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าอาคารผู้โดยสารสุวรรณภูมิ / บางปะกง",
     description: "เส้นทางเข้าสู่สนามบินสุวรรณภูมิด้านทิศใต้ ตรวจสอบความคล่องตัวของผิวทางสัญจร",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -188,7 +188,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าบางพลีใหญ่ / บางปู / สำโรง",
     description: "จุดตัดยุทธศาสตร์สัญจรรองรับการจราจรจากนิคมบางปูและชุมชนบางพลีใหญ่",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (แขวงทางหลวงสมุทรปราการ)",
     resolution: "1080p HD"
   },
@@ -282,7 +282,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าท่าน้ำพระประแดง / ปากน้ำ",
     description: "เส้นทางเข้าสู่โรงงานอุตสาหกรรมพระประแดงและท่าน้ำข้ามฟากพระประแดง",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -304,7 +304,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าชลบุรี / สี่แยกบางนา",
     description: "จุดศูนย์กลางชุมชนขนาดใหญ่เมืองใหม่บางพลี-บางเสาธง และเส้นทางคู่ขนานระบายน้ำ",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -344,7 +344,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าชลบุรี / เข้าตัวอำเภอบางบ่อ",
     description: "ทางแยกหลักสู่อำเภอบางบ่อและนิคมอุตสาหกรรมบางพลี ตรวจสอบระดับน้ำผิวถนนคู่ขนาน",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   },
@@ -402,7 +402,7 @@ export const CCTV_CAMERAS = [
     direction: "มุ่งหน้าป้อมพระจุลจอมเกล้า / ฐานทัพเรือ",
     description: "เส้นทางเลียบชายฝั่งปากอ่าวไทย เฝ้าระวังน้ำทะเลหนุนสูงเอ่อท่วมผิวการจราจร",
     directCameraUrl: null,
-    streamUrl: "https://www.highwaytraffic.go.th",
+    streamUrl: "https://hdms.doh.go.th/dashboard",
     sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
     resolution: "1080p HD"
   }

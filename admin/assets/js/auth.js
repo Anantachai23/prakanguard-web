@@ -5,7 +5,7 @@
  * - ไม่มีรหัสผ่านใดๆ ถูกเก็บ/แสดง/ใส่ล่วงหน้าในหน้าเว็บ
  */
 import { ADMIN_ACCOUNTS, SESSION_TTL_MS, ADMIN_PING_MS, getSupabaseUrl, getSupabaseKey } from './config.js';
-import { caps, rpcVerify, rpcChangePassword, recordAdminLogin, pingAdminSession, endAdminSession, fetchPublicIp, setAdminToken } from './api.js';
+import { caps, detectCaps, rpcVerify, rpcChangePassword, recordAdminLogin, pingAdminSession, endAdminSession, fetchPublicIp, setAdminToken } from './api.js';
 
 const KEY = 'pg_admin_session_v2';
 const LS_LOCKOUT_UNTIL = 'pg_sec_lockout_until';
@@ -163,6 +163,7 @@ export async function login(username, password) {
       const authData = await authRes.json();
       if (authData && authData.access_token) {
         setAdminToken(authData.access_token);
+        await detectCaps().catch(() => {});
         const acc = ADMIN_ACCOUNTS[normUser];
         admin = {
           key: normUser,

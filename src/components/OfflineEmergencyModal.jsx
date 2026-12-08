@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { EMERGENCY_CONTACTS } from '../data/emergencyContacts';
 import { playCloseSound, playEmergencySound } from '../services/soundEffects';
+import { UiIcon } from './CivicIcons';
 
 export default function OfflineEmergencyModal({
   isOpen,
@@ -130,7 +131,7 @@ export default function OfflineEmergencyModal({
                       }}
                       className="px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shrink-0 active:scale-95 transition-all shadow-xs"
                     >
-                      <PhoneCall className="w-3 h-3" />
+                      <UiIcon icon="fi-rr-phone-call" size={12} />
                       <span>{item.tel}</span>
                     </button>
                   </div>

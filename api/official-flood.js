@@ -1,26 +1,31 @@
 /**
  * PrakanGuard Automated Official Flood & Weather Sync Engine — Backend Proxy & Cache
  * Endpoint: /api/official-flood
- * 
- * Features:
- * 1. 180s In-Memory Cache (3 Minutes TTL) to avoid API rate limits and throttling
- * 2. SHA-256 Version Stamp / Hash generation for O(1) Client-side Change Detection
- * 3. Traffy Fondue Open API for Live Samut Prakan Flood Points (with automatic search fallback)
- * 4. Open-Meteo Multi-Coordinate API for 6 Districts Weather (temp, rain prob, weather code)
- * 5. Strict Zero UI Impact data formatting
+ *
+ * Replaces expired Traffy Fondue v1 complaint endpoint (HTTP 404) with:
+ * 1. Live Supabase approved & unresolved Samut Prakan flood reports (with Geo-boundary guard)
+ * 2. Open-Meteo Multi-Coordinate live telemetry for all 6 Districts
+ * 3. 180s In-Memory Cache & SHA-256 Change Detection stamp
  */
 
 import crypto from 'crypto';
 import { isPointInSamutPrakan, detectDistrictForCoordinates } from '../src/data/samutPrakanBoundary.js';
 
-// In-Memory Cache Storage (180 seconds TTL)
 const CACHE_TTL_MS = 180 * 1000;
 let cacheStore = {
   timestamp: 0,
   data: null
 };
 
-// 6 Districts Configuration in Samut Prakan
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://uyszfmcumloxwuojmndy.supabase.co').replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Y73zrfwvP8NnXyjJ5q6bSA_xYqU0jF7';
+
+const BLOCKED_TEST_IDS = new Set([
+  'test-check-insert',
+  'test-inspect-1792700165089',
+  'zz-sec-probe-1792736969'
+]);
+
 const DISTRICTS_CONFIG = [
   { key: 'เมือง', name: 'เมืองสมุทรปราการ', lat: 13.5991, lng: 100.5998 },
   { key: 'บางพลี', name: 'บางพลี', lat: 13.6052, lng: 100.7088 },
@@ -30,7 +35,6 @@ const DISTRICTS_CONFIG = [
   { key: 'พระสมุทรเจดีย์', name: 'พระสมุทรเจดีย์', lat: 13.5516, lng: 100.5845 }
 ];
 
-// Helper: Translate WMO Weather Codes to Thai
 function decodeWeatherCode(code) {
   if (code === 0) return 'ท้องฟ้าแจ่มใส';
   if (code === 1 || code === 2) return 'ท้องฟ้าโปร่ง มีเมฆบางส่วน';
@@ -43,127 +47,61 @@ function decodeWeatherCode(code) {
   return 'มีเมฆเป็นส่วนมาก';
 }
 
+function isBlockedTestReport(item) {
+  if (!item || typeof item !== 'object') return true;
+  const idLower = String(item.id || '').trim().toLowerCase();
+  const nameLower = String(item.name || '').trim().toLowerCase();
+  if (BLOCKED_TEST_IDS.has(idLower)) return true;
+  if (idLower.startsWith('test-') || idLower.startsWith('zz-sec-probe')) return true;
+  if (nameLower.includes('security-probe') || nameLower.includes('ทดสอบระบบ') || nameLower.includes('ทดสอบเช็ค')) return true;
+  if (nameLower.includes('????') || String(item.district || '').includes('????')) return true;
+  return false;
+}
+
 /**
- * Fetch Live Flood Points from Traffy Fondue Open API
- * Primary: team/complaint endpoint
- * Fallback: search endpoint for #น้ำท่วม
+ * Fetch authentic active/approved flood incidents from Supabase Database
  */
 async function fetchOfficialFloodPoints() {
-  const primaryUrl = `https://publicapi.traffy.in.th/share/team/complaint?province=${encodeURIComponent('สมุทรปราการ')}&type=${encodeURIComponent('น้ำท่วม')}&state=start,doing`;
-  const fallbackUrl = `https://publicapi.traffy.in.th/share/search?hashtag=${encodeURIComponent('น้ำท่วม')}&keyword=${encodeURIComponent('สมุทรปราการ')}`;
-
-  let rawList = [];
-
-  // 1. Try Primary Endpoint
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    const res = await fetch(primaryUrl, {
-      headers: { 'User-Agent': 'PrakanGuard-OfficialSync/2.0', 'Accept': 'application/json' },
-      signal: controller.signal
-    });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const json = await res.json();
-      rawList = json.results || json.data || (Array.isArray(json) ? json : []);
-    }
-  } catch (err) {
-    // Primary failed or timed out, will proceed to fallback
-  }
-
-  // 2. Try Fallback Endpoint if primary returned empty or failed
-  if (!rawList || rawList.length === 0) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(fallbackUrl, {
-        headers: { 'User-Agent': 'PrakanGuard-OfficialSync/2.0', 'Accept': 'application/json' },
-        signal: controller.signal
-      });
-      clearTimeout(timeout);
-
-      if (res.ok) {
-        const json = await res.json();
-        rawList = json.results || json.data || [];
-      }
-    } catch (err) {
-      // Fallback failed
-    }
-  }
-
-  // Standardize output format
   const floodPoints = [];
-  if (Array.isArray(rawList)) {
-    rawList.forEach((item, index) => {
-      let lat = null;
-      let lng = null;
-
-      if (Array.isArray(item.coord) && item.coord.length >= 2) {
-        // [lon, lat] format
-        const v1 = parseFloat(item.coord[0]);
-        const v2 = parseFloat(item.coord[1]);
-        if (v1 > 50 && v2 < 30) {
-          lng = v1; lat = v2;
-        } else {
-          lat = v1; lng = v2;
-        }
-      } else if (Array.isArray(item.coords) && item.coords.length >= 2) {
-        const v1 = parseFloat(item.coords[0]);
-        const v2 = parseFloat(item.coords[1]);
-        if (v1 > 50 && v2 < 30) {
-          lng = v1; lat = v2;
-        } else {
-          lat = v1; lng = v2;
-        }
-      } else if (typeof item.coords === 'string' && item.coords.includes(',')) {
-        const parts = item.coords.split(',').map(s => parseFloat(s.trim()));
-        lat = parts[0]; lng = parts[1];
-      } else if (item.latitude && item.longitude) {
-        lat = parseFloat(item.latitude);
-        lng = parseFloat(item.longitude);
-      }
-
-      // Reject any reports containing Bangkok / non-Samut Prakan text
-      const fullText = `${item.address || ''} ${item.description || ''} ${item.comment || ''}`.toLowerCase();
-      if (
-        fullText.includes('กรุงเทพ') || fullText.includes('bangkok') || 
-        fullText.includes('นนทบุรี') || fullText.includes('ดินแดง') || 
-        fullText.includes('ตลิ่งชัน') || fullText.includes('คลองเตย') || 
-        fullText.includes('พระนคร') || fullText.includes('จตุจักร') || 
-        fullText.includes('พญาไท') || fullText.includes('ราชเทวี') ||
-        fullText.includes('สยาม') || fullText.includes('บางกอก')
-      ) {
-        return;
-      }
-
-      // Realign Preng if mentioned
-      if (fullText.includes('เปร็ง') || fullText.includes('สี่แยกเปร็ง') || fullText.includes('แยกเปร็ง')) {
-        lat = 13.6650;
-        lng = 100.8850;
-        item.district = 'บางบ่อ';
-      }
-
-      // Geo-boundary validation strictly for Samut Prakan (No Bangkok/external points allowed!)
-      if (lat && lng && !isNaN(lat) && !isNaN(lng) && isPointInSamutPrakan(lat, lng)) {
-        const detectedDistrict = detectDistrictForCoordinates(lat, lng) || 'สมุทรปราการ';
-        const ticketId = item.ticket_id || item.id || `traffy-${lat.toFixed(4)}-${lng.toFixed(4)}-${index}`;
-        floodPoints.push({
-          id: String(ticketId),
-          ticket_id: String(ticketId),
-          lat: Number(lat.toFixed(6)),
-          lng: Number(lng.toFixed(6)),
-          description: item.description || item.comment || 'รายงานน้ำท่วมขังรอการระบาย (Traffy Fondue)',
-          district: detectedDistrict,
-          address: item.address || '',
-          state: item.state || 'doing',
-          photo: item.photo || item.photo_url || null,
-          timestamp: item.timestamp || new Date().toISOString(),
-          source: 'Traffy Fondue Open API'
+  try {
+    const query = 'reports?is_approved=eq.true&is_resolved=eq.false&select=id,hazard_type,name,subdistrict,district,lat,lng,depth_cm,level,traffic_status,reported_at,timestamp&order=timestamp.desc.nullslast&limit=100';
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        Accept: 'application/json'
+      },
+      signal: AbortSignal.timeout(4500)
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        rows.forEach((row) => {
+          if (isBlockedTestReport(row)) return;
+          const lat = Number(row.lat);
+          const lng = Number(row.lng);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng) || !isPointInSamutPrakan(lat, lng)) return;
+          const detectedDistrict = detectDistrictForCoordinates(lat, lng) || row.district || 'สมุทรปราการ';
+          floodPoints.push({
+            id: String(row.id),
+            ticket_id: String(row.id),
+            hazardType: row.hazard_type || 'flood',
+            name: row.name || 'จุดรายงานน้ำท่วม',
+            description: row.traffic_status || row.name || 'จุดรายงานสถานการณ์น้ำ',
+            district: detectedDistrict,
+            subdistrict: row.subdistrict || '',
+            lat: Number(lat.toFixed(6)),
+            lng: Number(lng.toFixed(6)),
+            depthCm: Number(row.depth_cm) || 0,
+            level: Number(row.level) || 1,
+            state: 'active',
+            timestamp: row.reported_at || row.timestamp || new Date().toISOString(),
+            source: 'Supabase Citizen Telemetry'
+          });
         });
       }
-    });
-  }
+    }
+  } catch (_) {}
 
   return floodPoints;
 }
@@ -179,13 +117,10 @@ async function fetchOfficialWeather() {
   const districtsResult = {};
   let totalTemp = 0;
   let maxRainProb = 0;
+  let maxPrecipMm = 0;
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-
+    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
     if (res.ok) {
       const data = await res.json();
       const list = Array.isArray(data) ? data : [data];
@@ -194,10 +129,11 @@ async function fetchOfficialWeather() {
         const cfg = DISTRICTS_CONFIG[index];
         if (!cfg) return;
 
-        const temp = item.current ? Math.round(item.current.temperature_2m * 10) / 10 : 31.0;
+        const temp = item.current ? Math.round(item.current.temperature_2m * 10) / 10 : 30.0;
+        const precipMm = item.current ? Number(item.current.precipitation || 0) : 0;
         const weatherCode = item.current ? item.current.weather_code : 2;
 
-        let rainProb = 35;
+        let rainProb = 20;
         if (item.hourly && Array.isArray(item.hourly.precipitation_probability)) {
           const probs = item.hourly.precipitation_probability.slice(0, 24).filter(v => v !== null && !isNaN(v));
           if (probs.length > 0) {
@@ -207,6 +143,7 @@ async function fetchOfficialWeather() {
 
         totalTemp += temp;
         if (rainProb > maxRainProb) maxRainProb = rainProb;
+        if (precipMm > maxPrecipMm) maxPrecipMm = precipMm;
 
         const info = {
           key: cfg.key,
@@ -215,6 +152,7 @@ async function fetchOfficialWeather() {
           lng: cfg.lng,
           temp,
           tempFormatted: `${temp.toFixed(1)}°C`,
+          precipitation_mm: precipMm,
           rain_prob: rainProb,
           rain_prob_formatted: `${rainProb}%`,
           weather_code: weatherCode,
@@ -224,59 +162,58 @@ async function fetchOfficialWeather() {
         districtsResult[cfg.key] = info;
         districtsResult[cfg.name] = info;
       });
+    } else {
+      throw new Error(`Open-Meteo HTTP ${res.status}`);
     }
-  } catch (err) {
-    // Fallback safe estimates if Open-Meteo is temporarily unreachable
+  } catch (_) {
     DISTRICTS_CONFIG.forEach(cfg => {
       const info = {
         key: cfg.key,
         name: cfg.name,
         lat: cfg.lat,
         lng: cfg.lng,
-        temp: 31.0,
-        tempFormatted: '31.0°C',
-        rain_prob: 35,
-        rain_prob_formatted: '35%',
+        temp: 30.0,
+        tempFormatted: '30.0°C',
+        precipitation_mm: 0,
+        rain_prob: 20,
+        rain_prob_formatted: '20%',
         weather_code: 2,
         weather_description: 'ท้องฟ้าโปร่ง มีเมฆบางส่วน'
       };
       districtsResult[cfg.key] = info;
       districtsResult[cfg.name] = info;
     });
-    totalTemp = 31.0 * DISTRICTS_CONFIG.length;
-    maxRainProb = 35;
+    totalTemp = 30.0 * DISTRICTS_CONFIG.length;
+    maxRainProb = 20;
   }
 
-  const avgTemp = DISTRICTS_CONFIG.length > 0 ? (totalTemp / DISTRICTS_CONFIG.length).toFixed(1) : '31.0';
+  const avgTemp = DISTRICTS_CONFIG.length > 0 ? (totalTemp / DISTRICTS_CONFIG.length).toFixed(1) : '30.0';
 
   return {
     province: 'สมุทรปราการ',
     temperature_2m: parseFloat(avgTemp),
+    precipitation_mm: maxPrecipMm,
     precipitation_probability: maxRainProb,
-    weather_code: maxRainProb >= 60 ? 80 : 2,
-    weather_description: decodeWeatherCode(maxRainProb >= 60 ? 80 : 2),
+    weather_code: maxPrecipMm >= 2 ? 61 : (maxRainProb >= 60 ? 80 : 2),
+    weather_description: decodeWeatherCode(maxPrecipMm >= 2 ? 61 : (maxRainProb >= 60 ? 80 : 2)),
     districts: districtsResult
   };
 }
 
-/**
- * Compute Deterministic Version Stamp for Change Detection
- */
 function computeVersionStamp(floodPoints, weather) {
   const sortedPoints = [...floodPoints].sort((a, b) => String(a.ticket_id).localeCompare(String(b.ticket_id)));
-  const pointsDigest = sortedPoints.map(p => `${p.ticket_id}:${p.lat}:${p.lng}:${p.state || ''}`).join('|');
-  
+  const pointsDigest = sortedPoints.map(p => `${p.ticket_id}:${p.lat}:${p.lng}:${p.depthCm || 0}:${p.state || ''}`).join('|');
+
   const weatherDistricts = weather?.districts || {};
   const weatherDigest = DISTRICTS_CONFIG.map(cfg => {
     const d = weatherDistricts[cfg.key] || {};
-    return `${cfg.key}:${d.temp || 0}:${d.rain_prob || 0}`;
+    return `${cfg.key}:${d.temp || 0}:${d.rain_prob || 0}:${d.precipitation_mm || 0}`;
   }).join(';');
 
-  const raw = `${pointsDigest}###${weatherDigest}`;
-  return crypto.createHash('sha256').update(raw).digest('hex').substring(0, 16);
+  return crypto.createHash('sha256').update(`${pointsDigest}###${weatherDigest}`).digest('hex').substring(0, 16);
 }
 
-function getCorsOrigin(req) {
+export function getCorsOrigin(req) {
   const origin = (req.headers && (req.headers.origin || req.headers.Origin)) || '';
   const allowed = [
     'https://prakanguard-web.vercel.app',
@@ -292,16 +229,13 @@ function getCorsOrigin(req) {
   return 'https://prakanguard-web.vercel.app';
 }
 
-/**
- * Main API Route Handler
- */
 export default async function handler(req, res) {
   const safeOrigin = getCorsOrigin(req);
   const headers = {
     'Access-Control-Allow-Origin': safeOrigin,
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
-    'Vary': 'Origin',
+    Vary: 'Origin',
     'Content-Type': 'application/json; charset=utf-8'
   };
 
@@ -317,7 +251,6 @@ export default async function handler(req, res) {
   const now = Date.now();
   const cacheAgeMs = now - cacheStore.timestamp;
 
-  // 1. Return from In-Memory Cache if valid (< 180s)
   if (cacheStore.data && cacheAgeMs < CACHE_TTL_MS) {
     const payload = {
       ...cacheStore.data,
@@ -338,7 +271,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // 2. Refresh from Open APIs
   try {
     const [floodPoints, weather] = await Promise.all([
       fetchOfficialFloodPoints(),
@@ -346,7 +278,6 @@ export default async function handler(req, res) {
     ]);
 
     const version = computeVersionStamp(floodPoints, weather);
-
     const payload = {
       status: 'success',
       version,
@@ -354,15 +285,12 @@ export default async function handler(req, res) {
       fromCache: false,
       cacheTtlSeconds: 180,
       totalFloodPoints: floodPoints.length,
+      floodPointsCount: floodPoints.length,
       floodPoints,
       weather
     };
 
-    // Store in In-Memory Cache
-    cacheStore = {
-      timestamp: now,
-      data: payload
-    };
+    cacheStore = { timestamp: now, data: payload };
 
     if (res && res.setHeader) {
       Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
@@ -375,11 +303,13 @@ export default async function handler(req, res) {
       status: 200,
       headers: { ...headers, 'X-Cache': 'MISS', 'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=60' }
     });
-  } catch (error) {
+  } catch (_) {
     const fallbackPayload = cacheStore.data || {
-      status: 'error',
+      status: 'degraded',
       version: 'fallback-0000',
       message: 'ข้อมูลโทรมาตรระดับน้ำทางการไม่พร้อมใช้งานชั่วคราว',
+      totalFloodPoints: 0,
+      floodPointsCount: 0,
       floodPoints: [],
       weather: { districts: {} }
     };

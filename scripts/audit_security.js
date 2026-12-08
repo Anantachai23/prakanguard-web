@@ -127,13 +127,25 @@ try {
 
   const secServiceCode = fs.readFileSync(path.join(ROOT_DIR, 'src/services/securityService.js'), 'utf8');
   const swCode = fs.readFileSync(path.join(ROOT_DIR, 'public/sw.js'), 'utf8');
+  const indexHtmlCode = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const adminHtmlCode = fs.readFileSync(path.join(ROOT_DIR, 'admin/index.html'), 'utf8');
+  const adminModalCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/AdminModal.jsx'), 'utf8');
+  const feedbackDataCode = fs.readFileSync(path.join(ROOT_DIR, 'src/data/citizenFeedback.js'), 'utf8');
+  const apiFeedbackCode = fs.readFileSync(path.join(ROOT_DIR, 'api/feedback.js'), 'utf8');
   const apiSyncCode = fs.readFileSync(path.join(ROOT_DIR, 'api/sync.js'), 'utf8');
 
   assertCheck('Base64 photo payload size limiter active (max 700KB)', secServiceCode.includes('700000'));
   assertCheck('Service Worker supports secure logout cache flush', swCode.includes('LOGOUT_CLEAR_CACHE'));
-  assertCheck('Subresource Integrity (SRI) enabled on Leaflet CDN', adminHtmlCode.includes('integrity="sha256-'));
+  assertCheck('Subresource Integrity (SRI) enabled on Leaflet CDN (Main + Admin)', indexHtmlCode.includes('integrity="sha256-') && adminHtmlCode.includes('integrity="sha256-'));
   assertCheck('API CORS dynamic origin protection enabled', apiSyncCode.includes('getCorsOrigin') && !apiSyncCode.includes("'Access-Control-Allow-Origin': '*'"));
+  assertCheck('No broken visitors?select=id query bug', !secServiceCode.includes('visitors?select=id') && !adminModalCode.includes('visitors?select=id'));
+  assertCheck(
+    'Zero hardcoded citizen phone/email PII in public feedback bundle',
+    !/(?<!\d)0[689][-\s]?\d{3,4}[-\s]?\d{4}(?!\d)/.test(feedbackDataCode) &&
+    !/(?<!\d)0[689][-\s]?\d{3,4}[-\s]?\d{4}(?!\d)/.test(apiFeedbackCode) &&
+    !feedbackDataCode.includes('auciferian@') &&
+    !/[a-zA-Z0-9._%+-]+@(?:gmail|hotmail|yahoo|outlook)\.[a-z]{2,}/i.test(feedbackDataCode)
+  );
 } catch (e) {
   assertCheck('Privacy & secret verification checks', false, e.message);
 }

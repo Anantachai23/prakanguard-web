@@ -98,19 +98,24 @@ export async function restAll(path, { pageSize = 1000, max = 50000 } = {}) {
 const probe = async (path) => (await rest(path)).ok;
 
 export async function detectCaps() {
+  const hasToken = Boolean(getAdminToken());
   const [visitorExt, reportExt, announcements, trash, sessions] = await Promise.all([
     probe('visitors?select=device_id,ip,gps_status&limit=1'),
     probe('reports?select=reporter_device,reporter_district,reporter_gps&limit=1'),
     probe('announcements?select=id&limit=1'),
-    probe('admin_trash?select=id&limit=1'),
-    probe('admin_sessions?select=id&limit=1')
+    hasToken ? probe('admin_trash?select=id&limit=1') : Promise.resolve(false),
+    hasToken ? probe('admin_sessions?select=id&limit=1') : Promise.resolve(false)
   ]);
-  const rpcProbe = await fetch(getSupabaseUrl() + '/rest/v1/rpc/admin_verify', {
-    method: 'POST',
-    headers: { ...getAuth(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_username: '-', p_password: '-' })
-  }).catch(() => null);
-  Object.assign(caps, { visitorExt, reportExt, announcements, trash, sessions, rpc: !!rpcProbe && rpcProbe.status !== 404, checked: true });
+  let rpcOk = false;
+  if (hasToken) {
+    const rpcProbe = await fetch(getSupabaseUrl() + '/rest/v1/rpc/admin_verify', {
+      method: 'POST',
+      headers: { ...getAuth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_username: '-', p_password: '-' })
+    }).catch(() => null);
+    rpcOk = !!rpcProbe && rpcProbe.status !== 404;
+  }
+  Object.assign(caps, { visitorExt, reportExt, announcements, trash, sessions, rpc: rpcOk, checked: hasToken });
   return caps;
 }
 
@@ -968,9 +973,12 @@ const lsSessWrite = (v) => { try { localStorage.setItem(LS_SESS, JSON.stringify(
 
 export async function recordAdminLogin(entry) {
   const row = { ...entry, id: 'as-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
-  if (caps.sessions) {
+  if (caps.sessions || getAdminToken()) {
     const r = await rest('admin_sessions', { method: 'POST', body: row, prefer: 'return=minimal' });
-    if (r.ok) return row.id;
+    if (r.ok) {
+      caps.sessions = true;
+      return row.id;
+    }
   }
   const list = lsSessRead();
   list.unshift({ ...row, logged_in_at: new Date().toISOString(), last_seen: new Date().toISOString() });
@@ -1080,7 +1088,8 @@ export async function buildBackup() {
 /* ============================================== Official Flood Points */
 export async function fetchOfficialPoints() {
   try {
-    const raw = localStorage.getItem('prakanguard_points_state_v10');
+    ['prakanguard_points_state_v10', 'prakanguard_points_state_v11'].forEach(k => localStorage.removeItem(k));
+    const raw = localStorage.getItem('prakanguard_points_state_v12');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1088,7 +1097,7 @@ export async function fetchOfficialPoints() {
       }
     }
   } catch (e) {
-    console.warn('[Admin API] Failed to parse prakanguard_points_state_v10 from localStorage:', e);
+    console.warn('[Admin API] Failed to parse prakanguard_points_state_v12 from localStorage:', e);
   }
 
   for (const url of ['./assets/data/official_points.json', '/admin/assets/data/official_points.json', './data/official_points.json', '/admin/data/official_points.json']) {

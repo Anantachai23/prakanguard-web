@@ -12,7 +12,7 @@ import {
   MessageCircle,
   ExternalLink
 } from 'lucide-react';
-import { CivicCrest } from './CivicIcons';
+import { CivicCrest, UiIcon } from './CivicIcons';
 import { playCloseSound, playClickSound } from '../services/soundEffects';
 import { resolveLevel, isPointDry, isWaterReceding } from './MapView';
 import { isPointInSamutPrakan } from '../data/samutPrakanBoundary';
@@ -169,30 +169,30 @@ export default function CivicShareModal({
   const shareText = useMemo(() => {
     let pointLines = '';
     if (allActivePoints.length > 0) {
-      pointLines = '\n📍 จุดเฝ้าระวัง & ระดับน้ำสำคัญ:\n' + 
+      pointLines = '\n[จุดเฝ้าระวัง & ระดับน้ำสำคัญ]\n' + 
         allActivePoints.slice(0, 4).map(pt => {
           const lvl = resolveLevel(pt);
           const receding = isWaterReceding(pt);
           const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? '>50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
-          const tag = lvl === 3 ? '🔴 วิกฤต' : lvl === 2 ? '🟡 ปานกลาง' : '🟢 ปกติ';
+          const tag = lvl === 3 ? '[วิกฤต]' : lvl === 2 ? '[ปานกลาง]' : '[ปกติ]';
           const trend = receding ? ' (น้ำกำลังลดลง)' : '';
           return `• ${pt.name}: ${tag} ${depth}${trend}`;
         }).join('\n') + '\n';
     } else {
-      pointLines = '\n✅ ทุกเส้นทางสายหลักในจังหวัดผิวทางแห้ง สัญจรได้ปกติ ไม่มีน้ำท่วมขัง\n';
+      pointLines = '\n• ทุกเส้นทางสายหลักในจังหวัดผิวทางแห้ง สัญจรได้ปกติ ไม่มีน้ำท่วมขัง\n';
     }
 
-    return `🌊 สรุปสถานการณ์น้ำท่วม จ.สมุทรปราการ (PrakanGuard)
-📅 ประจำวันที่ ${todayThaiShort} (อัปเดต ${lastUpdatedTime || 'เรียลไทม์'})
+    return `PrakanGuard • สรุปสถานการณ์น้ำ จ.สมุทรปราการ
+ประจำวันที่ ${todayThaiShort} (อัปเดต ${lastUpdatedTime || 'เรียลไทม์'})
 
-📊 ภาพรวม: วิกฤต ${stats.severe} จุด | ปานกลาง ${stats.moderate} จุด | เฝ้าระวัง ${stats.minor} จุด | น้ำลด ${stats.falling} จุด
-🌧️ พยากรณ์ฝนวันนี้: โอกาสเกิดฝน ${rainProb}% (${rainTime})
+• ภาพรวม: วิกฤต ${stats.severe} จุด | ปานกลาง ${stats.moderate} จุด | ปกติ ${stats.minor} จุด | น้ำลด ${stats.falling} จุด
+• พยากรณ์ฝนวันนี้: โอกาสเกิดฝน ${rainProb}% (${rainTime})
 ${pointLines}
-🚗 สภาพการสัญจรรายอำเภอ:
+[สภาพการสัญจรรายอำเภอ]
 ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\n')}
 
-⚠️ สายด่วนสาธารณภัย ปภ. 1784 (โทรฟรี 24 ชม.)
-🔗 เช็กระดับน้ำสดและเรดาร์ฝน: https://prakanguard-web.vercel.app`;
+สายด่วนสาธารณภัย ปภ. 1784 (โทรฟรี 24 ชม.)
+เช็กระดับน้ำสดและเรดาร์ฝน: https://prakanguard-web.vercel.app`;
   }, [allActivePoints, stats, rainProb, rainTime, todayThaiShort, lastUpdatedTime, districts]);
 
   const handleNativeShare = async () => {
@@ -385,7 +385,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
         const gridTop = allActivePoints.length === 0 ? 605 : 745;
         ctx.fillStyle = '#f8fafc';
         ctx.font = `bold 24px ${fontSans}`;
-        ctx.fillText('🚗 สภาพการสัญจรรายอำเภอ (6 อำเภอ):', 75, gridTop);
+        ctx.fillText('สภาพการสัญจรรายอำเภอ (6 อำเภอ):', 75, gridTop);
 
         districts.forEach((d, i) => {
           const col = i % 2;
@@ -427,11 +427,11 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
 
         ctx.fillStyle = '#f43f5e';
         ctx.font = `bold 21px ${fontSans}`;
-        ctx.fillText('☎️ สายด่วน ปภ. 1784 (โทรฟรี 24 ชม.)', 105, footerY + 48);
+        ctx.fillText('สายด่วน ปภ. 1784 (โทรฟรี 24 ชม.)', 105, footerY + 48);
 
         ctx.fillStyle = '#38bdf8';
         ctx.font = `bold 20px ${fontSans}`;
-        ctx.fillText('🌐 เช็กสด: prakanguard-web.vercel.app', 570, footerY + 48);
+        ctx.fillText('เช็กสด: prakanguard-web.vercel.app', 570, footerY + 48);
 
         // 10. Trigger Download
         const dataUrl = canvas.toDataURL('image/png');
@@ -481,7 +481,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
               isDark ? 'bg-blue-950/80 text-cyan-400' : 'bg-blue-50 text-blue-700'
             }`}>
-              <Share2 className="w-4 h-4" />
+              <UiIcon icon="fi-rr-share" size={15} />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold truncate">แชร์สรุปสถานการณ์น้ำ</h3>
@@ -499,7 +499,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             }`}
             aria-label="ปิด"
           >
-            <X className="w-4 h-4" />
+            <UiIcon icon="fi-rr-cross-small" size={18} />
           </button>
         </div>
 
@@ -571,7 +571,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               </div>
               {allActivePoints.length === 0 ? (
                 <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-400 text-[11px] flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  <UiIcon icon="fi-rr-check" size={13} className="shrink-0" />
                   <span>ผิวทางแห้งสนิท สัญจรได้ปกติทุกเส้นทาง</span>
                 </div>
               ) : (
@@ -632,7 +632,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               onClick={handleNativeShare}
               className="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
+              <UiIcon icon="fi-rr-comment-alt" size={15} />
               <span>แชร์สรุปไปยัง LINE / แอปอื่น</span>
             </button>
 
@@ -648,7 +648,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
               }`}
             >
-              {copied ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4 text-slate-600 dark:text-slate-300" />}
+              {copied ? <UiIcon icon="fi-rr-check" size={15} className="text-white" /> : <UiIcon icon="fi-rr-copy" size={15} className="text-slate-600 dark:text-slate-300" />}
               <span>{copied ? 'คัดลอกข้อความสำหรับ LINE แล้ว!' : 'คัดลอกข้อความสรุป'}</span>
             </button>
 
@@ -665,7 +665,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   : 'bg-white hover:bg-slate-50 border-slate-300 text-blue-700'
               }`}
             >
-              <Download className={`w-4 h-4 ${isGeneratingImg ? 'animate-bounce' : ''}`} />
+              <UiIcon icon="fi-rr-download" size={15} className={isGeneratingImg ? 'animate-bounce' : ''} />
               <span>{isGeneratingImg ? 'กำลังสร้างรูปภาพสรุปสถานการณ์...' : 'บันทึกรูปภาพสรุป (PNG)'}</span>
             </button>
           </div>

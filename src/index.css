@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --pg-bg-app: #f8fafc;
+  --pg-bg-surface: #ffffff;
+  --pg-border: rgba(226, 232, 240, 0.9);
+  --pg-accent: #2563eb;
+  --pg-accent-sky: #0284c7;
+}
+
+.dark {
+  --pg-bg-app: #080f1e;
+  --pg-bg-surface: #0f172a;
+  --pg-border: rgba(30, 41, 59, 0.95);
+}
+
+/* Unified Flaticon UIcons sizing & baseline alignment */
+.pg-uicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
 /* Bulletproof Leaflet Tile sizing - prevents Tailwind Preflight max-width: 100% collapse */
 .leaflet-container img,
 .leaflet-tile-pane img,
@@ -12,14 +35,19 @@ img.leaflet-tile {
 }
 
 body {
-  font-family: 'IBM Plex Sans Thai', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: hidden;
-  background-color: #0b1120;
+  background-color: var(--pg-bg-app);
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   letter-spacing: -0.012em;
+}
+
+.dark body {
+  background-color: #080f1e;
+  color: #f8fafc;
 }
 
 /* Tabular figures for official telemetry clocks and numerical gauges */
@@ -51,12 +79,19 @@ body {
   text-transform: uppercase;
 }
 
-/* Glassmorphism styling - Clean Daylight */
+/* Glassmorphism styling - Unified Minimal Civic Glass */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 8px 30px -12px rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(51, 65, 85, 0.72);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
 }
 
 /* Smooth Professional Popup Animations (Apple/Stripe-grade fluid deceleration) */

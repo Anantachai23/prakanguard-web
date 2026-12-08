@@ -136,22 +136,26 @@ const state = {
   lastChartUpdate: 0,
   lastLiveRefresh: 0,
 
-  theme: localStorage.getItem('pg_admin_theme') || 'dark'
+  theme: localStorage.getItem('pg_admin_theme') || localStorage.getItem('prakanguard_theme') || 'dark'
 };
 
 /* ----------------------------------------------------------- Theme Init */
 export function applyTheme(theme) {
-  state.theme = theme;
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('pg_admin_theme', theme);
+  const safeTheme = theme === 'light' ? 'light' : 'dark';
+  state.theme = safeTheme;
+  document.documentElement.setAttribute('data-theme', safeTheme);
+  localStorage.setItem('pg_admin_theme', safeTheme);
+  try {
+    localStorage.setItem('prakanguard_theme', safeTheme);
+  } catch (_) {}
   const themeBtn = $('#btn-theme-toggle');
   if (themeBtn) {
-    themeBtn.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon', 18);
-    themeBtn.setAttribute('title', theme === 'dark' ? 'เปลี่ยนเป็นธีมสว่าง' : 'เปลี่ยนเป็นธีมมืด');
+    themeBtn.innerHTML = icon(safeTheme === 'dark' ? 'sun' : 'moon', 18);
+    themeBtn.setAttribute('title', safeTheme === 'dark' ? 'เปลี่ยนเป็นธีมสว่าง' : 'เปลี่ยนเป็นธีมมืด');
   }
   // Auto switch map theme if not on satellite
   if (state.reportsMap && state.currentTileType !== 'satellite' && typeof setMapTileLayer === 'function') {
-    setMapTileLayer(theme === 'light' ? 'street' : 'dark');
+    setMapTileLayer(safeTheme === 'light' ? 'street' : 'dark');
   }
 }
 
@@ -172,7 +176,7 @@ export function switchTab(tabId, playSound = false) {
   const titles = {
     overview: 'ศูนย์ปฏิบัติการข้อมูลอุทกภัย (Operations Overview)',
     reports: 'จัดการรายงานจุดน้ำท่วมขัง (Incident Management)',
-    stations: 'ควบคุมสถานีตรวจวัดหลัก 30 จุด (Hydrological Stations)',
+    stations: 'ควบคุมสถานีตรวจวัดหลัก 39 จุด (Hydrological Stations)',
     visitors: 'ระบบติดตามผู้ใช้งานออนไลน์สด (Real-time Telemetry)',
     feedback: 'ศูนย์รับเรื่องร้องเรียนและข้อเสนอแนะ (Service Desk)',
     announcements: 'ระบบออกประกาศแจ้งเตือนภัยพิบัติ (Public Broadcast)',
@@ -475,7 +479,7 @@ function updateNavBadges() {
 
   const stBadge = $('#badge-stations-count');
   if (stBadge) {
-    stBadge.textContent = (state.officialPoints && state.officialPoints.length > 0) ? state.officialPoints.length : 30;
+    stBadge.textContent = (state.officialPoints && state.officialPoints.length > 0) ? state.officialPoints.length : 39;
   }
 
   const prioBadge = $('#badge-overview-priority');
@@ -1022,7 +1026,7 @@ function renderOverviewAutoCleared() {
 
 function handleRestoreOfficialPoint(point) {
   try {
-    const raw = localStorage.getItem('prakanguard_points_state_v10');
+    const raw = localStorage.getItem('prakanguard_points_state_v12');
     let points = raw ? JSON.parse(raw) : state.officialPoints;
     points = points.map(p => {
       if (p.id === point.id) {
@@ -1030,6 +1034,7 @@ function handleRestoreOfficialPoint(point) {
           ...p,
           isActive: true,
           isResolved: false,
+          manualAdminActive: true,
           autoRemovedBecauseDry: false,
           depthCm: p.originalDepthCm || 15,
           level: p.originalLevel || 1,
@@ -1039,7 +1044,7 @@ function handleRestoreOfficialPoint(point) {
       }
       return p;
     });
-    localStorage.setItem('prakanguard_points_state_v10', JSON.stringify(points));
+    localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(points));
     state.officialPoints = points;
     toast(`🔄 กู้คืนจุดตรวจการณ์ "${point.name}" กลับขึ้นแผนที่เรียบร้อยแล้ว`, 'success');
     renderOverviewAutoCleared();
@@ -2748,7 +2753,7 @@ function renderStations() {
 
 function saveOfficialPointsList(points) {
   try {
-    localStorage.setItem('prakanguard_points_state_v10', JSON.stringify(points));
+    localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(points));
     state.officialPoints = points;
     const bc = new BroadcastChannel('pg_points_sync');
     bc.postMessage({ type: 'POINTS_UPDATED' });
@@ -2787,7 +2792,7 @@ function openEditStationModal(point) {
           const newTraffic = $('#edit-st-traffic')?.value || curTraffic;
           const newStatusLabel = $('#edit-st-label')?.value?.trim() || curLabel;
           const isDry = newDepth <= 0;
-          const newLevel = newDepth > 50 ? 3 : newDepth >= 21 ? 2 : 1;
+          const newLevel = isDry ? 0 : (newDepth > 50 ? 3 : newDepth >= 21 ? 2 : 1);
 
           const updated = (state.officialPoints || []).map(p => {
             if (p.id === point.id) {
@@ -2797,6 +2802,7 @@ function openEditStationModal(point) {
                 level: newLevel,
                 isActive: !isDry,
                 isResolved: isDry,
+                manualAdminActive: !isDry,
                 autoRemovedBecauseDry: isDry,
                 trafficStatus: newTraffic,
                 statusLabel: isDry ? 'พื้นผิวจราจรแห้งปกติ (ปรับโดยแอดมิน)' : newStatusLabel
@@ -2858,8 +2864,9 @@ function toggleStationDryState(point, markAsDry) {
 }
 
 async function resetAllStationsToDefault() {
+  const totalCount = (state.officialPoints || []).length || 39;
   const ok = await confirmDialog({
-    title: 'รีเซ็ตสถานีตรวจวัดหลักทั้ง 30 จุด',
+    title: `รีเซ็ตสถานีตรวจวัดหลักทั้ง ${totalCount} จุด`,
     message: 'คุณต้องการคืนค่าระดับน้ำของสถานีตรวจวัดหลักทั้งหมดกลับสู่ค่าโทรมาตรเริ่มต้นหรือไม่?',
     confirmText: 'ยืนยันรีเซ็ตค่าเริ่มต้น',
     cancelText: 'ยกเลิก',
@@ -2869,12 +2876,14 @@ async function resetAllStationsToDefault() {
   if (!ok) return;
   try {
     localStorage.removeItem('prakanguard_points_state_v10');
+    localStorage.removeItem('prakanguard_points_state_v11');
+    localStorage.removeItem('prakanguard_points_state_v12');
   } catch (e) {}
   state.officialPoints = await fetchOfficialPoints();
   const bc = new BroadcastChannel('pg_points_sync');
   bc.postMessage({ type: 'POINTS_UPDATED' });
   playSyncSuccessChime();
-  toast('รีเซ็ตสถานีตรวจวัดหลักทั้ง 30 จุดกลับสู่ค่าโทรมาตรเริ่มต้นสำเร็จ', 'success');
+  toast(`รีเซ็ตสถานีตรวจวัดหลักทั้ง ${totalCount} จุดกลับสู่ค่าโทรมาตรเริ่มต้นสำเร็จ`, 'success');
   renderStations();
 }
 
@@ -3734,8 +3743,17 @@ async function handleDownloadBackup() {
 /* ------------------------------------------------------------- Initialization */
 export function initDashboard() {
   applyTheme(state.theme);
+  window.addEventListener('storage', (ev) => {
+    if ((ev.key === 'prakanguard_theme' || ev.key === 'pg_admin_theme') && (ev.newValue === 'light' || ev.newValue === 'dark')) {
+      if (state.theme !== ev.newValue) applyTheme(ev.newValue);
+    }
+  });
   renderLoginWall();
-  detectCaps().catch(() => {});
+  try {
+    if (sessionStorage.getItem('pg_admin_token') || localStorage.getItem('pg_admin_token')) {
+      detectCaps().catch(() => {});
+    }
+  } catch (_) {}
 
   // Navigation Click Handlers
   $$('.nav-item').forEach(btn => {
@@ -4133,7 +4151,7 @@ export function initDashboard() {
   // Real-time synchronization between main website and admin map for official flood points
   if (typeof window !== 'undefined') {
     window.addEventListener('storage', async (e) => {
-      if (e.key === 'prakanguard_points_state_v10') {
+      if (e.key === 'prakanguard_points_state_v12') {
         try {
           const raw = e.newValue;
           if (raw) {

@@ -65,6 +65,11 @@ const FALLBACK_FEEDBACK_TOPIC = 'https://ntfy.sh/prakanguard_live_feedback_v4_sp
 const PRIMARY_ACTIONS_TOPIC = 'https://ntfy.sh/prakanguard_live_actions_v4_spk';
 
 const LOCAL_ADMIN_API = 'http://localhost:4000';
+const isLocalEnv = () => typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+export { getHeaders as getSupabaseHeaders };
+
+let archivedPhotosCache = null;
 
 const PERMANENT_BLOCKED_IDS = new Set([
   'test-check-insert',
@@ -338,15 +343,17 @@ export async function publishCloudReport(report) {
       }).catch(err => console.warn('[Supabase Report Error]:', err));
     } catch (e) {}
 
-    // 2. Direct Local Admin API Push (Instant zero latency via PNA เมื่อเปิดบนเครื่องเดียวกับแอดมิน)
-    try {
-      fetch(`${LOCAL_ADMIN_API}/api/reports`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        mode: 'cors'
-      }).catch(() => {});
-    } catch (e) {}
+    // 2. Direct Local Admin API Push (Only on localhost / dev machine)
+    if (isLocalEnv()) {
+      try {
+        fetch(`${LOCAL_ADMIN_API}/api/reports`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          mode: 'cors'
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     // 3. Publish to Cloud Topics (Fallback Pub/Sub - strictly ASCII header)
     try {
@@ -401,15 +408,17 @@ export async function publishCloudFeedback(feedback) {
       }).catch(() => {});
     } catch (_) {}
 
-    // 3. Direct Local Admin API Push (localhost:4000)
-    try {
-      fetch(`${LOCAL_ADMIN_API}/api/feedback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        mode: 'cors'
-      }).catch(() => {});
-    } catch (e) {}
+    // 3. Direct Local Admin API Push (Only on localhost)
+    if (isLocalEnv()) {
+      try {
+        fetch(`${LOCAL_ADMIN_API}/api/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          mode: 'cors'
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     // 4. Publish to Cloud Topics (Multi-Topic Pub/Sub)
     [PRIMARY_FEEDBACK_TOPIC, FALLBACK_FEEDBACK_TOPIC].forEach(topic => {
@@ -492,17 +501,19 @@ export async function publishAdminAction(action) {
       }
     } catch (e) {}
 
-    // Direct Local Admin push
-    try {
-      if (action.type === 'approve' && action.id) {
-        fetch(`${LOCAL_ADMIN_API}/api/reports/${encodeURIComponent(action.id)}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ isApproved: true, isResolved: false }),
-          mode: 'cors'
-        }).catch(() => {});
-      }
-    } catch (e) {}
+    // Direct Local Admin push (Only on localhost)
+    if (isLocalEnv()) {
+      try {
+        if (action.type === 'approve' && action.id) {
+          fetch(`${LOCAL_ADMIN_API}/api/reports/${encodeURIComponent(action.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isApproved: true, isResolved: false }),
+            mode: 'cors'
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
 
     fetch(PRIMARY_ACTIONS_TOPIC, {
       method: 'POST',
@@ -542,6 +553,17 @@ export async function fetchCloudReportPhoto(reportId) {
       }
     }
   } catch (e) {}
+  try {
+    if (!archivedPhotosCache) {
+      const archRes = await fetch('/data/citizen-reports-photos.json', { cache: 'force-cache' }).catch(() => null);
+      if (archRes && archRes.ok) {
+        archivedPhotosCache = await archRes.json();
+      }
+    }
+    if (archivedPhotosCache && archivedPhotosCache[reportId]) {
+      return archivedPhotosCache[reportId];
+    }
+  } catch (_) {}
   return null;
 }
 
@@ -608,20 +630,22 @@ export async function fetchRecentCloudReports() {
       }
     } catch (e) {}
 
-    // 2. ดึงจาก Local Admin API เสริมถ้าเข้าถึงได้
-    try {
-      const localRes = await fetch(`${LOCAL_ADMIN_API}/api/reports`, { cache: 'no-cache' }).catch(() => null);
-      if (localRes && localRes.ok) {
-        const localReports = await localRes.json();
-        if (Array.isArray(localReports)) {
-          localReports.forEach(r => {
-            if (!reportMap.has(String(r.id))) {
-              applyOverridesAndAdd(r);
-            }
-          });
+    // 2. ดึงจาก Local Admin API เสริมถ้าเปิดบน localhost
+    if (isLocalEnv()) {
+      try {
+        const localRes = await fetch(`${LOCAL_ADMIN_API}/api/reports`, { cache: 'no-cache' }).catch(() => null);
+        if (localRes && localRes.ok) {
+          const localReports = await localRes.json();
+          if (Array.isArray(localReports)) {
+            localReports.forEach(r => {
+              if (!reportMap.has(String(r.id))) {
+                applyOverridesAndAdd(r);
+              }
+            });
+          }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
 
     const results = Array.from(reportMap.values());
     results.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -681,19 +705,21 @@ export async function fetchRecentCloudFeedback() {
       }
     } catch (_) {}
 
-    try {
-      const localRes = await fetch(`${LOCAL_ADMIN_API}/api/feedback`, { cache: 'no-cache' }).catch(() => null);
-      if (localRes && localRes.ok) {
-        const localFeedback = await localRes.json();
-        if (Array.isArray(localFeedback)) {
-          localFeedback.forEach(f => {
-            if (isValidFeedback(f) && !deletedSet.has(String(f.id)) && !feedbackMap.has(f.id)) {
-              feedbackMap.set(f.id, f);
-            }
-          });
+    if (isLocalEnv()) {
+      try {
+        const localRes = await fetch(`${LOCAL_ADMIN_API}/api/feedback`, { cache: 'no-cache' }).catch(() => null);
+        if (localRes && localRes.ok) {
+          const localFeedback = await localRes.json();
+          if (Array.isArray(localFeedback)) {
+            localFeedback.forEach(f => {
+              if (isValidFeedback(f) && !deletedSet.has(String(f.id)) && !feedbackMap.has(f.id)) {
+                feedbackMap.set(f.id, f);
+              }
+            });
+          }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
 
     // 3. Fallback: ดึงจาก Cloud Ntfy Topic สำรอง
     if (feedbackMap.size === 0) {
@@ -900,21 +926,23 @@ export function sendVisitorTelemetry(district = null, customDevice = null, activ
       body: JSON.stringify(payload)
     }).catch(() => {});
 
-    // 2. ส่งเข้า Local Admin API
-    fetch(`${LOCAL_ADMIN_API}/api/heartbeat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sessionId,
-        deviceId,
-        device: payload.device,
-        district: payload.district,
-        gpsStatus,
-        page: payload.page,
-        timestamp: Date.now()
-      }),
-      mode: 'cors'
-    }).catch(() => {});
+    // 2. ส่งเข้า Local Admin API (เฉพาะ localhost)
+    if (isLocalEnv()) {
+      fetch(`${LOCAL_ADMIN_API}/api/heartbeat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          deviceId,
+          device: payload.device,
+          district: payload.district,
+          gpsStatus,
+          page: payload.page,
+          timestamp: Date.now()
+        }),
+        mode: 'cors'
+      }).catch(() => {});
+    }
   } catch (e) {}
 }
 

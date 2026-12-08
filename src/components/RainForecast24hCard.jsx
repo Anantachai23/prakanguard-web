@@ -6,7 +6,7 @@ import {
   Clock,
   Timer
 } from 'lucide-react';
-import { CivicWeather, CivicCompass } from './CivicIcons';
+import { CivicWeather, CivicCompass, UiIcon } from './CivicIcons';
 
 export default function RainForecast24hCard({
   forecast,
@@ -241,7 +241,7 @@ export default function RainForecast24hCard({
                   }`}
                   title="ย่อการ์ด"
                 >
-                  <ChevronUp className="w-3.5 h-3.5" />
+                  <UiIcon icon="fi-rr-angle-small-up" size={14} />
                 </button>
               )}
             </div>
@@ -267,7 +267,7 @@ export default function RainForecast24hCard({
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200/80'
             }`}>
               <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                <Clock className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                <UiIcon icon="fi-rr-clock" size={13} className="text-sky-500 shrink-0" />
                 <span>เวลาที่คาดว่าจะตก</span>
               </div>
               <div className={`text-[13px] font-extrabold mt-1 leading-snug ${
@@ -281,7 +281,7 @@ export default function RainForecast24hCard({
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200/80'
             }`}>
               <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                <Timer className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <UiIcon icon="fi-rr-hourglass-end" size={13} className="text-emerald-500 shrink-0" />
                 <span>ตกติดกันต่อเนื่อง</span>
               </div>
               <div className={`text-[13px] font-extrabold mt-1 leading-snug ${

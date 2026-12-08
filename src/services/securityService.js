@@ -10,7 +10,7 @@
  */
 
 import { isPointInSamutPrakan } from '../data/samutPrakanBoundary';
-import { getSupabaseUrl, getSupabaseKey } from './cloudSyncService';
+import { getSupabaseUrl, getSupabaseKey, getSupabaseHeaders } from './cloudSyncService';
 
 // Security Storage Keys
 const LS_LOCKOUT_UNTIL = 'pg_sec_lockout_until';
@@ -366,15 +366,12 @@ export async function auditSystemSecurity() {
   // Test Supabase Live Connectivity & Measure Round-Trip Time
   const startTime = performance.now();
   const url = getSupabaseUrl();
-  const key = getSupabaseKey();
+  const headers = getSupabaseHeaders();
 
   try {
-    const probeRes = await fetch(`${url}/rest/v1/visitors?select=id&limit=1`, {
+    const probeRes = await fetch(`${url}/rest/v1/visitors?select=session_id&limit=1`, {
       method: 'GET',
-      headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`
-      },
+      headers,
       signal: AbortSignal.timeout(6000)
     });
 
@@ -386,19 +383,30 @@ export async function auditSystemSecurity() {
       result.supabase.tablesAccessible.visitors = true;
     }
 
-    // Probe remaining primary tables in parallel
-    const tables = ['reports', 'feedback', 'announcements', 'admin_sessions'];
-    await Promise.allSettled(tables.map(async (t) => {
+    // Probe remaining primary tables in parallel with proper schema columns & active JWT/anon headers
+    const tableProbes = [
+      { name: 'reports', query: 'reports?select=id&limit=1' },
+      { name: 'feedback', query: 'feedback?select=id&limit=1' },
+      { name: 'announcements', query: 'announcements?select=id&limit=1' },
+      { name: 'admin_sessions', query: 'admin_sessions?select=id&limit=1' }
+    ];
+    await Promise.allSettled(tableProbes.map(async ({ name, query }) => {
       try {
-        const r = await fetch(`${url}/rest/v1/${t}?select=id&limit=1`, {
-          headers: { 'apikey': key, 'Authorization': `Bearer ${key}` },
+        const r = await fetch(`${url}/rest/v1/${query}`, {
+          headers,
           signal: AbortSignal.timeout(4000)
         });
-        if (r.ok) result.supabase.tablesAccessible[t] = true;
+        if (r.ok) result.supabase.tablesAccessible[name] = true;
       } catch (_) {}
     }));
 
-    recordSecurityEvent('SECURITY_AUDIT_RUN', `ทดสอบการเชื่อมต่อ Supabase สำเร็จ (ความเร็ว ${elapsed} ms) สถานะพร้อมใช้งาน 100%`);
+    if (probeRes.ok) {
+      recordSecurityEvent('SECURITY_AUDIT_RUN', `ทดสอบการเชื่อมต่อ Supabase สำเร็จ (ความเร็ว ${elapsed} ms) สถานะพร้อมใช้งาน`);
+    } else {
+      result.overallScore = 85;
+      result.status = 'DEGRADED';
+      recordSecurityEvent('SECURITY_AUDIT_WARNING', `การเชื่อมต่อ Supabase ตอบกลับสถานะ HTTP ${probeRes.status}`);
+    }
   } catch (err) {
     result.supabase.isAlive = false;
     result.supabase.latencyMs = -1;

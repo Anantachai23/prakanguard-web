@@ -28,7 +28,7 @@ import { getFloodLevel, FLOOD_STANDARDS } from './data/floodStandards';
 import { detectDistrictForCoordinates, isPointInSamutPrakan, detectSubdistrictForLocation, realignPointLocation } from './data/samutPrakanBoundary';
 import { getOfficialAdvisorySummary } from './services/aiPredictor';
 import { getLiveSamutPrakanWeather } from './services/weatherService';
-import { runOfficial24HourSync, getFloodStatusSignature } from './services/aiSentryService';
+import { runOfficial24HourSync, getFloodStatusSignature, getFortChulaTidePhase } from './services/aiSentryService';
 import { 
   loadDailyUpdatesFromStorage, 
   mergeDailyUpdateEvent, 
@@ -47,6 +47,7 @@ import {
   isValidReport,
   isValidFeedback,
   markCloudItemDeleted,
+  fetchCloudReportPhoto,
   sendVisitorTelemetry,
   getDetailedDeviceInfo,
   getSupabaseUrl,
@@ -111,7 +112,8 @@ import {
   CivicVehicleSedan,
   CivicVehicleMoto,
   CivicVehicleSuv,
-  CivicVehicleTruck
+  CivicVehicleTruck,
+  UiIcon
 } from './components/CivicIcons';
 import { 
   playClickSound, 
@@ -177,8 +179,9 @@ export default function App() {
       localStorage.removeItem('prakanguard_points_state_v8');
       localStorage.removeItem('prakanguard_points_state_v9');
       localStorage.removeItem('prakanguard_points_state_v10');
+      localStorage.removeItem('prakanguard_points_state_v11');
       
-      const saved = localStorage.getItem('prakanguard_points_state_v11');
+      const saved = localStorage.getItem('prakanguard_points_state_v12');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -208,26 +211,28 @@ export default function App() {
                   keywords: item.keywords || initPoint.keywords 
                 }
               : item;
-            const lvl = merged.depthCm !== undefined ? getFloodLevel(merged.depthCm) : (merged.level || 0);
+            const dCm = Number(merged.depthCm ?? 0);
+            const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
             const detectedDist = detectDistrictForCoordinates(merged.lat, merged.lng);
             return {
               ...merged,
               district: detectedDist || merged.district,
               level: lvl,
-              depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (merged.depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+              depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
             };
           });
 
           // Ensure all initial points that weren't in saved list are preserved
           INITIAL_FLOOD_POINTS.forEach(ip => {
             if (!parsedIds.has(ip.id) && isPointInSamutPrakan(ip.lat, ip.lng)) {
-              const lvl = getFloodLevel(ip.depthCm);
+              const dCm = Number(ip.depthCm ?? 0);
+              const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
               const detectedDist = detectDistrictForCoordinates(ip.lat, ip.lng);
               list.push({
                 ...ip,
                 district: detectedDist || ip.district,
                 level: lvl,
-                depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (ip.depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+                depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
               });
             }
           });
@@ -237,7 +242,7 @@ export default function App() {
             .map(realignPointLocation)
             .filter(p => p && typeof p.lat === 'number' && typeof p.lng === 'number' && isPointInSamutPrakan(p.lat, p.lng));
           try {
-            localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(cleanedList));
+            localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(cleanedList));
           } catch (e) {}
 
           return cleanedList;
@@ -248,13 +253,14 @@ export default function App() {
       .map(realignPointLocation)
       .filter(p => isPointInSamutPrakan(p.lat, p.lng))
       .map(p => {
-        const lvl = getFloodLevel(p.depthCm);
+        const dCm = Number(p.depthCm ?? 0);
+        const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
         const detectedDist = detectDistrictForCoordinates(p.lat, p.lng);
         return {
           ...p,
           district: detectedDist || p.district,
           level: lvl,
-          depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (p.depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+          depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
         };
       });
     return defaultPoints;
@@ -281,9 +287,50 @@ export default function App() {
   useEffect(() => {
     pointsRef.current = points;
     try {
-      localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(points));
+      localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(points));
     } catch (e) {}
   }, [points]);
+
+  // Real-time synchronization from standalone /admin/ Console across tabs
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onStorageSync = (e) => {
+      if (e.key === 'prakanguard_points_state_v12' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setPoints(parsed);
+          }
+        } catch (_) {}
+      } else if (e.key === 'prakanguard_theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        setTheme(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorageSync);
+
+    let bc = null;
+    try {
+      bc = new BroadcastChannel('pg_points_sync');
+      bc.onmessage = (msg) => {
+        if (msg?.data?.type === 'POINTS_UPDATED') {
+          try {
+            const raw = localStorage.getItem('prakanguard_points_state_v12');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) setPoints(parsed);
+            }
+          } catch (_) {}
+        }
+      };
+    } catch (_) {}
+
+    return () => {
+      window.removeEventListener('storage', onStorageSync);
+      if (bc) {
+        try { bc.close(); } catch (_) {}
+      }
+    };
+  }, []);
 
   // Autonomous Midnight Reset Engine for "อัปเดตสถานการณ์น้ำ" (00:00:00 น. ของทุกวัน ลบออกทั้งหมดอัตโนมัติ 100%)
   useEffect(() => {
@@ -845,12 +892,15 @@ export default function App() {
     window.pgOpenLightbox = (url, title, time) => {
       setLightboxPhoto({ url, title, time });
     };
-    window.pgOpenLightboxById = (id) => {
+    window.pgOpenLightboxById = async (id) => {
       if (window.__pgPhotos && window.__pgPhotos[id]) {
         setLightboxPhoto(window.__pgPhotos[id]);
       } else {
         const found = pointsRef.current?.find(p => p.id === id) || citizenReportsRef.current?.find(c => c.id === id);
-        const photo = found ? (found.photoUrl || found.photo_url || found.photo) : null;
+        let photo = found ? (found.photoUrl || found.photo_url || found.photo) : null;
+        if (!photo && found) {
+          photo = await fetchCloudReportPhoto(id).catch(() => null);
+        }
         if (found && photo) {
           setLightboxPhoto({ 
             url: photo, 
@@ -866,14 +916,19 @@ export default function App() {
     };
   }, []);
 
-  // Citizen Report & Feedback Modal States (ดึงข้อมูลข้อเสนอแนะและเรื่องร้องเรียนจริงจากประชาชนครบทุกรายการ)
+  // Citizen Report & Feedback Modal States (ดึงข้อมูลข้อเสนอแนะและเรื่องร้องเรียนที่ผ่านการคัดกรอง PII แล้ว)
   const [feedbackItems, setFeedbackItems] = useState(() => {
     try {
+      const migratedV2 = localStorage.getItem('prakanguard_feedback_v2_migrated');
+      if (!migratedV2) {
+        localStorage.removeItem('prakanguard_feedback_items');
+        localStorage.setItem('prakanguard_feedback_v2_migrated', '1');
+      }
       const saved = localStorage.getItem('prakanguard_feedback_items');
       const list = saved ? JSON.parse(saved) : [];
       const userList = Array.isArray(list) ? list.filter(isValidFeedback) : [];
       const idMap = new Map();
-      // 1. Initial authentic feedback from real users
+      // 1. Initial curated anonymized feedback
       INITIAL_CITIZEN_FEEDBACK.forEach(fb => idMap.set(fb.id, fb));
       // 2. Overlay any local modifications / user submissions
       userList.forEach(fb => {
@@ -2034,9 +2089,10 @@ export default function App() {
         if (r.id !== reportId) return r;
         const merged = { ...r, ...updatedFields };
         if (updatedFields.depthCm !== undefined) {
-          const lvl = getFloodLevel(updatedFields.depthCm);
+          const dCm = Number(updatedFields.depthCm ?? 0);
+          const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
           merged.level = lvl;
-          merged.depthRange = lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (updatedFields.depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
+          merged.depthRange = lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
         }
         return merged;
       });
@@ -2248,7 +2304,7 @@ export default function App() {
       const filtered = prev.filter(p => p.id !== newPoint.id);
       const updated = [newPoint, ...filtered];
       try {
-        localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(updated));
+        localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -2266,16 +2322,18 @@ export default function App() {
         if (p.id !== pointId) return p;
         const merged = { ...p, ...updatedFields };
         if (updatedFields.depthCm !== undefined) {
-          const lvl = getFloodLevel(updatedFields.depthCm);
+          const dCm = Number(updatedFields.depthCm ?? 0);
+          const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
           merged.level = lvl;
-          merged.depthRange = lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (updatedFields.depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
-          merged.isActive = updatedFields.depthCm > 0;
-          merged.isResolved = updatedFields.depthCm === 0;
+          merged.depthRange = lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
+          merged.isActive = dCm > 0;
+          merged.isResolved = dCm === 0;
+          merged.manualAdminActive = dCm > 0;
         }
         return merged;
       });
       try {
-        localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(updated));
+        localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -2292,7 +2350,7 @@ export default function App() {
     setPoints(prev => {
       const updated = prev.filter(p => p.id !== pointId);
       try {
-        localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(updated));
+        localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -2312,7 +2370,7 @@ export default function App() {
       const newItems = pointsToImport.filter(p => !existingIds.has(p.id) && !existingNames.has(p.name));
       const updated = [...newItems, ...prev];
       try {
-        localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(updated));
+        localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -2326,16 +2384,17 @@ export default function App() {
 
   const handleResetPoints = () => {
     const defaultPoints = INITIAL_FLOOD_POINTS.map(p => {
-      const lvl = getFloodLevel(p.depthCm);
+      const dCm = Number(p.depthCm ?? 0);
+      const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
       return {
         ...p,
         level: lvl,
-        depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (p.depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+        depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
       };
     });
     setPoints(defaultPoints);
     try {
-      localStorage.setItem('prakanguard_points_state_v11', JSON.stringify(defaultPoints));
+      localStorage.setItem('prakanguard_points_state_v12', JSON.stringify(defaultPoints));
     } catch (e) {}
   };
 
@@ -3450,9 +3509,23 @@ export default function App() {
                 {/* Scrollable Points List */}
                 <div className="space-y-2 pr-0.5">
                   {displayPoints.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
-                      ไม่พบจุดเฝ้าระวังตามเงื่อนไขที่เลือก
-                    </div>
+                    (!searchQuery && severityFilter === 'all' && selectedDistrict === 'ทั้งหมด') ? (
+                      <div className={`my-2 p-4 rounded-2xl border text-center space-y-1.5 ${
+                        isDark ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200/80 text-emerald-900'
+                      }`}>
+                        <div className="w-8 h-8 mx-auto rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                        </div>
+                        <p className="text-xs font-bold">สถานการณ์ปกติ • ผิวทางแห้ง</p>
+                        <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                          ไม่มีจุดน้ำท่วมขังบนถนนสายหลักใน 6 อำเภอ หากพบปัญหาน้ำรอระบายสามารถแจ้งเหตุได้ทันที
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="py-8 text-center text-xs text-slate-400">
+                        ไม่พบจุดเฝ้าระวังตามเงื่อนไขที่เลือก
+                      </div>
+                    )
                   ) : (
                     displayPoints.map((pt, idx) => {
                       const lvl = resolveLevel(pt);
@@ -3861,24 +3934,25 @@ export default function App() {
             const todayWindow = weather?.forecast24h?.todayTimeWindow || weather?.rainTimeWindowToday || 'ไม่มีฝนตก';
             const todayDuration = weather?.forecast24h?.todayContinuousDuration || weather?.rainContinuousDurationToday || 'ไม่มีฝนต่อเนื่อง';
             const tomorrowWindow = weather?.forecast24h?.tomorrowTimeWindow || weather?.rainTimeWindowTomorrow || 'ไม่มีฝนตก';
+            const liveTide = getFortChulaTidePhase();
 
             return (
               <div className="hidden md:flex absolute bottom-4 left-4 right-20 max-w-3xl z-40 pointer-events-auto select-none">
                 <div
-                  className={`w-full rounded-2xl border p-3.5 px-4 shadow-xl transition-all ${
+                  className={`glass-panel w-full md:max-w-[calc(100%-225px)] lg:max-w-[calc(100%-255px)] rounded-2xl border p-3.5 px-4 shadow-xl transition-all ${
                     isDark
-                      ? 'bg-slate-900 border-slate-800 text-slate-200 shadow-black/50'
-                      : 'bg-white border-slate-200 text-slate-800 shadow-slate-900/10'
+                      ? 'text-slate-200 shadow-black/50'
+                      : 'text-slate-800 shadow-slate-900/10'
                   }`}
                 >
-                  {/* Top Row: Title + Pill Status + Action Buttons */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                    <div className="flex items-center gap-2.5">
+                  {/* Top Row: Title + Pill Status + Live Tide + Action Button */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[13.5px] font-extrabold tracking-tight text-slate-900 dark:text-white">
                         พยากรณ์ฝน & สถานะน้ำสมุทรปราการ
                       </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
                           todayProb >= 60
                             ? 'bg-rose-600 text-white'
                             : todayProb >= 35
@@ -3887,6 +3961,18 @@ export default function App() {
                         }`}
                       >
                         วันนี้โอกาสตก {todayProb}%
+                      </span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums ${
+                          liveTide.isSpringTidePeak
+                            ? 'bg-rose-500/15 text-rose-500 border-rose-500/30'
+                            : liveTide.isHighTide
+                            ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                            : 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/25'
+                        }`}
+                        title={liveTide.desc}
+                      >
+                        น้ำทะเลป้อมพระจุลฯ {liveTide.waterLevelM} ม.รทก.
                       </span>
                     </div>
 
@@ -3897,14 +3983,14 @@ export default function App() {
                         try { playModalOpenSound(); } catch (_) {}
                         setIsOfficialModalOpen(true);
                       }}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95 flex items-center gap-1 ${
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 ${
                         isDark
                           ? 'bg-slate-800 border-slate-700 text-sky-300 hover:bg-slate-700'
                           : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
                       }`}
                     >
                       <span>รายละเอียดพยากรณ์</span>
-                      <span>&rarr;</span>
+                      <UiIcon name="arrow-right" className="w-3 h-3" />
                     </button>
                   </div>
 
@@ -4030,7 +4116,8 @@ export default function App() {
                           getFloodLevel(selectedPoint.depthCm) === 2 ? 'bg-amber-500' : 'bg-emerald-500'
                         }`} />
                         <span>
-                          {getFloodLevel(selectedPoint.depthCm) === 3 ? "ระดับวิกฤต (>50 ซม.)" :
+                          {Number(selectedPoint.depthCm || 0) <= 0 ? "ปกติ / น้ำแห้ง (0 ซม.)" :
+                           getFloodLevel(selectedPoint.depthCm) === 3 ? "ระดับวิกฤต (>50 ซม.)" :
                            getFloodLevel(selectedPoint.depthCm) === 2 ? "ระดับปานกลาง (21-50 ซม.)" : "ระดับปกติ (5-20 ซม.)"}
                         </span>
                       </>
@@ -4614,20 +4701,34 @@ export default function App() {
                 </div>
 
                 {displayPoints.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-slate-400">
-                    <p>ไม่พบจุดรายงานตามเงื่อนไขที่ค้นหา</p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedDistrict('ทั้งหมด');
-                        setSearchQuery('');
-                        setSeverityFilter('all');
-                      }}
-                      className="mt-2 text-blue-600 dark:text-blue-400 text-xs font-bold hover:underline"
-                    >
-                      รีเซ็ตการค้นหา
-                    </button>
-                  </div>
+                  (!searchQuery && severityFilter === 'all' && selectedDistrict === 'ทั้งหมด') ? (
+                    <div className={`my-2 p-4 rounded-2xl border text-center space-y-1.5 ${
+                      isDark ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300' : 'bg-emerald-50/70 border-emerald-200/80 text-emerald-900'
+                    }`}>
+                      <div className="w-8 h-8 mx-auto rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                      </div>
+                      <p className="text-xs font-bold">สถานการณ์ปกติ • ผิวทางแห้ง</p>
+                      <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                        ไม่มีจุดน้ำท่วมขังบนถนนสายหลักใน 6 อำเภอ
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="py-8 text-center text-xs text-slate-400">
+                      <p>ไม่พบจุดรายงานตามเงื่อนไขที่ค้นหา</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedDistrict('ทั้งหมด');
+                          setSearchQuery('');
+                          setSeverityFilter('all');
+                        }}
+                        className="mt-2 text-blue-600 dark:text-blue-400 text-xs font-bold hover:underline"
+                      >
+                        รีเซ็ตการค้นหา
+                      </button>
+                    </div>
+                  )
                 ) : (
                   <div className="space-y-2">
                     {displayPoints.map((pt, idx) => {
@@ -5078,6 +5179,10 @@ export default function App() {
         isOpen={isCctvModalOpen}
         onClose={() => setIsCctvModalOpen(false)}
         initialCameraId={selectedCctvCameraId}
+        weather={weather}
+        points={points}
+        citizenReports={citizenReports}
+        onSelectCoordinates={handleFlyToCoords}
         theme={theme}
       />
 

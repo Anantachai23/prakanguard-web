@@ -14,7 +14,8 @@
   <!-- Leaflet & Chart Libraries (CDN with SRI & Local Fallback) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="./assets/css/admin.css?v=20261114_2">
+  <link rel="stylesheet" href="./assets/vendor/uicons/uicons-rounded.css">
+  <link rel="stylesheet" href="./assets/css/admin.css?v=20261209_1">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script>
     if (typeof L === 'undefined') {
@@ -202,7 +203,7 @@
           <div class="floating-input-group">
             <label class="floating-label" for="login-username">User</label>
             <div class="floating-input-box">
-              <svg class="floating-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <i class="fi fi-rr-user floating-input-icon" aria-hidden="true"></i>
               <input 
                 type="text" 
                 id="login-username" 
@@ -219,7 +220,7 @@
           <div class="floating-input-group">
             <label class="floating-label" for="login-password">Password</label>
             <div class="floating-input-box">
-              <svg class="floating-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <i class="fi fi-rr-lock floating-input-icon" aria-hidden="true"></i>
               <input 
                 type="password" 
                 id="login-password" 
@@ -231,14 +232,14 @@
                 value=""
               >
               <button type="button" id="btn-toggle-login-pass" class="toggle-pass-btn" title="Show / Hide Password">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
+                <i class="fi fi-rr-eye" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <button type="submit" id="btn-login-submit" class="split-login-btn" style="margin-top: 18px;">
             <span>Sign In</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
           </button>
         </form>
       </div>
@@ -261,7 +262,7 @@
           <span class="brand-subtitle">ศูนย์ปฏิบัติการข้อมูล จ.สมุทรปราการ</span>
         </div>
         <button id="btn-sidebar-close" class="icon-btn mobile-sidebar-close-btn" aria-label="ปิดเมนู" title="ปิดเมนู">
-          <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <i class="fi fi-rr-cross-small ico" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -283,21 +284,21 @@
           <span>ศูนย์ปฏิบัติการและเหตุการณ์ (COMMAND OPERATIONS)</span>
         </div>
         <a class="nav-item active" data-tab="overview">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <i class="fi fi-rr-dashboard ico" aria-hidden="true"></i>
           <span>ภาพรวมศูนย์ปฏิบัติการ</span>
         </a>
         <a class="nav-item" data-tab="reports">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <i class="fi fi-rr-house-flood ico" aria-hidden="true"></i>
           <span>จัดการรายงานน้ำท่วม</span>
           <span id="badge-reports-count" class="nav-badge">0</span>
         </a>
         <a class="nav-item" data-tab="stations">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>สถานีโทรมาตรหลัก 30 จุด</span>
-          <span id="badge-stations-count" class="nav-badge">30</span>
+          <i class="fi fi-sr-marker ico" aria-hidden="true"></i>
+          <span>สถานีโทรมาตรหลัก 39 จุด</span>
+          <span id="badge-stations-count" class="nav-badge">39</span>
         </a>
         <a class="nav-item" data-tab="announcements">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          <i class="fi fi-sr-megaphone ico" aria-hidden="true"></i>
           <span>ประกาศเตือนภัยพิบัติ</span>
         </a>
 
@@ -306,12 +307,12 @@
           <span>บริการประชาชนและภาคสนาม (CIVIC SERVICE & FIELD)</span>
         </div>
         <a class="nav-item" data-tab="feedback">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <i class="fi fi-rr-comment-dots ico" aria-hidden="true"></i>
           <span>ข้อเสนอแนะประชาชน</span>
           <span id="badge-feedback-count" class="nav-badge">0</span>
         </a>
         <a class="nav-item" data-tab="visitors">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <i class="fi fi-rr-users-alt ico" aria-hidden="true"></i>
           <span>ติดตามผู้ใช้งานสด</span>
           <span id="badge-visitors-count" class="nav-badge">0</span>
         </a>
@@ -321,20 +322,20 @@
           <span>ความมั่นคงปลอดภัยและระบบ (GOVERNANCE & SECURITY)</span>
         </div>
         <a class="nav-item" data-tab="logins">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
           <span>ประวัติเข้าใช้งานแอดมิน</span>
         </a>
         <a class="nav-item" data-tab="trash">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <i class="fi fi-rr-trash ico" aria-hidden="true"></i>
           <span>ถังขยะกู้คืนข้อมูล</span>
           <span id="badge-trash-count" class="nav-badge">0</span>
         </a>
         <a class="nav-item" data-tab="supabase">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+          <i class="fi fi-rr-database ico" aria-hidden="true"></i>
           <span>ฐานข้อมูลคลาวด์ (DB)</span>
         </a>
         <a class="nav-item" data-tab="settings">
-          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <i class="fi fi-rr-settings ico" aria-hidden="true"></i>
           <span>ตั้งค่าและสำรองข้อมูล</span>
         </a>
       </nav>
@@ -343,10 +344,10 @@
         <span id="sidebar-admin-name" style="display: none;">Admin</span>
         <a href="../" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="flex: 1; justify-content: center; font-size: 12px;" title="เปิดหน้าเว็บไซต์หลักสำหรับประชาชน">
           <span>เปิดหน้าเว็บหลัก</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <i class="fi fi-rr-arrow-up-right-from-square ico" aria-hidden="true"></i>
         </a>
         <button id="btn-logout" class="btn btn-secondary btn-sm sidebar-logout-btn" title="ออกจากระบบผู้ดูแล">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <i class="fi fi-rr-sign-out-alt ico" aria-hidden="true"></i>
           <span>ออก</span>
         </button>
       </div>
@@ -361,7 +362,7 @@
       <header class="app-header">
         <div class="header-left">
           <button id="btn-sidebar-toggle" class="icon-btn mobile-menu-btn" aria-label="เปิดเมนูนำทาง" title="เมนู">
-            <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <i class="fi fi-rr-menu-burger ico" aria-hidden="true"></i>
           </button>
           <div class="header-title-group">
             <h1 id="header-view-title">ภาพรวมศูนย์ปฏิบัติการและเฝ้าระวังอุทกภัย</h1>
@@ -376,17 +377,17 @@
             <span id="overview-sp-latency" class="cell-mono" style="font-size: 11px;">28ms</span>
           </div>
           <button id="btn-header-notifications" class="header-notify-btn" title="รายการรอดำเนินการ">
-            <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <i class="fi fi-rr-bell ico" aria-hidden="true"></i>
             <span id="header-notify-badge" class="header-notify-pill" style="display: none;">0</span>
           </button>
           <button id="btn-global-refresh" class="btn btn-secondary btn-sm global-refresh-btn" title="ซิงก์ข้อมูลล่าสุดจากฐานข้อมูล">
             <span class="refresh-icon-wrap" id="refresh-icon-slot">
-              <svg class="ico refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              <i class="fi fi-rr-rotate-right ico refresh-icon" aria-hidden="true"></i>
             </span>
             <span id="refresh-label-text">ซิงก์ข้อมูล</span>
           </button>
           <button id="btn-theme-toggle" class="icon-btn" title="สลับโหมดสี">
-            <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <i class="fi fi-sr-sun ico" aria-hidden="true"></i>
           </button>
         </div>
       </header>
@@ -480,12 +481,12 @@
             </div>
             <div class="ops-summary-actions">
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.__pgOpenCreateReportModal && window.__pgOpenCreateReportModal()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
                 <span>เพิ่มจุดรายงาน</span>
               </button>
               <button type="button" id="btn-goto-reports-map" class="btn btn-primary btn-sm" onclick="switchTab('reports')">
                 <span>เปิดตารางจัดการรายงาน</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                <i class="fi fi-rr-arrow-right ico" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -504,7 +505,7 @@
                 </div>
                 <div style="display: flex; gap: 8px;">
                   <button type="button" class="btn btn-secondary btn-sm" onclick="window.__pgExportReportsCsv && window.__pgExportReportsCsv()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <i class="fi fi-rr-download ico" aria-hidden="true"></i>
                     <span>ส่งออก CSV</span>
                   </button>
                   <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('reports')">ดูทั้งหมด</button>
@@ -667,7 +668,7 @@
                   <button type="button" id="btn-map-layer-satellite" class="tab-pill-btn" title="ภาพถ่ายดาวเทียม">ดาวเทียม</button>
                 </div>
                 <button type="button" id="btn-map-fit-bounds" class="btn btn-secondary btn-sm" title="ปรับมุมมองแผนที่ให้พอดีกับทุกหมุด">
-                  <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+                  <i class="fi fi-rr-compass-alt ico" aria-hidden="true"></i>
                   <span>จัดกึ่งกลาง</span>
                 </button>
                 <button type="button" id="btn-map-toggle-view" class="btn btn-secondary btn-sm" title="ย่อ/ขยายความสูงแผนที่">
@@ -704,11 +705,11 @@
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <button type="button" id="btn-export-reports-csv" class="btn btn-secondary btn-sm">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <i class="fi fi-rr-download ico" aria-hidden="true"></i>
                   <span>ส่งออก CSV (Excel)</span>
                 </button>
                 <button type="button" id="btn-create-admin-report" class="btn btn-primary btn-sm">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
                   <span>เพิ่มจุดรายงานโดยเจ้าหน้าที่</span>
                 </button>
               </div>
@@ -744,7 +745,7 @@
 
               <div class="filter-group">
                 <div class="search-input-wrap">
-                  <svg class="ico search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <i class="fi fi-rr-search ico search-ic" aria-hidden="true"></i>
                   <input type="text" id="reports-search-input" class="search-input" placeholder="ค้นหาชื่อถนน, จุดสังเกต, ตำบล...">
                 </div>
               </div>
@@ -792,7 +793,7 @@
           <div class="card">
             <div class="card-header" style="flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px;">
               <div>
-                <h3 class="card-title">ศูนย์ควบคุมสถานีตรวจวัดหลัก 30 จุดเสี่ยง (Official Monitoring Stations Control)</h3>
+                <h3 class="card-title">ศูนย์ควบคุมสถานีตรวจวัดหลัก 39 จุดเสี่ยง (Official Monitoring Stations Control)</h3>
                 <p class="card-subtitle">บริหารจัดการระดับน้ำและสถานะของจุดเฝ้าระวังหลักประจำจังหวัดสมุทรปราการ (ซิงค์กับหน้าเว็บหลักทันที)</p>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -821,7 +822,7 @@
               </div>
               <div class="filter-group">
                 <div class="search-input-wrap">
-                  <svg class="ico search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <i class="fi fi-rr-search ico search-ic" aria-hidden="true"></i>
                   <input type="text" id="stations-search-input" class="search-input" placeholder="ค้นหาชื่อสถานี, ถนน, ตำบล...">
                 </div>
               </div>
@@ -896,7 +897,7 @@
               </div>
               <div style="display: flex; gap: 8px;">
                 <button type="button" id="btn-export-feedback-csv" class="btn btn-secondary btn-sm">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <i class="fi fi-rr-download ico" aria-hidden="true"></i>
                   <span>ส่งออก CSV (Excel)</span>
                 </button>
               </div>
@@ -919,7 +920,7 @@
               </div>
               <div class="filter-group">
                 <div class="search-input-wrap">
-                  <svg class="ico search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <i class="fi fi-rr-search ico search-ic" aria-hidden="true"></i>
                   <input type="text" id="feedback-search-input" class="search-input" placeholder="ค้นหาข้อความ, ชื่อผู้แจ้ง, เบอร์ติดต่อ...">
                 </div>
               </div>
@@ -1301,7 +1302,7 @@
                   <div class="password-input-group">
                     <input type="password" id="pwd-old" class="login-input form-input" placeholder="ระบุรหัสผ่านเดิม" required autocomplete="current-password">
                     <button type="button" class="password-toggle-btn" data-target="pwd-old" title="แสดง/ซ่อนรหัสผ่าน">
-                      <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <i class="fi fi-rr-eye eye-open" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -1314,7 +1315,7 @@
                   <div class="password-input-group">
                     <input type="password" id="pwd-new" class="login-input form-input" placeholder="ระบุรหัสผ่านใหม่ (อย่างน้อย 10 ตัวอักษร)" required autocomplete="new-password">
                     <button type="button" class="password-toggle-btn" data-target="pwd-new" title="แสดง/ซ่อนรหัสผ่าน">
-                      <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <i class="fi fi-rr-eye eye-open" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -1324,7 +1325,7 @@
                   <div class="password-input-group">
                     <input type="password" id="pwd-confirm" class="login-input form-input" placeholder="ระบุรหัสผ่านใหม่อีกครั้ง" required autocomplete="new-password">
                     <button type="button" class="password-toggle-btn" data-target="pwd-confirm" title="แสดง/ซ่อนรหัสผ่าน">
-                      <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <i class="fi fi-rr-eye eye-open" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
@@ -1364,6 +1365,11 @@
                     <span>ดาวน์โหลดไฟล์สำรองข้อมูล (.JSON)</span>
                   </button>
                 </div>
+
+                <div style="padding: 10px 14px; border-radius: 8px; border: 1px dashed var(--border-subtle); font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                  <span>Minimal Civic Glass UI • Samut Prakan Flood Control</span>
+                  <span>UI Icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;">Flaticon UIcons</a></span>
+                </div>
               </div>
             </div>
           </div>
@@ -1378,13 +1384,13 @@
        ========================================================================= -->
   <nav id="admin-mobile-bottom-nav" class="admin-mobile-bottom-nav" aria-label="แถบเมนูด่วนสำหรับมือถือ">
     <button type="button" class="admin-mobile-nav-item active" data-tab="overview">
-      <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <i class="fi fi-rr-dashboard ico" aria-hidden="true"></i>
       <span>ภาพรวม</span>
     </button>
 
     <button type="button" class="admin-mobile-nav-item" data-tab="reports">
       <div class="mobile-nav-icon-wrap">
-        <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
         <span id="mobile-badge-reports" class="mobile-nav-badge" style="display: none;">0</span>
       </div>
       <span>รายงาน</span>
@@ -1392,29 +1398,29 @@
 
     <button type="button" class="admin-mobile-nav-item" data-tab="stations">
       <div class="mobile-nav-icon-wrap">
-        <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <i class="fi fi-sr-marker ico" aria-hidden="true"></i>
       </div>
-      <span>30 สถานี</span>
+      <span>39 สถานี</span>
     </button>
 
     <button type="button" class="admin-mobile-nav-item" data-tab="feedback">
       <div class="mobile-nav-icon-wrap">
-        <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <i class="fi fi-rr-comment-dots ico" aria-hidden="true"></i>
         <span id="mobile-badge-feedback" class="mobile-nav-badge" style="display: none;">0</span>
       </div>
       <span>ข้อเสนอแนะ</span>
     </button>
 
     <button type="button" id="btn-mobile-more-menu" class="admin-mobile-nav-item" aria-label="เมนูอื่นทั้งหมด">
-      <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <i class="fi fi-rr-menu-burger ico" aria-hidden="true"></i>
       <span>เมนูอื่น</span>
     </button>
   </nav>
 
   <!-- Entry Script -->
   <script type="module">
-    import { initDashboard } from './assets/js/dashboard.js?v=20261114_2';
-    import { initWaterCursor } from './assets/js/waterCursor.js?v=20261114_2';
+    import { initDashboard } from './assets/js/dashboard.js?v=20261209_1';
+    import { initWaterCursor } from './assets/js/waterCursor.js?v=20261209_1';
     initDashboard();
     initWaterCursor();
   </script>

@@ -1,48 +1,65 @@
 -- =====================================================================
---  PrakanGuard Security Hardening | Row Level Security (RLS) & Access Control
+--  PrakanGuard Security Hardening v2 | Row Level Security (RLS) & Access Control
 -- =====================================================================
---  วัตถุประสงค์: 
---  1. จำกัดสิทธิ์ Key สาธารณะ (anon publishable key) ให้ทำได้เฉพาะสิ่งที่จำเป็น
---  2. ป้องกันไม่ให้บุคคลภายนอก ลบ/ปลอมแปลง/แก้ไข ข้อมูลรายงาน ประกาศ และข้อเสนอแนะ
---  3. ปกป้องข้อมูลส่วนบุคคลของประชาชน (เบอร์โทรศัพท์, พิกัด GPS, รุ่นอุปกรณ์, IP)
---  4. รองรับการยืนยันตัวตนแอดมินผ่าน Supabase Auth (authenticated role)
+--  วัตถุประสงค์:
+--  1. ล้างแถวทดสอบ (test-*, zz-sec-probe-*) ออกจากตาราง reports
+--  2. สร้างฟังก์ชัน public.is_prakanguard_admin() ตรวจสอบทั้ง authenticated role
+--     และอีเมล/Role ของผู้ดูแลระบบตัวจริง (ไม่เปิดสิทธิ์ให้บัญชีสมัครทั่วไป)
+--  3. จำกัดสิทธิ์ Key สาธารณะ (anon) ให้ทำได้เฉพาะสิ่งที่จำเป็นและปลอดภัย
+--  4. ให้ตั้งค่าใน Supabase Dashboard > Authentication > Providers > Email:
+--     * ปิด Allow new users to sign up (disable_signup = true)
+--     * สร้าง User แอดมิน 2 บัญชี:
+--       - admin_prakanguard01@prakanguard.org
+--       - admin_prakanguard02@prakanguard.org
 --
---  วิธีใช้งาน:
---  เปิด Supabase Dashboard > เลือกโปรเจกต์ > ไปที่เมนู "SQL Editor" > 
---  กด "New query" > วางโค้ดทั้งหมดนี้ลงไป > กด "Run"
+--  วิธีใช้งาน: Supabase Dashboard > SQL Editor > New query > วางทั้งไฟล์ > Run
 -- =====================================================================
 
--- ล้างข้อมูลทดสอบระบบ (Security Probe) ถ้ามีค้างอยู่
-delete from public.reports where id like 'zz-sec-probe-%';
+-- 0. ล้างข้อมูลทดสอบระบบ (Test / Security Probe) ที่ค้างอยู่
+delete from public.reports
+where id like 'test-%'
+   or id like 'zz-sec-probe-%'
+   or lower(coalesce(name, '')) like '%security-probe%';
+
+-- 0.1 ฟังก์ชันตรวจสิทธิ์ผู้ดูแลระบบระดับ Strict JWT
+create or replace function public.is_prakanguard_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select
+    auth.role() = 'authenticated'
+    and (
+      lower(coalesce(auth.jwt() ->> 'email', '')) in (
+        'admin_prakanguard01@prakanguard.org',
+        'admin_prakanguard02@prakanguard.org'
+      )
+      or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin'
+    );
+$$;
+
+revoke all on function public.is_prakanguard_admin() from public;
+grant execute on function public.is_prakanguard_admin() to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- 1. ตาราง reports (รายงานน้ำท่วมและสถานการณ์ฉุกเฉิน)
 -- ---------------------------------------------------------------------
 alter table public.reports enable row level security;
 
--- ลบนโยบายเดิมที่เปิดสิทธิ์กว้างเกินไป
 drop policy if exists reports_all on public.reports;
 drop policy if exists reports_insert_public on public.reports;
 drop policy if exists reports_select_public on public.reports;
 drop policy if exists reports_admin_all on public.reports;
 
--- 1.1 ประชาชนทั่วไป (anon) สามารถส่งรายงานน้ำท่วมเข้ามาได้ แต่ต้องมีสถานะรออนุมัติ (is_approved = false) เท่านั้น!
---     ป้องกันผู้ไม่หวังดีส่ง API ตรงเพื่ออนุมัติรายงานตัวเองโดยไม่ผ่านแอดมิน
 create policy reports_insert_public on public.reports
   for insert to anon
   with check (coalesce(is_approved, false) = false and coalesce(is_resolved, false) = false);
 
--- 1.2 ประชาชนทั่วไป (anon) สามารถอ่านได้เฉพาะรายงานที่อนุมัติแล้ว หรือจุดที่สถานะยังไม่คลี่คลาย
 create policy reports_select_public on public.reports
   for select to anon
   using (is_approved = true or is_resolved = false);
 
--- 1.3 แอดมินที่ยืนยันตัวตนผ่าน Supabase Auth (authenticated) มีสิทธิ์เต็ม: อนุมัติ / ปรับปรุง / ลบ / ดูทุกรายการ
 create policy reports_admin_all on public.reports
   for all to authenticated
-  using (true)
-  with check (true);
-
+  using (public.is_prakanguard_admin())
+  with check (public.is_prakanguard_admin());
 
 -- ---------------------------------------------------------------------
 -- 2. ตาราง feedback (ข้อเสนอแนะและข้อติชมจากประชาชน)
@@ -53,18 +70,14 @@ drop policy if exists feedback_all on public.feedback;
 drop policy if exists feedback_insert_public on public.feedback;
 drop policy if exists feedback_admin_all on public.feedback;
 
--- 2.1 ประชาชนทั่วไป (anon) สามารถส่งข้อเสนอแนะเข้ามาได้
 create policy feedback_insert_public on public.feedback
   for insert to anon, authenticated
   with check (true);
 
--- 2.2 เฉพาะแอดมิน (authenticated) เท่านั้นที่อ่าน แก้ไข หรือลบข้อเสนอแนะได้
---     บุคคลภายนอก (anon) จะถูกบล็อก ไม่สามารถอ่านเบอร์โทรหรือข้อความของคนอื่นได้เด็ดขาด
 create policy feedback_admin_all on public.feedback
   for all to authenticated
-  using (true)
-  with check (true);
-
+  using (public.is_prakanguard_admin())
+  with check (public.is_prakanguard_admin());
 
 -- ---------------------------------------------------------------------
 -- 3. ตาราง announcements (การประกาศแจ้งเตือนและข่าวสารหน้าเว็บ)
@@ -75,18 +88,14 @@ drop policy if exists announcements_all on public.announcements;
 drop policy if exists announcements_select_public on public.announcements;
 drop policy if exists announcements_admin_all on public.announcements;
 
--- 3.1 ประชาชนทั่วไป (anon) อ่านได้เฉพาะประกาศที่กำลังเปิดใช้งานอยู่ (is_active = true)
 create policy announcements_select_public on public.announcements
   for select to anon
   using (is_active = true);
 
--- 3.2 เฉพาะแอดมิน (authenticated) เท่านั้นที่สร้าง แก้ไข หรือลบประกาศได้
---     (ป้องกันบุคคลภายนอกปลอมแปลงประกาศเตือนภัยบนหน้าเว็บ)
 create policy announcements_admin_all on public.announcements
   for all to authenticated
-  using (true)
-  with check (true);
-
+  using (public.is_prakanguard_admin())
+  with check (public.is_prakanguard_admin());
 
 -- ---------------------------------------------------------------------
 -- 4. ตาราง visitors (สถิติและจำนวนผู้เข้าชมสด)
@@ -99,27 +108,24 @@ drop policy if exists visitors_update_public on public.visitors;
 drop policy if exists visitors_select_public on public.visitors;
 drop policy if exists visitors_admin_all on public.visitors;
 
--- 4.1 บันทึกสถิติผู้เข้าชมและการส่ง Ping ออนไลน์ (anon & authenticated)
 create policy visitors_insert_public on public.visitors
   for insert to anon, authenticated
-  with check (true);
+  with check (session_id is not null and length(trim(session_id)) >= 4);
 
+-- อนุญาตให้ client อัปเดต heartbeat เฉพาะแถวที่ตรง session_id ของตนที่ส่งเข้ามา
 create policy visitors_update_public on public.visitors
   for update to anon, authenticated
-  using (true)
-  with check (true);
+  using (session_id is not null)
+  with check (session_id is not null and length(trim(session_id)) >= 4);
 
--- 4.2 อนุญาตให้อ่านสถิติยอดผู้เข้าชมได้
 create policy visitors_select_public on public.visitors
   for select to anon
   using (true);
 
--- 4.3 การลบสถิติหรือประวัติผู้เข้าชม สงวนสิทธิ์ให้เฉพาะแอดมินเท่านั้น (anon ห้ามลบ)
 create policy visitors_admin_all on public.visitors
   for all to authenticated
-  using (true)
-  with check (true);
-
+  using (public.is_prakanguard_admin())
+  with check (public.is_prakanguard_admin());
 
 -- ---------------------------------------------------------------------
 -- 5. ตาราง admin_trash (ถังขยะกู้คืนข้อมูลที่ถูกลบ)
@@ -129,15 +135,12 @@ alter table public.admin_trash enable row level security;
 drop policy if exists admin_trash_all on public.admin_trash;
 drop policy if exists admin_trash_admin_only on public.admin_trash;
 
--- ตัดสิทธิ์บุคคลภายนอก (anon) ทั้งหมดโดยสิ้นเชิง
 revoke all on public.admin_trash from anon;
 
--- เฉพาะแอดมิน (authenticated) เท่านั้นที่เข้าถึงถังขยะได้
 create policy admin_trash_admin_only on public.admin_trash
   for all to authenticated
-  using (true)
-  with check (true);
-
+  using (public.is_prakanguard_admin())
+  with check (public.is_prakanguard_admin());
 
 -- ---------------------------------------------------------------------
 -- 6. ตาราง admin_sessions (ประวัติและเซสชันการเข้าสู่ระบบแอดมิน)
@@ -147,30 +150,19 @@ alter table public.admin_sessions enable row level security;
 drop policy if exists admin_sessions_all on public.admin_sessions;
 drop policy if exists admin_sessions_admin_only on public.admin_sessions;
 
--- ตัดสิทธิ์บุคคลภายนอก (anon) ทั้งหมดโดยสิ้นเชิง
 revoke all on public.admin_sessions from anon;
 
--- เฉพาะแอดมิน (authenticated) เท่านั้นที่เข้าถึงตาราง sessions ได้
 create policy admin_sessions_admin_only on public.admin_sessions
   for all to authenticated
-  using (true)
-  with check (true);
-
+  using (public.is_prakanguard_admin())
+  with check (public.is_prakanguard_admin());
 
 -- ---------------------------------------------------------------------
--- 7. ตาราง admin_accounts (ข้อมูลบัญชีและรหัสผ่านแอดมินที่แฮชแล้ว)
+-- 7. ตาราง admin_accounts & Security Definer RPC
 -- ---------------------------------------------------------------------
 alter table public.admin_accounts enable row level security;
 revoke all on public.admin_accounts from anon, authenticated;
 
--- หมายเหตุ: ตรวจสอบรหัสผ่านผ่าน Function ด้านล่างเท่านั้น ไม่สามารถ Query ตารางนี้ตรงๆ ได้
-
-
--- ---------------------------------------------------------------------
--- 8. Functions สำหรับจัดการฐานข้อมูลอย่างปลอดภัย (Security Definer RPC)
--- ---------------------------------------------------------------------
-
--- ตรวจสอบรหัสผ่านแอดมิน
 create or replace function public.admin_verify(p_username text, p_password text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare r public.admin_accounts;
@@ -179,11 +171,10 @@ begin
   if found and r.pass_hash = crypt(p_password, r.pass_hash) then
     return jsonb_build_object('ok', true, 'admin_key', r.admin_key, 'label', r.label, 'username', r.username);
   end if;
-  perform pg_sleep(0.6); -- หน่วงเวลาป้องกัน Brute-force
+  perform pg_sleep(0.6);
   return jsonb_build_object('ok', false);
 end $$;
 
--- เปลี่ยนรหัสผ่านแอดมิน
 create or replace function public.admin_change_password(p_username text, p_old text, p_new text) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 declare r public.admin_accounts;
@@ -201,3 +192,10 @@ begin
    where username = lower(trim(p_username));
   return true;
 end $$;
+
+revoke all on function public.admin_verify(text, text) from public;
+revoke all on function public.admin_change_password(text, text, text) from public;
+grant execute on function public.admin_verify(text, text) to anon, authenticated;
+grant execute on function public.admin_change_password(text, text, text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
