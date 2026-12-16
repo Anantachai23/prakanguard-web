@@ -17,11 +17,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        prompt: ['Prompt', '"IBM Plex Sans Thai"', 'sans-serif'],
-        sarabun: ['Sarabun', 'sans-serif'],
-        gov: ['"IBM Plex Sans Thai"', 'Prompt', 'sans-serif'],
-        sans: ['Prompt', '"IBM Plex Sans Thai"', '"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        mono: ['"SF Mono"', 'Consolas', '"Liberation Mono"', 'Menlo', 'monospace'],
+        prompt: ['"IBM Plex Sans Thai"', 'Prompt', 'sans-serif'],
+        sarabun: ['Sarabun', '"IBM Plex Sans Thai"', 'sans-serif'],
+        gov: ['"IBM Plex Sans Thai"', '"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"IBM Plex Sans Thai"', '"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"SF Mono"', 'Consolas', '"Liberation Mono"', 'Menlo', 'monospace'],
       },
       colors: {
         slate: {

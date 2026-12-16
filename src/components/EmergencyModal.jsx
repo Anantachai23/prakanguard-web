@@ -1,6 +1,5 @@
 import React from 'react';
-import { X, PhoneCall } from 'lucide-react';
-import { CivicEmergencyPhone, CivicShield } from './CivicIcons';
+import { CivicEmergencyPhone, CivicShield, UiIcon } from './CivicIcons';
 
 export default function EmergencyModal({ isOpen, onClose, theme = 'light' }) {
   if (!isOpen) return null;
@@ -54,7 +53,7 @@ export default function EmergencyModal({ isOpen, onClose, theme = 'light' }) {
             }`}
             title="ปิด"
           >
-            <X className="w-4 h-4" />
+            <UiIcon name="cross-small" size={18} />
           </button>
         </div>
 
@@ -95,8 +94,8 @@ export default function EmergencyModal({ isOpen, onClose, theme = 'light' }) {
                     ? 'bg-rose-950/60 border-rose-800/80 text-rose-300 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600' 
                     : 'bg-rose-50 border-rose-200 text-rose-700 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600'
                 }`}>
-                  <PhoneCall className="w-3.5 h-3.5" />
-                  <span className="font-bold font-mono text-xs tabular-nums">{item.tel}</span>
+                  <UiIcon name="phone-call" size={13} />
+                  <span className="font-mono text-xs tabular-nums">{item.tel}</span>
                 </div>
               </a>
             ))}

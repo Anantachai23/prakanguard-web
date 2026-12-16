@@ -16,6 +16,7 @@ function resolveIconSizePx(className = '') {
 
 export function UiIcon({
   name,
+  icon,
   weight = 'rr',
   className = 'w-4 h-4',
   color,
@@ -24,10 +25,13 @@ export function UiIcon({
   title
 }) {
   const px = size || resolveIconSizePx(className);
-  const weightPrefix = weight === 'sr' ? 'fi-sr-' : weight === 'br' ? 'fi-br-' : 'fi-rr-';
+  const raw = String(icon || name || '').trim();
+  const iconClass = raw.startsWith('fi-')
+    ? raw
+    : `${weight === 'sr' ? 'fi-sr-' : weight === 'br' ? 'fi-br-' : 'fi-rr-'}${raw}`;
   return (
     <i
-      className={`fi ${weightPrefix}${name} pg-uicon ${className}`}
+      className={`fi ${iconClass} pg-uicon ${className}`}
       style={{
         ...(px ? { fontSize: `${px}px`, lineHeight: 1 } : { lineHeight: 1 }),
         ...(color && color !== 'currentColor' ? { color } : {}),

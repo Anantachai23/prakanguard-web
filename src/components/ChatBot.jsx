@@ -2444,7 +2444,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
           <div className="flex items-center shrink-0">
             {isBusy && (
               <button type="button" onClick={handleStopResponse} className={ghostBtn} title="หยุดตอบ">
-                <Square className="w-3 h-3 fill-current" />
+                <UiIcon name="square" size={11} />
               </button>
             )}
             <button
@@ -2456,7 +2456,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
               className={ghostBtn}
               title="ขยายหน้าต่าง"
             >
-              <ChevronUp className="w-4 h-4" />
+              <UiIcon name="angle-small-up" size={15} />
             </button>
             <button
               type="button"
@@ -2468,7 +2468,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
               className={ghostBtn}
               title="ปิด"
             >
-              <X className="w-4 h-4" />
+              <UiIcon name="cross-small" size={16} />
             </button>
           </div>
         </div>
@@ -2573,7 +2573,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className={ghostBtn}
                 title="เริ่มการสนทนาใหม่"
               >
-                <UiIcon icon="fi-rr-rotate-right" size={14} />
+                <UiIcon name="rotate-right" size={14} />
               </button>
               <button
                 type="button"
@@ -2584,7 +2584,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className={ghostBtn}
                 title="ย่อหน้าต่าง"
               >
-                <UiIcon icon="fi-rr-minus-small" size={15} />
+                <UiIcon name="minus-small" size={15} />
               </button>
               <button
                 type="button"
@@ -2595,7 +2595,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className={`${ghostBtn} !hidden sm:!flex`}
                 title={isExpanded ? 'คืนขนาดเดิม' : 'ขยายหน้าต่าง'}
               >
-                {isExpanded ? <UiIcon icon="fi-rr-compress" size={13} /> : <UiIcon icon="fi-rr-expand" size={13} />}
+                {isExpanded ? <UiIcon name="compress" size={13} /> : <UiIcon name="expand" size={13} />}
               </button>
               <button
                 type="button"
@@ -2606,7 +2606,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                 title="ปิด"
               >
-                <UiIcon icon="fi-rr-cross-small" size={17} />
+                <UiIcon name="cross-small" size={17} />
               </button>
             </div>
           </div>
@@ -2652,7 +2652,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                       className={`px-3.5 py-2.5 text-[12.5px] leading-[1.65] break-words shadow-2xs ${
                         isBot
                           ? `rounded-2xl rounded-tl-sm ${isDark ? 'bg-slate-800/90 text-slate-100 border border-slate-750' : 'bg-slate-50 text-slate-800 border border-slate-200/80'}`
-                          : 'rounded-2xl rounded-tr-sm bg-blue-600 text-white shadow-xs shadow-blue-600/20 font-medium'
+                          : 'rounded-2xl rounded-tr-sm bg-blue-600 text-white shadow-xs shadow-blue-600/20 font-normal'
                       }`}
                     >
                       {isBot ? renderFormattedMessage(m.text, true) : <p className="whitespace-pre-wrap">{m.text}</p>}
@@ -2672,7 +2672,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                           }`}
                           title="คัดลอกข้อความ"
                         >
-                          {copiedMessageId === m.id ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                          {copiedMessageId === m.id ? <UiIcon name="check" size={11} className="text-emerald-500" /> : <UiIcon name="copy" size={11} />}
                           <span>{copiedMessageId === m.id ? 'คัดลอกแล้ว' : 'คัดลอก'}</span>
                         </button>
                       )}
@@ -2782,7 +2782,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                   }`}
                   title="หยุดตอบ"
                 >
-                  <UiIcon icon="fi-rr-square" size={11} />
+                  <UiIcon name="square" size={11} />
                 </button>
               ) : (
                 <button
@@ -2791,7 +2791,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
                   className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-600 hover:bg-blue-700 text-white transition-all disabled:opacity-30 cursor-pointer shadow-xs active:scale-95"
                   title="ส่งคำถาม"
                 >
-                  <UiIcon icon="fi-rr-arrow-up" size={14} />
+                  <UiIcon name="arrow-up" size={14} />
                 </button>
               )}
             </div>

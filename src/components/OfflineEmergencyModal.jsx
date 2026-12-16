@@ -131,7 +131,7 @@ export default function OfflineEmergencyModal({
                       }}
                       className="px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shrink-0 active:scale-95 transition-all shadow-xs"
                     >
-                      <UiIcon icon="fi-rr-phone-call" size={12} />
+                      <UiIcon name="phone-call" size={12} />
                       <span>{item.tel}</span>
                     </button>
                   </div>

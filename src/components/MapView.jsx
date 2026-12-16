@@ -87,11 +87,11 @@ function createOfficialFloodPin({ level, depthCm, hasPhoto, isSelected, isFallin
   // สัญลักษณ์น้ำลดที่เห็นได้ชัดเจนบนแผนที่ตามที่ระบุ
   const fallingBadgeHtml = isFalling
     ? `
-      <div class="pg-pin-falling-tag" style="position:absolute;top:${isMobile ? '-17px' : '-20px'};left:50%;transform:translateX(-50%);background:#0d9488;color:#ffffff;font-size:${isMobile ? '8.5px' : '9.5px'};font-weight:900;font-family:'Prompt',-apple-system,sans-serif;padding:1px ${isMobile ? '4px' : '6px'};border-radius:5px;border:1.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.4);white-space:nowrap;display:flex;align-items:center;gap:2px;pointer-events:none;z-index:30;">
+      <div class="pg-pin-falling-tag" style="position:absolute;top:${isMobile ? '-17px' : '-20px'};left:50%;transform:translateX(-50%);background:#0d9488;color:#ffffff;font-size:${isMobile ? '8.5px' : '9.5px'};font-weight:600;font-family:'Prompt',-apple-system,sans-serif;padding:1px ${isMobile ? '4px' : '6px'};border-radius:5px;border:1.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.4);white-space:nowrap;display:flex;align-items:center;gap:2px;pointer-events:none;z-index:30;">
         <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
         <span>น้ำลด</span>
       </div>
-      <div style="position:absolute;bottom:0px;right:-4px;width:${isMobile ? 15 : 17}px;height:${isMobile ? 15 : 17}px;background:#0d9488;border:1.5px solid #ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;color:#ffffff;box-shadow:0 2px 4px rgba(0,0,0,0.3);z-index:15;pointer-events:none;" title="น้ำกำลังลด">↓</div>
+      <div style="position:absolute;bottom:0px;right:-4px;width:${isMobile ? 15 : 17}px;height:${isMobile ? 15 : 17}px;background:#0d9488;border:1.5px solid #ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:600;color:#ffffff;box-shadow:0 2px 4px rgba(0,0,0,0.3);z-index:15;pointer-events:none;" title="น้ำกำลังลด">↓</div>
     `
     : '';
 

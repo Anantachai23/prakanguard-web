@@ -1698,7 +1698,7 @@ function updateReportsMapMarkers(list) {
 
     const customIcon = L.divIcon({
       className: '',
-      html: `<div class="admin-map-pin ${pinClass} ${isPending ? 'is-pending' : ''}" style="width: 34px; height: 34px; font-size: 11px; font-weight: 800;" title="${esc(r.name || 'จุดแจ้งเหตุน้ำท่วม')} (${lat.toFixed(4)}, ${lng.toFixed(4)})">${pinText}</div>`,
+      html: `<div class="admin-map-pin ${pinClass} ${isPending ? 'is-pending' : ''}" style="width: 34px; height: 34px; font-size: 11px; font-weight: 600;" title="${esc(r.name || 'จุดแจ้งเหตุน้ำท่วม')} (${lat.toFixed(4)}, ${lng.toFixed(4)})">${pinText}</div>`,
       iconSize: [34, 34],
       iconAnchor: [17, 17],
       popupAnchor: [0, -18]
@@ -1715,7 +1715,7 @@ function updateReportsMapMarkers(list) {
       <div class="admin-popup-card">
         <div class="admin-popup-top">
           <div style="flex: 1; padding-right: 8px;">
-            <div style="font-size: 10px; color: #38bdf8; font-weight: 700; text-transform: uppercase; margin-bottom: 2px;">รายงานจากประชาชน</div>
+            <div style="font-size: 10px; color: #38bdf8; font-weight: 500; text-transform: uppercase; margin-bottom: 2px;">รายงานจากประชาชน</div>
             <h4 class="admin-popup-title">${esc(r.name || 'จุดแจ้งเหตุน้ำท่วม')}</h4>
             <p class="admin-popup-subtitle">อ.${esc(r.district || 'เมืองสมุทรปราการ')} ${r.subdistrict ? 'ต.' + esc(r.subdistrict) : ''}</p>
           </div>
@@ -1855,7 +1855,7 @@ function updateReportsMapMarkers(list) {
           <span class="pin-official-tag">หลัก</span>
           ${isFalling ? '<span class="pin-falling-tag" style="position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font-size: 8px; background: #059669; color: #fff; padding: 0 3px; border-radius: 4px; border: 1px solid #fff; white-space: nowrap;">น้ำลด</span>' : ''}
           <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;">
-            <span style="font-size: 10px; font-weight: 800; font-family: var(--font-sans);">${depthBadge}</span>
+            <span style="font-size: 10px; font-weight: 600; font-family: var(--font-sans);">${depthBadge}</span>
             <span style="font-size: 7.5px; opacity: 0.85;">ซม.</span>
           </div>
         </div>
@@ -1884,7 +1884,7 @@ function updateReportsMapMarkers(list) {
         <div class="admin-popup-top">
           <div style="flex: 1; padding-right: 8px;">
             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
-              <span class="badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 10px; font-weight: 700;">จุดตรวจการณ์หลัก 24 ชม.</span>
+              <span class="badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 10px; font-weight: 500;">จุดตรวจการณ์หลัก 24 ชม.</span>
               ${isFalling ? '<span class="badge badge-ok" style="font-size: 10px;">น้ำกำลังลด</span>' : ''}
             </div>
             <h4 class="admin-popup-title">${esc(p.name)}</h4>

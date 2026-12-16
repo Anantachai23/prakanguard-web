@@ -481,7 +481,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
               isDark ? 'bg-blue-950/80 text-cyan-400' : 'bg-blue-50 text-blue-700'
             }`}>
-              <UiIcon icon="fi-rr-share" size={15} />
+              <UiIcon name="share" size={15} />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold truncate">แชร์สรุปสถานการณ์น้ำ</h3>
@@ -499,7 +499,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             }`}
             aria-label="ปิด"
           >
-            <UiIcon icon="fi-rr-cross-small" size={18} />
+            <UiIcon name="cross-small" size={18} />
           </button>
         </div>
 
@@ -571,7 +571,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               </div>
               {allActivePoints.length === 0 ? (
                 <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-400 text-[11px] flex items-center gap-1.5">
-                  <UiIcon icon="fi-rr-check" size={13} className="shrink-0" />
+                  <UiIcon name="check" size={13} className="shrink-0" />
                   <span>ผิวทางแห้งสนิท สัญจรได้ปกติทุกเส้นทาง</span>
                 </div>
               ) : (
@@ -632,7 +632,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               onClick={handleNativeShare}
               className="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
             >
-              <UiIcon icon="fi-rr-comment-alt" size={15} />
+              <UiIcon name="comment-alt" size={15} />
               <span>แชร์สรุปไปยัง LINE / แอปอื่น</span>
             </button>
 
@@ -648,7 +648,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
               }`}
             >
-              {copied ? <UiIcon icon="fi-rr-check" size={15} className="text-white" /> : <UiIcon icon="fi-rr-copy" size={15} className="text-slate-600 dark:text-slate-300" />}
+              {copied ? <UiIcon name="check" size={15} className="text-white" /> : <UiIcon name="copy" size={15} className="text-slate-600 dark:text-slate-300" />}
               <span>{copied ? 'คัดลอกข้อความสำหรับ LINE แล้ว!' : 'คัดลอกข้อความสรุป'}</span>
             </button>
 
@@ -665,7 +665,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   : 'bg-white hover:bg-slate-50 border-slate-300 text-blue-700'
               }`}
             >
-              <UiIcon icon="fi-rr-download" size={15} className={isGeneratingImg ? 'animate-bounce' : ''} />
+              <UiIcon name="download" size={15} className={isGeneratingImg ? 'animate-bounce' : ''} />
               <span>{isGeneratingImg ? 'กำลังสร้างรูปภาพสรุปสถานการณ์...' : 'บันทึกรูปภาพสรุป (PNG)'}</span>
             </button>
           </div>

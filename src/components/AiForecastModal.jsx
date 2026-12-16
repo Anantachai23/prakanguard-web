@@ -243,7 +243,7 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
               }`}
               title="รีเฟรชข้อมูลสภาพอากาศ"
             >
-              <UiIcon icon="fi-rr-rotate-right" size={14} className={loadingWeather ? 'animate-spin text-blue-500' : ''} />
+              <UiIcon name="rotate-right" size={14} className={loadingWeather ? 'animate-spin text-blue-500' : ''} />
             </button>
             <button 
               type="button"
@@ -256,7 +256,7 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
               }`}
               title="ปิด"
             >
-              <UiIcon icon="fi-rr-cross-small" size={18} />
+              <UiIcon name="cross-small" size={18} />
             </button>
           </div>
         </div>
@@ -598,7 +598,7 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
             </span>
             <CivicRadar className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             <span className="group-hover:underline">เรดาร์ตรวจฝนสด (กทม.-สมุทรปราการ)</span>
-            <UiIcon icon="fi-rr-arrow-up-right-from-square" size={11} className="shrink-0 opacity-70" />
+            <UiIcon name="arrow-up-right-from-square" size={11} className="shrink-0 opacity-70" />
           </a>
 
           <button

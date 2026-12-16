@@ -163,7 +163,7 @@ export default function AdminVerificationPrompt({
               }`}
               title="ปิด"
             >
-              <UiIcon icon="fi-rr-cross-small" size={18} />
+              <UiIcon name="cross-small" size={18} />
             </button>
           </div>
 
@@ -181,7 +181,7 @@ export default function AdminVerificationPrompt({
                   อ.{currentReport.district}
                 </span>
                 <span className="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
-                  <UiIcon icon="fi-rr-clock" size={12} />
+                  <UiIcon name="clock" size={12} />
                   <span>{currentReport.reportedAt || 'เมื่อสักครู่'}</span>
                 </span>
               </div>

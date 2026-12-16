@@ -183,7 +183,7 @@ export default function PublicUpdatesModal({
                 }`}
                 title="ซิงก์ข้อมูลล่าสุด"
               >
-                <UiIcon icon="fi-rr-rotate-right" size={14} className={isRefreshing ? 'animate-spin text-blue-500' : ''} />
+                <UiIcon name="rotate-right" size={14} className={isRefreshing ? 'animate-spin text-blue-500' : ''} />
               </button>
             )}
 
@@ -198,7 +198,7 @@ export default function PublicUpdatesModal({
               }`}
               title="ปิด"
             >
-              <UiIcon icon="fi-rr-cross-small" size={18} />
+              <UiIcon name="cross-small" size={18} />
             </button>
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function PublicUpdatesModal({
             <div className={`p-3 rounded-2xl border flex items-start gap-2.5 ${
               isDark ? 'bg-amber-950/20 border-amber-800/50 text-amber-200' : 'bg-amber-50/80 border-amber-200 text-amber-900'
             }`}>
-              <UiIcon icon="fi-sr-megaphone" size={15} className="text-amber-500 shrink-0 mt-0.5 animate-pulse" />
+              <UiIcon name="megaphone" weight="sr" size={15} className="text-amber-500 shrink-0 mt-0.5 animate-pulse" />
               <div className="flex-1 min-w-0 text-xs">
                 <strong className="block text-amber-700 dark:text-amber-300">ประกาศเจ้าหน้าที่:</strong>
                 <p className="mt-0.5 leading-relaxed">{latestAnnouncement.message}</p>
@@ -276,7 +276,7 @@ export default function PublicUpdatesModal({
               <div className={`p-4 rounded-2xl border text-center text-xs ${
                 isDark ? 'bg-slate-900/40 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
               }`}>
-                <UiIcon icon="fi-rr-check" size={18} className="text-emerald-500 mx-auto mb-1.5" />
+                <UiIcon name="check" size={18} className="text-emerald-500 mx-auto mb-1.5" />
                 <p className="font-bold text-slate-800 dark:text-slate-200">ยังไม่มีรายงานน้ำท่วมขังรุนแรงวันนี้</p>
                 <p className="text-[11px] mt-0.5 opacity-80">ทุกจุดใน 6 อำเภอสัญจรได้ตามปกติ ระบบติดตามข้อมูลตลอด 24 ชม.</p>
               </div>
@@ -319,7 +319,7 @@ export default function PublicUpdatesModal({
                           </div>
                           <div className="flex items-center gap-2 text-[10.5px] text-slate-500 mt-1">
                             <span className="flex items-center gap-1">
-                              <UiIcon icon="fi-rr-clock" size={11} className="text-slate-400" />
+                              <UiIcon name="clock" size={11} className="text-slate-400" />
                               <span>{formatDisplayTime(item.itemTime, item.timestamp)}</span>
                             </span>
                             {item.district && (
@@ -339,7 +339,7 @@ export default function PublicUpdatesModal({
                             {item.statusLabel || (isDry ? 'แห้งแล้ว' : 'น้ำลด')}
                           </span>
                           <span className="text-slate-400">
-                            {isExpanded ? <UiIcon icon="fi-rr-angle-small-up" size={14} /> : <UiIcon icon="fi-rr-angle-small-down" size={14} />}
+                            {isExpanded ? <UiIcon name="angle-small-up" size={14} /> : <UiIcon name="angle-small-down" size={14} />}
                           </span>
                         </div>
                       </div>
@@ -422,7 +422,7 @@ export default function PublicUpdatesModal({
                                 }}
                                 className="inline-flex items-center gap-1 text-blue-600 dark:text-cyan-400 font-bold hover:underline cursor-pointer"
                               >
-                                <UiIcon icon="fi-rr-arrow-up-right-from-square" size={11} />
+                                <UiIcon name="arrow-up-right-from-square" size={11} />
                                 <span>ดูบนแผนที่</span>
                               </button>
                             )}
@@ -451,7 +451,7 @@ export default function PublicUpdatesModal({
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 transition-colors cursor-pointer active:scale-95"
             title="โทรสายด่วนสาธารณภัย ปภ. 1784 ฟรี 24 ชม."
           >
-            <UiIcon icon="fi-rr-phone-call" size={13} className="text-rose-600" />
+            <UiIcon name="phone-call" size={13} className="text-rose-600" />
             <span>สายด่วน 1784</span>
           </button>
 

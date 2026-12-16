@@ -139,7 +139,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
             }`}
             title="ปิด"
           >
-            <UiIcon icon="fi-rr-cross-small" size={18} />
+            <UiIcon name="cross-small" size={18} />
           </button>
         </div>
 
@@ -148,7 +148,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
           {isSuccess ? (
             <div className="py-8 text-center space-y-3.5">
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-500">
-                <UiIcon icon="fi-sr-check-circle" size={24} />
+                <UiIcon name="check-circle" weight="sr" size={24} />
               </div>
               <div className="space-y-1">
                 <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -217,7 +217,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                       className="p-1 transition-transform cursor-pointer text-amber-400"
                     >
                       <UiIcon 
-                        icon={(hoverRating || rating) >= star ? 'fi-sr-star' : 'fi-rr-star'}
+                        name="star" weight={(hoverRating || rating) >= star ? "sr" : "rr"}
                         size={17}
                         className={
                           (hoverRating || rating) >= star 
@@ -256,7 +256,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                     ชื่อผู้แจ้ง (ไม่บังคับ)
                   </label>
                   <div className="relative">
-                    <UiIcon icon="fi-rr-user" size={13} className="absolute left-3 top-2.5 text-slate-400" />
+                    <UiIcon name="user" size={13} className="absolute left-3 top-2.5 text-slate-400" />
                     <input
                       type="text"
                       value={senderName}
@@ -276,7 +276,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                     ข้อมูลติดต่อกลับ (ไม่บังคับ)
                   </label>
                   <div className="relative">
-                    <UiIcon icon="fi-rr-phone-call" size={13} className="absolute left-3 top-2.5 text-slate-400" />
+                    <UiIcon name="phone-call" size={13} className="absolute left-3 top-2.5 text-slate-400" />
                     <input
                       type="text"
                       value={contact}
@@ -294,7 +294,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
 
               {errorMsg && (
                 <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs flex items-center gap-2">
-                  <UiIcon icon="fi-rr-triangle-warning" size={15} className="shrink-0" />
+                  <UiIcon name="triangle-warning" size={15} className="shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -309,7 +309,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                   disabled={isSubmitting || !message.trim()}
                   className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-xs"
                 >
-                  <UiIcon icon="fi-rr-paper-plane" size={13} />
+                  <UiIcon name="paper-plane" size={13} />
                   <span>{isSubmitting ? 'กำลังบันทึก...' : 'ส่งข้อมูลข้อเสนอแนะ'}</span>
                 </button>
               </div>
