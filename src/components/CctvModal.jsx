@@ -377,7 +377,7 @@ export default function CctvModal({
 
         {focusedCamera ? (
           <>
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 min-h-0 overflow-y-auto">
               <div className="p-3.5 sm:p-5 lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-5 space-y-3 lg:space-y-0">
                 <div className="rounded-2xl overflow-hidden ring-1 ring-black/10 dark:ring-white/10">
                   <CameraFeed
@@ -575,7 +575,7 @@ export default function CctvModal({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
+            <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5">
               {filteredCameras.length === 0 ? (
                 <div className="text-center py-14">
                   <p className={`text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>ไม่พบจุดกล้องที่ตรงกับการค้นหา</p>

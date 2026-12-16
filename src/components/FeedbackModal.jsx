@@ -143,31 +143,24 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
           </button>
         </div>
 
-        {/* Body */}
-        <div className="px-3.5 sm:px-5 py-3 sm:py-4 overflow-y-auto flex-1">
+        {/* Scrollable Body */}
+        <div className="px-3.5 sm:px-5 py-3 sm:py-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar-thin">
           {isSuccess ? (
             <div className="py-8 text-center space-y-3.5">
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-500">
                 <UiIcon name="check-circle" weight="sr" size={24} />
               </div>
               <div className="space-y-1">
-                <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <h3 className={`text-base font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   บันทึกข้อมูลเรียบร้อยแล้ว
                 </h3>
                 <p className={`text-xs max-w-xs mx-auto leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                  ขอบคุณสำหรับความคิดเห็น ระบบได้ส่งข้อมูลไปยังศูนย์ผู้ดูแลระบบเรียบร้อยแล้ว
+                  ขอบคุณสำหรับความคิดเห็น ระบบได้ส่งข้อมูลไปยังทีมผู้ดูแลระบบเรียบร้อยแล้ว
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleResetAndClose}
-                className="mt-2 px-5 py-2 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs transition-colors cursor-pointer active:scale-95"
-              >
-                ปิด
-              </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3.5">
+            <form id="pg-feedback-form" onSubmit={handleSubmit} className="space-y-3.5">
               {/* Category Selector */}
               <div>
                 <label className={`block text-xs font-bold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -298,22 +291,49 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
                   <span>{errorMsg}</span>
                 </div>
               )}
+            </form>
+          )}
+        </div>
 
-              <div className="pt-1 flex items-center justify-between gap-3">
-                <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                  <CivicShield className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>ส่งตรงถึงศูนย์ผู้ดูแลระบบ</span>
-                </span>
+        {/* Locked Footer */}
+        <div className={`px-4 py-3 sm:px-5 border-t flex items-center justify-between gap-2.5 shrink-0 ${
+          isDark ? 'border-slate-800/80 bg-slate-900/90' : 'border-slate-100 bg-slate-50/80'
+        }`}>
+          {isSuccess ? (
+            <button
+              type="button"
+              onClick={handleResetAndClose}
+              className="w-full px-5 py-2 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs transition-colors cursor-pointer active:scale-95"
+            >
+              ปิด
+            </button>
+          ) : (
+            <>
+              <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <CivicShield className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <span>ส่งตรงถึงศูนย์ข้อมูล</span>
+              </span>
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={handleResetAndClose}
+                  className={`px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                    isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-800'
+                  }`}
+                >
+                  ปิด
+                </button>
                 <button
                   type="submit"
+                  form="pg-feedback-form"
                   disabled={isSubmitting || !message.trim()}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-xs"
+                  className="flex-1 sm:flex-none px-5 py-2 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shadow-xs"
                 >
                   <UiIcon name="paper-plane" size={13} />
                   <span>{isSubmitting ? 'กำลังบันทึก...' : 'ส่งข้อมูลข้อเสนอแนะ'}</span>
                 </button>
               </div>
-            </form>
+            </>
           )}
         </div>
       </div>

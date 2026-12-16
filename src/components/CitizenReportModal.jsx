@@ -14,7 +14,7 @@ import {
 import { detectDistrictForCoordinates, isPointInSamutPrakan, detectSubdistrictForLocation } from '../data/samutPrakanBoundary';
 import { getDetailedDeviceInfo } from '../services/cloudSyncService';
 import { checkRateLimit, sanitizeReportPayload } from '../services/securityService';
-import { CivicReportCamera } from './CivicIcons';
+import { CivicReportCamera, UiIcon } from './CivicIcons';
 
 // เกณฑ์อ้างอิงระดับน้ำมาตรฐาน (คงไว้เพื่อความเข้ากันได้กับโมดูลอื่น)
 export const OFFICIAL_BENCHMARK_LEVELS = [
@@ -368,24 +368,38 @@ export default function CitizenReportModal({
             }`}
             title="ปิด"
           >
-            <X className="w-4 h-4" />
+            <UiIcon name="cross-small" size={18} />
           </button>
         </div>
 
         {submitSuccess ? (
-          <div className="p-8 flex flex-col items-center justify-center text-center">
-            <div className="w-11 h-11 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 flex items-center justify-center mb-2.5">
-              <CheckCircle2 className="w-5 h-5" />
+          <>
+            <div className="flex-1 min-h-0 overflow-y-auto p-8 flex flex-col items-center justify-center text-center">
+              <div className="w-11 h-11 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 flex items-center justify-center mb-2.5">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <h4 className={`text-sm font-medium mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                ส่งรายงานเรียบร้อยแล้ว
+              </h4>
+              <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                บันทึกข้อมูลระดับน้ำ {parsedDepthNum} ซม. เข้าสู่ระบบแล้ว
+              </p>
             </div>
-            <h4 className={`text-sm font-bold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              ส่งรายงานเรียบร้อยแล้ว
-            </h4>
-            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              บันทึกข้อมูลระดับน้ำ {parsedDepthNum} ซม. เข้าสู่ระบบแล้ว
-            </p>
-          </div>
+            <div className={`px-4 py-3 sm:px-5 border-t flex items-center justify-end shrink-0 ${
+              isDark ? 'border-slate-800/80 bg-slate-900/90' : 'border-slate-100 bg-slate-50/80'
+            }`}>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full sm:w-auto px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium cursor-pointer"
+              >
+                ปิด
+              </button>
+            </div>
+          </>
         ) : (
-          <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-3.5">
+          <>
+            <form id="pg-citizen-report-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 custom-scrollbar-thin">
             {formError && (
               <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -689,13 +703,16 @@ export default function CitizenReportModal({
                 </button>
               )}
             </div>
+            </form>
 
-            {/* ปุ่มยืนยัน — Rounded Pill Buttons */}
-            <div className="pt-2 flex items-center justify-end gap-2">
+            {/* Locked Action Footer */}
+            <div className={`px-4 py-3 sm:px-5 border-t flex items-center justify-end gap-2 shrink-0 ${
+              isDark ? 'border-slate-800/80 bg-slate-900/90' : 'border-slate-100 bg-slate-50/80'
+            }`}>
               <button
                 type="button"
                 onClick={onClose}
-                className={`px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer active:scale-95 ${
+                className={`px-4 py-2 rounded-full border text-xs font-medium transition-colors cursor-pointer active:scale-95 ${
                   isDark ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -703,13 +720,14 @@ export default function CitizenReportModal({
               </button>
               <button
                 type="submit"
+                form="pg-citizen-report-form"
                 disabled={isSubmitting}
-                className="flex-1 sm:flex-none px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 active:scale-95 shadow-xs"
+                className="flex-1 sm:flex-none px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 active:scale-95 shadow-xs"
               >
                 <span>{isSubmitting ? 'กำลังส่ง...' : 'ส่งรายงานน้ำท่วม'}</span>
               </button>
             </div>
-          </form>
+          </>
         )}
       </div>
     </div>

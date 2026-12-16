@@ -503,8 +503,8 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
           </button>
         </div>
 
-        {/* Visual Preview Card (Synchronized with live data) */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-3 custom-scrollbar-thin text-xs">
+        {/* Scrollable Preview Body */}
+        <div className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3 custom-scrollbar-thin text-xs">
           
           <div 
             className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${
@@ -623,24 +623,28 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               <span className="font-mono text-blue-600 dark:text-cyan-400 font-bold">prakanguard-web.vercel.app</span>
             </div>
           </div>
+        </div>
 
-          {/* Action Buttons */}
-          <div className="space-y-2 pt-1">
-            {/* Button 1: Share directly to LINE / OS */}
-            <button
-              type="button"
-              onClick={handleNativeShare}
-              className="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
-            >
-              <UiIcon name="comment-alt" size={15} />
-              <span>แชร์สรุปไปยัง LINE / แอปอื่น</span>
-            </button>
+        {/* Locked Action Buttons Footer */}
+        <div className={`px-4 py-3 sm:px-5 border-t space-y-2 shrink-0 ${
+          isDark ? 'border-slate-800 bg-slate-900/90' : 'border-slate-200/80 bg-slate-50/90'
+        }`}>
+          {/* Button 1: Share directly to LINE / OS */}
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            className="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
+          >
+            <UiIcon name="comment-alt" size={15} />
+            <span>แชร์สรุปไปยัง LINE / แอปอื่น</span>
+          </button>
 
+          <div className="grid grid-cols-2 gap-2">
             {/* Button 2: Copy Text */}
             <button
               type="button"
               onClick={handleCopy}
-              className={`w-full py-2 rounded-full font-bold text-xs flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+              className={`w-full py-2 rounded-full font-medium text-xs flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                 copied
                   ? 'bg-blue-600 text-white border-blue-600'
                   : isDark
@@ -648,8 +652,8 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
               }`}
             >
-              {copied ? <UiIcon name="check" size={15} className="text-white" /> : <UiIcon name="copy" size={15} className="text-slate-600 dark:text-slate-300" />}
-              <span>{copied ? 'คัดลอกข้อความสำหรับ LINE แล้ว!' : 'คัดลอกข้อความสรุป'}</span>
+              {copied ? <UiIcon name="check" size={14} className="text-white" /> : <UiIcon name="copy" size={14} className="text-slate-600 dark:text-slate-300" />}
+              <span>{copied ? 'คัดลอกแล้ว' : 'คัดลอกข้อความ'}</span>
             </button>
 
             {/* Button 3: Download Graphic Image */}
@@ -657,7 +661,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               type="button"
               onClick={handleDownloadImage}
               disabled={isGeneratingImg}
-              className={`w-full py-2.5 rounded-full font-bold text-xs flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+              className={`w-full py-2 rounded-full font-medium text-xs flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                 isGeneratingImg
                   ? 'opacity-70 cursor-wait'
                   : isDark
@@ -665,11 +669,10 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   : 'bg-white hover:bg-slate-50 border-slate-300 text-blue-700'
               }`}
             >
-              <UiIcon name="download" size={15} className={isGeneratingImg ? 'animate-bounce' : ''} />
-              <span>{isGeneratingImg ? 'กำลังสร้างรูปภาพสรุปสถานการณ์...' : 'บันทึกรูปภาพสรุป (PNG)'}</span>
+              <UiIcon name="download" size={14} className={isGeneratingImg ? 'animate-bounce' : ''} />
+              <span>{isGeneratingImg ? 'กำลังสร้างรูป...' : 'บันทึกรูป (PNG)'}</span>
             </button>
           </div>
-
         </div>
       </div>
     </div>

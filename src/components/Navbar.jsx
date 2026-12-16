@@ -498,139 +498,145 @@ export default function Navbar({
         {isMenuOpen && (
           <div 
             ref={menuRef}
-            className={`absolute right-3 sm:right-4 top-full mt-1.5 w-[calc(100vw-24px)] max-w-[270px] sm:w-68 rounded-3xl border p-2 z-[1002] shadow-2xl animate-in zoom-in-95 duration-150 ${
+            className={`absolute right-3 sm:right-4 top-full mt-1.5 w-[calc(100vw-24px)] max-w-[270px] sm:w-68 rounded-3xl border z-[1002] shadow-2xl animate-in zoom-in-95 duration-150 flex flex-col max-h-[75vh] overflow-hidden ${
               isDark 
                 ? 'bg-slate-900 border-slate-750 text-slate-100 shadow-black/90 ring-1 ring-white/10' 
                 : 'bg-white border-slate-200 text-slate-900 shadow-slate-900/15 ring-1 ring-black/5'
             }`}
           >
-            {/* Public Feedback */}
-            <button
-              type="button"
-              onClick={() => {
-                playModalOpenSound();
-                setIsMenuOpen(false);
-                if (onOpenFeedback) onOpenFeedback();
-              }}
-              className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
-              }`}
-            >
-              <CivicFeedback className="w-4 h-4 text-teal-400 shrink-0" />
-              <span>กล่องข้อเสนอแนะประชาชน</span>
-            </button>
+            {/* Locked Dropdown Header */}
+            <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between shrink-0">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                เมนูและบริการประชาชน
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  playCloseSound();
+                  setIsMenuOpen(false);
+                }}
+                className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                aria-label="ปิดเมนู"
+              >
+                <UiIcon name="cross-small" className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-            {/* Share Situation */}
-            {onOpenShare && (
+            {/* Scrollable Service List */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-0.5 custom-scrollbar-thin">
+              {/* Public Feedback */}
               <button
                 type="button"
                 onClick={() => {
                   playModalOpenSound();
                   setIsMenuOpen(false);
-                  onOpenShare();
+                  if (onOpenFeedback) onOpenFeedback();
                 }}
-                className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
                   isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
                 }`}
               >
-                <UiIcon name="share" className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>แชร์สรุปสถานการณ์ (LINE/โซเชียล)</span>
+                <CivicFeedback className="w-4 h-4 text-teal-400 shrink-0" />
+                <span>กล่องข้อเสนอแนะประชาชน</span>
               </button>
-            )}
 
-            {/* Offline Hotline Directory */}
-            {onOpenOfflineEmergency && (
+              {/* Share Situation */}
+              {onOpenShare && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playModalOpenSound();
+                    setIsMenuOpen(false);
+                    onOpenShare();
+                  }}
+                  className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                    isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
+                  }`}
+                >
+                  <UiIcon name="share" className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>แชร์สรุปสถานการณ์ (LINE/โซเชียล)</span>
+                </button>
+              )}
+
+              {/* Offline Hotline Directory */}
+              {onOpenOfflineEmergency && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playEmergencySound();
+                    setIsMenuOpen(false);
+                    onOpenOfflineEmergency();
+                  }}
+                  className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <UiIcon name="phone-call" className="w-4 h-4 text-sky-400 shrink-0" />
+                    <span className="leading-snug">สมุดสายด่วนฉุกเฉิน 6 อำเภอ (ออฟไลน์)</span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-600 text-white whitespace-nowrap shrink-0">
+                    24 ชม.
+                  </span>
+                </button>
+              )}
+
+              {/* Public Situation Updates */}
+              <button
+                type="button"
+                onClick={() => {
+                  playModalOpenSound();
+                  setIsMenuOpen(false);
+                  if (onOpenPublicUpdates) onOpenPublicUpdates();
+                }}
+                className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
+                }`}
+              >
+                <UiIcon name="pulse" className="w-4 h-4 text-blue-400 shrink-0" />
+                <span>อัปเดตสถานการณ์น้ำท่วม</span>
+              </button>
+
+              {/* Flood Standards */}
+              <button
+                type="button"
+                onClick={() => {
+                  playModalOpenSound();
+                  setIsMenuOpen(false);
+                  if (onOpenStandards) onOpenStandards();
+                }}
+                className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
+                }`}
+              >
+                <CivicStandards className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>เกณฑ์ระดับน้ำ &amp; ยานพาหนะ</span>
+              </button>
+
+              {/* Emergency Hotline 1784 */}
               <button
                 type="button"
                 onClick={() => {
                   playEmergencySound();
                   setIsMenuOpen(false);
-                  onOpenOfflineEmergency();
+                  if (onOpenEmergency) onOpenEmergency();
                 }}
-                className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center justify-between transition-colors cursor-pointer ${
+                className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                   isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <UiIcon name="phone-call" className="w-4 h-4 text-sky-400 shrink-0" />
-                  <span>สมุดสายด่วนฉุกเฉิน 6 อำเภอ (ออฟไลน์)</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <CivicEmergencyPhone className="w-4 h-4 text-rose-500 shrink-0" />
+                  <span>สายด่วนสาธารณภัย 1784</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-600 text-white">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-600 text-white whitespace-nowrap shrink-0 shadow-xs">
                   24 ชม.
                 </span>
               </button>
-            )}
+            </div>
 
-            {/* Public Situation Updates */}
-            <button
-              type="button"
-              onClick={() => {
-                playModalOpenSound();
-                setIsMenuOpen(false);
-                if (onOpenPublicUpdates) onOpenPublicUpdates();
-              }}
-              className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
-              }`}
-            >
-              <UiIcon name="pulse" className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>อัปเดตสถานการณ์น้ำท่วม</span>
-            </button>
-
-            {/* Flood Standards */}
-            <button
-              type="button"
-              onClick={() => {
-                playModalOpenSound();
-                setIsMenuOpen(false);
-                if (onOpenStandards) onOpenStandards();
-              }}
-              className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
-              }`}
-            >
-              <CivicStandards className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>เกณฑ์ระดับน้ำ & ยานพาหนะ</span>
-            </button>
-
-            {/* Emergency Hotline 1784 */}
-            <button
-              type="button"
-              onClick={() => {
-                playEmergencySound();
-                setIsMenuOpen(false);
-                if (onOpenEmergency) onOpenEmergency();
-              }}
-              className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center justify-between transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <CivicEmergencyPhone className="w-4 h-4 text-rose-500 shrink-0" />
-                <span>สายด่วนสาธารณภัย 1784</span>
-              </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white shadow-xs">
-                24 ชม.
-              </span>
-            </button>
-
-            <div className="my-1.5 border-t border-slate-200/80 dark:border-slate-800" />
-
-            <a
-              href="/admin/"
-              onClick={() => setIsMenuOpen(false)}
-              className={`w-full p-2.5 rounded-2xl text-xs font-semibold text-left flex items-center justify-between transition-colors cursor-pointer ${
-                isDark ? 'hover:bg-slate-800 text-slate-300 hover:text-white' : 'hover:bg-slate-100 text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <CivicShield className="w-4 h-4 text-blue-500 shrink-0" />
-                <span>ศูนย์ผู้ดูแลระบบ (Admin Console)</span>
-              </div>
-              <UiIcon name="arrow-up-right-from-square" className="w-3 h-3 opacity-60" />
-            </a>
-
-            <div className="px-2.5 pt-1.5 pb-1 text-[10px] text-slate-400 flex items-center justify-between">
+            {/* Locked Dropdown Footer */}
+            <div className="px-4 py-2 border-t border-slate-200/80 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between shrink-0">
               <span>Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-400">Flaticon</a></span>
               <span>Real Telemetry</span>
             </div>

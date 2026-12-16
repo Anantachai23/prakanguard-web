@@ -18,7 +18,8 @@ export default function RainForecast24hCard({
   className = '',
   collapsible = true,
   defaultExpanded,
-  lastUpdatedTime
+  lastUpdatedTime,
+  hideFooterButton = false
 }) {
   const isDark = theme === 'dark';
 
@@ -448,7 +449,7 @@ export default function RainForecast24hCard({
         </div>
 
         {/* 4. FULL FORECAST MODAL BUTTON */}
-        {onOpenRadar && (
+        {!hideFooterButton && onOpenRadar && (
           <button
             type="button"
             onClick={() => {

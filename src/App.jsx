@@ -7,9 +7,7 @@ import FloodStandardsModal from './components/FloodStandardsModal';
 import EmergencyModal from './components/EmergencyModal';
 import WelcomeModal from './components/WelcomeModal';
 import CitizenReportModal from './components/CitizenReportModal';
-import AdminModal from './components/AdminModal';
 import FeedbackModal from './components/FeedbackModal';
-import AdminVerificationPrompt from './components/AdminVerificationPrompt';
 import PublicUpdatesModal from './components/PublicUpdatesModal';
 import RainForecast24hCard from './components/RainForecast24hCard';
 import CctvModal from './components/CctvModal';
@@ -1114,19 +1112,13 @@ export default function App() {
   const [refreshCountdown, setRefreshCountdown] = useState(() => getGlobalRefreshCountdown());
   const lastRefreshCycleRef = useRef(Math.floor(Date.now() / (300 * 1000)));
 
-  // Admin Management & Live Verification Notification States
-  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    try {
-      return sessionStorage.getItem('prakanguard_admin_auth') === 'true' && !!sessionStorage.getItem('pg_sec_session_token');
-    } catch (e) {
-      return false;
-    }
-  });
+  // Public Main App (Dedicated Admin Console runs separately at /admin/)
+  const isAdminAuthenticated = false;
+  const setIsAdminModalOpen = () => {};
+  const setAdminAlertToast = () => {};
   const [latestUpdateNotification, setLatestUpdateNotification] = useState(null);
-  const [adminAlertToast, setAdminAlertToast] = useState(null);
 
-  // Secret Admin Access via URL hash (#admin) or keyboard shortcut (Ctrl+Shift+A / Alt+A)
+  // Public URL Hash Navigation (#search, #report, #point)
   useEffect(() => {
     const checkHash = () => {
       if (typeof window !== 'undefined') {
@@ -1134,7 +1126,6 @@ export default function App() {
         if (h) {
           setIsWelcomeModalOpen(false);
         }
-        if (h === '#admin') setIsAdminModalOpen(true);
         if (h === '#search') setIsMobileSheetOpen(true);
         if (h === '#report') setIsCitizenReportModalOpen(true);
         if (h === '#point') setSelectedPoint(points[0] || null);
@@ -1142,18 +1133,8 @@ export default function App() {
     };
     checkHash();
     window.addEventListener('hashchange', checkHash);
-
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) || (e.altKey && (e.key === 'A' || e.key === 'a'))) {
-        e.preventDefault();
-        setIsAdminModalOpen(prev => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
     return () => {
       window.removeEventListener('hashchange', checkHash);
-      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
@@ -1936,13 +1917,6 @@ export default function App() {
       return null;
     }
   };
-
-  // Auto-sync fresh data when Admin opens the Admin Panel
-  useEffect(() => {
-    if (isAdminModalOpen) {
-      handleManualSyncCloudData();
-    }
-  }, [isAdminModalOpen]);
 
   // Periodic Background Polling for Cloud Updates (every 30 seconds)
   useEffect(() => {
@@ -2880,7 +2854,6 @@ export default function App() {
         onOpenWelcome={() => setIsWelcomeModalOpen(true)}
         onOpenCitizenReport={() => setIsCitizenReportModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-        onOpenAdmin={() => setIsAdminModalOpen(true)}
         onOpenPublicUpdates={() => setIsPublicUpdatesModalOpen(true)}
         onOpenCctv={() => handleOpenCctv()}
         onOpenAnnouncement={() => setIsAnnouncementModalOpen(true)}
@@ -2890,7 +2863,7 @@ export default function App() {
         isOffline={isOffline}
         lastUpdatedTime={lastUpdatedTime}
         lastUpdatedTimeDetailed={lastUpdatedTimeDetailed}
-        pendingReportsCount={isAdminAuthenticated ? pendingReportsCount : 0}
+        pendingReportsCount={0}
         onRefreshData={handleRefreshData}
         isRefreshing={isRefreshingData}
         refreshCountdown={refreshCountdown}
@@ -3071,8 +3044,10 @@ export default function App() {
               </div>
             </div>
 
-          {/* Sidebar Scrollable Body */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar-thin">
+          {/* Locked Sidebar Top Controls (Search, District, Tabs, Filters) */}
+          <div className={`shrink-0 p-3 pb-2.5 space-y-2.5 border-b ${
+            isDark ? 'border-slate-800/80 bg-slate-900/95' : 'border-slate-200/80 bg-white/95'
+          }`}>
             {/* 1. Quick Search Box */}
             <div ref={searchContainerRef} className="relative">
               <div className="relative">
@@ -3369,6 +3344,90 @@ export default function App() {
               );
             })()}
 
+            {desktopSidebarTab === 'points' && (
+              <div className="grid grid-cols-5 gap-1 text-[10.5px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSelectSound();
+                    setSeverityFilter('all');
+                  }}
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
+                    severityFilter === 'all'
+                      ? (isDark ? 'bg-white text-slate-950 border-white shadow-xs' : 'bg-slate-900 text-white border-slate-900 shadow-xs')
+                      : isDark ? 'bg-slate-850 border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  ทั้งหมด
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSelectSound();
+                    setSeverityFilter(severityFilter === 'favorites' ? 'all' : 'favorites');
+                  }}
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer flex items-center justify-center gap-0.5 ${
+                    severityFilter === 'favorites'
+                      ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-xs'
+                      : isDark ? 'bg-slate-850 border-slate-800 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-700'
+                  }`}
+                  title="แสดงเฉพาะจุดโปรดที่บันทึกไว้"
+                >
+                  <Star className={`w-3 h-3 ${severityFilter === 'favorites' ? 'fill-slate-950' : 'fill-amber-400'}`} />
+                  <span>({favoritePointIds.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSelectSound();
+                    setSeverityFilter(severityFilter === '3' || severityFilter === 'severe' ? 'all' : '3');
+                  }}
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
+                    severityFilter === '3' || severityFilter === 'severe'
+                      ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                      : isDark ? 'bg-slate-850 border-slate-800 text-rose-400' : 'bg-rose-50 border-rose-200 text-rose-700'
+                  }`}
+                >
+                  วิกฤต ({severe})
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSelectSound();
+                    setSeverityFilter(severityFilter === '2' || severityFilter === 'moderate' ? 'all' : '2');
+                  }}
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
+                    severityFilter === '2' || severityFilter === 'moderate'
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                      : isDark ? 'bg-slate-850 border-slate-800 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-800'
+                  }`}
+                >
+                  กลาง ({moderate})
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSelectSound();
+                    setSeverityFilter(severityFilter === '1' || severityFilter === 'minor' ? 'all' : '1');
+                  }}
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
+                    severityFilter === '1' || severityFilter === 'minor'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      : isDark ? 'bg-slate-850 border-slate-800 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  }`}
+                >
+                  ปกติ ({minor})
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Scrollable Middle Panel Content */}
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 custom-scrollbar-thin">
             {/* TAB 1: POINTS LIST (จุดเฝ้าระวัง) */}
             {desktopSidebarTab === 'points' && (
               <div className="space-y-2.5">
@@ -3392,13 +3451,13 @@ export default function App() {
                           <CloudRain className={`w-4 h-4 shrink-0 ${
                             todayRainProb >= 60 ? 'text-rose-500' : todayRainProb >= 35 ? 'text-amber-500' : 'text-emerald-500'
                           }`} />
-                          <span className={`text-xs font-extrabold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                            พยากรณ์ฝนวันนี้: โอกาส <span className={`font-mono font-bold ${
+                          <span className={`text-xs font-medium truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                            พยากรณ์ฝนวันนี้: โอกาส <span className={`font-mono ${
                               todayRainProb >= 60 ? 'text-rose-600 dark:text-rose-400' : todayRainProb >= 35 ? 'text-amber-500 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
                             }`}>{todayRainProb}%</span>
                           </span>
                         </div>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 shadow-xs transition-all ${
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-medium shrink-0 shadow-xs transition-all ${
                           todayRainProb >= 60
                             ? 'bg-rose-600 hover:bg-rose-700 text-white'
                             : todayRainProb >= 35
@@ -3425,86 +3484,6 @@ export default function App() {
                     </div>
                   );
                 })()}
-
-                {/* Severity Quick Filters for Points */}
-                <div className="grid grid-cols-5 gap-1 text-[10.5px]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSelectSound();
-                      setSeverityFilter('all');
-                    }}
-                    className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
-                      severityFilter === 'all'
-                        ? (isDark ? 'bg-white text-slate-950 border-white shadow-xs' : 'bg-slate-900 text-white border-slate-900 shadow-xs')
-                        : isDark ? 'bg-slate-850 border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'
-                    }`}
-                  >
-                    ทั้งหมด
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSelectSound();
-                      setSeverityFilter(severityFilter === 'favorites' ? 'all' : 'favorites');
-                    }}
-                    className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer flex items-center justify-center gap-0.5 ${
-                      severityFilter === 'favorites'
-                        ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-xs'
-                        : isDark ? 'bg-slate-850 border-slate-800 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-700'
-                    }`}
-                    title="แสดงเฉพาะจุดโปรดที่บันทึกไว้"
-                  >
-                    <Star className={`w-3 h-3 ${severityFilter === 'favorites' ? 'fill-slate-950' : 'fill-amber-400'}`} />
-                    <span>({favoritePointIds.length})</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSelectSound();
-                      setSeverityFilter(severityFilter === '3' || severityFilter === 'severe' ? 'all' : '3');
-                    }}
-                    className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
-                      severityFilter === '3' || severityFilter === 'severe'
-                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                        : isDark ? 'bg-slate-850 border-slate-800 text-rose-400' : 'bg-rose-50 border-rose-200 text-rose-700'
-                    }`}
-                  >
-                    วิกฤต ({severe})
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSelectSound();
-                      setSeverityFilter(severityFilter === '2' || severityFilter === 'moderate' ? 'all' : '2');
-                    }}
-                    className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
-                      severityFilter === '2' || severityFilter === 'moderate'
-                        ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                        : isDark ? 'bg-slate-850 border-slate-800 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-800'
-                    }`}
-                  >
-                    กลาง ({moderate})
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSelectSound();
-                      setSeverityFilter(severityFilter === '1' || severityFilter === 'minor' ? 'all' : '1');
-                    }}
-                    className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
-                      severityFilter === '1' || severityFilter === 'minor'
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                        : isDark ? 'bg-slate-850 border-slate-800 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    }`}
-                  >
-                    ปกติ ({minor})
-                  </button>
-                </div>
 
                 {/* Scrollable Points List */}
                 <div className="space-y-2 pr-0.5">
@@ -3706,7 +3685,55 @@ export default function App() {
                   isSyncing={telemetrySyncStatus?.isSyncing}
                   onOpenPublicUpdates={() => setIsPublicUpdatesModalOpen(true)}
                   lastUpdatedTime={lastUpdatedTime}
+                  hideFooterButton={true}
                 />
+              </div>
+            )}
+          </div>
+
+          {/* Locked Sidebar Bottom Footer */}
+          <div className={`shrink-0 px-3 py-2.5 border-t ${
+            isDark ? 'border-slate-800/80 bg-slate-900/95' : 'border-slate-200/80 bg-slate-50/90'
+          }`}>
+            {desktopSidebarTab === 'weather' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSound();
+                  setIsOfficialModalOpen(true);
+                }}
+                className={`w-full py-2.5 px-3 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95 ${
+                  isDark ? 'bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700' : 'bg-slate-900 text-white hover:bg-slate-800'
+                }`}
+              >
+                <span>ดูตารางพยากรณ์รายชั่วโมง (24 ชม.)</span>
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playReportSound();
+                    setIsCitizenReportModalOpen(true);
+                  }}
+                  className="py-2 px-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
+                >
+                  <CivicReportCamera className="w-3.5 h-3.5 text-white shrink-0" />
+                  <span>แจ้งน้ำท่วม</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playModalOpenSound();
+                    setIsStandardsModalOpen(true);
+                  }}
+                  className={`py-2 px-3 rounded-full border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
+                    isDark ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <CivicStandards className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <span>เกณฑ์ระดับน้ำ</span>
+                </button>
               </div>
             )}
           </div>
@@ -3756,23 +3783,6 @@ export default function App() {
                 className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-md bg-white/20 hover:bg-white/30 text-white font-bold text-[10px] sm:text-xs cursor-pointer ml-1 sm:ml-2 shrink-0 transition-colors"
               >
                 ยกเลิก
-              </button>
-            </div>
-          )}
-
-          {/* Floating Notification for Admin when Citizen submits new flood reports */}
-          {isAdminAuthenticated && pendingReportsCount > 0 && (
-            <div className="absolute top-2.5 sm:top-3 right-2.5 sm:right-4 z-30 max-w-xs sm:max-w-sm bg-amber-500 text-slate-950 px-3.5 py-2.5 rounded-lg shadow-2xl border border-amber-300 backdrop-blur-md flex items-center gap-2.5 pointer-events-auto">
-              <CivicBroadcast className="w-4 h-4 text-slate-950 shrink-0" />
-              <div className="text-xs">
-                <strong className="block font-bold">มีรายงานน้ำท่วมใหม่ ({pendingReportsCount} รายการ)</strong>
-                <span className="text-[11px] opacity-90">รอเจ้าหน้าที่ยืนยันก่อนขึ้นแผนที่</span>
-              </div>
-              <button
-                onClick={() => setIsAdminModalOpen(true)}
-                className="px-2.5 py-1.5 bg-slate-950 hover:bg-slate-800 text-amber-300 font-bold text-xs rounded-md transition-colors shrink-0 cursor-pointer shadow ml-auto"
-              >
-                ตรวจสอบ
               </button>
             </div>
           )}
@@ -4504,7 +4514,7 @@ export default function App() {
           onClick={() => setIsMobileSheetOpen(false)}
         >
           <div 
-            className={`fixed inset-x-0 bottom-0 z-50 max-h-[70vh] h-[64vh] flex flex-col rounded-t-3xl border-t shadow-2xl select-none pb-[calc(env(safe-area-inset-bottom,0px)+8px)] ${
+            className={`fixed inset-x-0 bottom-0 z-50 max-h-[76vh] h-[70vh] flex flex-col rounded-t-3xl border-t shadow-2xl select-none overflow-hidden ${
               isDark 
                 ? 'bg-slate-900 border-slate-800 text-slate-100' 
                 : 'bg-white border-slate-200 text-slate-900'
@@ -4512,7 +4522,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-1.5 w-full bg-blue-700 shrink-0" />
-            {/* Sheet Header */}
+            {/* Locked Sheet Header */}
             <div className={`px-4 py-3 sm:px-5 sm:py-3.5 border-b flex items-center justify-between gap-2 shrink-0 ${
               isDark ? 'border-slate-800/80 bg-slate-900/60' : 'border-slate-100 bg-slate-50/50'
             }`}>
@@ -4523,7 +4533,7 @@ export default function App() {
                   <CivicStationPin className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold truncate">จุดเฝ้าระวังน้ำท่วมขัง</h3>
+                  <h3 className="text-sm font-medium truncate">จุดเฝ้าระวังน้ำท่วมขัง</h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     จ.สมุทรปราการ (พบ {displayPoints.length} จุด)
                   </p>
@@ -4541,8 +4551,10 @@ export default function App() {
               </button>
             </div>
 
-            {/* Drawer Body */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 custom-scrollbar-thin">
+            {/* Locked Search + Filters */}
+            <div className={`px-4 py-2.5 space-y-2 border-b shrink-0 ${
+              isDark ? 'border-slate-800/80 bg-slate-900/95' : 'border-slate-100 bg-slate-50/70'
+            }`}>
               {/* Search Input */}
               <div className="relative shrink-0">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -4571,7 +4583,7 @@ export default function App() {
 
               {/* Horizontal District Filter Pills */}
               <div className="shrink-0">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
                   {['ทั้งหมด', ...SAMUT_PRAKAN_DISTRICTS_DATA.map(d => d.name)].map((dist) => {
                     const isSelected = selectedDistrict === dist;
                     return (
@@ -4590,12 +4602,12 @@ export default function App() {
                             }
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
+                        className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                           isSelected
                             ? 'bg-blue-700 text-white border-blue-700 shadow-xs'
                             : isDark
                               ? 'bg-slate-800 border-slate-700 text-slate-300'
-                              : 'bg-slate-100 border-slate-200 text-slate-700'
+                              : 'bg-white border-slate-200 text-slate-700'
                         }`}
                       >
                         {dist === 'ทั้งหมด' ? 'ทุกอำเภอ' : dist.replace(/^อ\./, '')}
@@ -4613,10 +4625,10 @@ export default function App() {
                     try { playSelectSound(); } catch (_) {}
                     setSeverityFilter('all');
                   }}
-                  className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
                     severityFilter === 'all'
                       ? (isDark ? 'bg-white text-slate-950 border-white shadow-xs' : 'bg-slate-900 text-white border-slate-900 shadow-xs')
-                      : isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'
+                      : isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-700'
                   }`}
                 >
                   ทั้งหมด
@@ -4627,7 +4639,7 @@ export default function App() {
                     try { playSelectSound(); } catch (_) {}
                     setSeverityFilter(severityFilter === 'favorites' ? 'all' : 'favorites');
                   }}
-                  className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer flex items-center justify-center gap-0.5 ${
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer flex items-center justify-center gap-0.5 ${
                     severityFilter === 'favorites'
                       ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-xs'
                       : isDark ? 'bg-slate-800 border-slate-700 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-700'
@@ -4643,7 +4655,7 @@ export default function App() {
                     try { playSelectSound(); } catch (_) {}
                     setSeverityFilter(severityFilter === '3' ? 'all' : '3');
                   }}
-                  className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
                     severityFilter === '3'
                       ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
                       : isDark ? 'bg-slate-800 border-slate-700 text-rose-400' : 'bg-rose-50 border-rose-200 text-rose-700'
@@ -4657,7 +4669,7 @@ export default function App() {
                     try { playSelectSound(); } catch (_) {}
                     setSeverityFilter(severityFilter === '2' ? 'all' : '2');
                   }}
-                  className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
                     severityFilter === '2'
                       ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
                       : isDark ? 'bg-slate-800 border-slate-700 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-800'
@@ -4671,7 +4683,7 @@ export default function App() {
                     try { playSelectSound(); } catch (_) {}
                     setSeverityFilter(severityFilter === '1' ? 'all' : '1');
                   }}
-                  className={`py-1.5 px-0.5 rounded-full text-center font-bold border transition-all cursor-pointer ${
+                  className={`py-1.5 px-0.5 rounded-full text-center font-medium border transition-all cursor-pointer ${
                     severityFilter === '1'
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                       : isDark ? 'bg-slate-800 border-slate-700 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
@@ -4681,24 +4693,26 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Filtered Points List */}
-              <div className="space-y-1.5 pt-0.5">
-                <div className="flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                  <span>รายการจุดรายงาน ({displayPoints.length})</span>
-                  {(selectedDistrict !== 'ทั้งหมด' || searchQuery || severityFilter !== 'all') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedDistrict('ทั้งหมด');
-                        setSearchQuery('');
-                        setSeverityFilter('all');
-                      }}
-                      className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                    >
-                      ล้างตัวกรอง
-                    </button>
-                  )}
-                </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 font-medium pt-0.5">
+                <span>รายการจุดรายงาน ({displayPoints.length})</span>
+                {(selectedDistrict !== 'ทั้งหมด' || searchQuery || severityFilter !== 'all') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDistrict('ทั้งหมด');
+                      setSearchQuery('');
+                      setSeverityFilter('all');
+                    }}
+                    className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    ล้างตัวกรอง
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Scrollable Middle Points List Only */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2.5 space-y-2 custom-scrollbar-thin">
 
                 {displayPoints.length === 0 ? (
                   (!searchQuery && severityFilter === 'all' && selectedDistrict === 'ทั้งหมด') ? (
@@ -4910,7 +4924,32 @@ export default function App() {
                     })}
                   </div>
                 )}
-              </div>
+            </div>
+
+            {/* Locked Bottom Drawer Footer */}
+            <div className={`px-4 py-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom,0px))] border-t flex items-center justify-between gap-2 shrink-0 ${
+              isDark ? 'border-slate-800/80 bg-slate-900/95' : 'border-slate-100 bg-slate-50/90'
+            }`}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileSheetOpen(false);
+                  setIsCitizenReportModalOpen(true);
+                }}
+                className="flex-1 py-2 px-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <CivicReportCamera className="w-3.5 h-3.5 text-white" />
+                <span>แจ้งจุดน้ำท่วม</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMobileSheetOpen(false)}
+                className={`px-4 py-2 rounded-full text-xs font-medium cursor-pointer ${
+                  isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-800'
+                }`}
+              >
+                ปิด
+              </button>
             </div>
           </div>
         </div>
@@ -4926,17 +4965,6 @@ export default function App() {
       />
 
       {/* 4. MODALS */}
-      {isAdminAuthenticated && (
-        <AdminVerificationPrompt 
-          pendingReports={pendingCitizenReports}
-          unreadFeedbackCount={feedbackItems.filter(f => !f.isRead).length}
-          onApproveReport={handleApproveReport}
-          onRejectReport={handleRejectReport}
-          onFlyToCoords={handleFlyToCoords}
-          onOpenFullAdmin={() => setIsAdminModalOpen(true)}
-          theme={theme}
-        />
-      )}
 
       <PublicUpdatesModal 
         isOpen={isPublicUpdatesModalOpen}
@@ -4978,8 +5006,8 @@ export default function App() {
                   <CivicBroadcast className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className={`text-[13px] sm:text-base font-bold leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    ประกาศแจ้งเตือนจากศูนย์ควบคุม
+                  <h3 className={`text-[13px] sm:text-base font-medium leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    ประกาศแจ้งเตือนสถานการณ์น้ำ
                   </h3>
                   <span className="text-[10.5px] sm:text-[11px] text-slate-400 block">
                     ศูนย์ข้อมูลอุทกภัยจังหวัดสมุทรปราการ
@@ -5041,35 +5069,6 @@ export default function App() {
         </div>
       )}
 
-      <AdminModal 
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
-        citizenReports={citizenReports}
-        points={points}
-        feedbackItems={feedbackItems}
-        onApproveReport={handleApproveReport}
-        onRejectReport={handleRejectReport}
-        onResolveReport={handleResolveReport}
-        onUpdateReport={handleUpdateReport}
-        onAddAdminBroadcast={handleAddAdminBroadcast}
-        onAddPoint={handleAddPoint}
-        onUpdatePoint={handleUpdatePoint}
-        onDeletePoint={handleDeletePoint}
-        onImportPoints={handleImportPoints}
-        onResetPoints={handleResetPoints}
-        onToggleFeedbackRead={handleToggleFeedbackRead}
-        onDeleteFeedback={handleDeleteFeedback}
-        onMarkAllFeedbackRead={handleMarkAllFeedbackRead}
-        onClearReadFeedback={handleClearReadFeedback}
-        onFlyToCoords={handleFlyToCoords}
-        onPickLocationOnMap={() => handleStartPickOnMap('admin')}
-        pickedCoords={pickedCoords}
-        isAdminAuthenticated={isAdminAuthenticated}
-        onAuthChange={setIsAdminAuthenticated}
-        onSyncCloudData={handleManualSyncCloudData}
-        theme={theme}
-      />
-
       <CitizenReportModal 
         isOpen={isCitizenReportModalOpen}
         onClose={() => setIsCitizenReportModalOpen(false)}
@@ -5080,65 +5079,6 @@ export default function App() {
         userLocation={userLocation}
         theme={theme}
       />
-
-      {/* Real-time Alert Toast Notification for Admin when new reports arrive */}
-      {isAdminAuthenticated && adminAlertToast && (
-        <div className="fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-top-4 duration-300 pointer-events-auto max-w-md w-[92vw]">
-          <div className={`p-3.5 sm:p-4 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 ${
-            isDark ? 'bg-slate-900/98 border-amber-500 text-white shadow-amber-500/20' : 'bg-white border-amber-400 text-slate-900 shadow-xl'
-          }`}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 animate-bounce ${
-                adminAlertToast.type === 'feedback' ? 'bg-teal-500 text-slate-950' : 'bg-amber-500 text-slate-950'
-              }`}>
-                {adminAlertToast.type === 'feedback' ? <CivicFeedback className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
-              </div>
-              <div className="min-w-0">
-                <span className={`text-[10px] font-bold block uppercase tracking-wider ${
-                  adminAlertToast.type === 'feedback' ? 'text-teal-400' : 'text-amber-500'
-                }`}>
-                  {adminAlertToast.type === 'feedback' ? 'ข้อเสนอแนะใหม่จากประชาชน' : 'มีรายงานสถานการณ์ใหม่เข้ามา'}
-                </span>
-                <h4 className="text-xs sm:text-sm font-bold truncate">
-                  {adminAlertToast.name}
-                </h4>
-                <span className="text-[10px] text-slate-400 block truncate">
-                  {adminAlertToast.district} • {adminAlertToast.levelLabel} ({adminAlertToast.time})
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdminModalOpen(true);
-                  if (adminAlertToast.type === 'feedback') {
-                    window.dispatchEvent(new CustomEvent('prakanguard_open_admin_tab', { detail: 'feedback' }));
-                  }
-                  setAdminAlertToast(null);
-                }}
-                className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-md cursor-pointer transition-all ${
-                  adminAlertToast.type === 'feedback'
-                    ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
-                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                }`}
-              >
-                ตรวจสอบ
-              </button>
-              <button
-                type="button"
-                onClick={() => setAdminAlertToast(null)}
-                className={`p-1.5 rounded-xl text-slate-400 hover:text-slate-200 cursor-pointer ${
-                  isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-100'
-                }`}
-                title="ปิดการแจ้งเตือน"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <FeedbackModal 
         isOpen={isFeedbackModalOpen}
@@ -5241,7 +5181,6 @@ export default function App() {
         onOpenOfflineEmergency={() => setIsOfflineModalOpen(true)}
         onInstallPwa={handleInstallPwa}
         canInstallPwa={Boolean(deferredPrompt)}
-        onOpenAdmin={() => setIsAdminModalOpen(true)}
         onToggleTheme={toggleTheme}
         hasGps={!!userLocation}
         theme={theme}

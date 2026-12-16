@@ -65,19 +65,21 @@ export default function MobileBottomNav({
           }}
         >
           <div 
-            className={`absolute bottom-0 left-0 right-0 max-h-[64vh] overflow-y-auto overscroll-contain rounded-t-3xl border-t p-3.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl transition-all ${
+            className={`absolute bottom-0 left-0 right-0 max-h-[76vh] flex flex-col overflow-hidden rounded-t-3xl border-t shadow-2xl transition-all ${
               isDark 
                 ? 'bg-slate-900 border-slate-800 text-slate-100' 
                 : 'bg-white border-slate-200 text-slate-900'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Sheet Handle & Header */}
-            <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200 dark:border-slate-800">
+            {/* Locked Sheet Header */}
+            <div className={`px-4 py-3 border-b flex items-center justify-between shrink-0 ${
+              isDark ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200/80 bg-slate-50/70'
+            }`}>
               <div className="flex items-center gap-2">
                 <span className="w-8 h-1 bg-slate-300 dark:bg-slate-700 rounded-full inline-block"></span>
-                <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 tracking-wide">
-                  ศูนย์เมนูช่วยเหลือ & ข้อมูลทางการ
+                <span className="text-[11.5px] font-medium text-slate-700 dark:text-slate-200 tracking-wide">
+                  ศูนย์เมนูช่วยเหลือ &amp; ข้อมูลทางการ
                 </span>
               </div>
               <button
@@ -93,8 +95,9 @@ export default function MobileBottomNav({
               </button>
             </div>
 
-            {/* Quick Actions List (ไม่มีปุ่มซ้ำซ้อนกับ Bottom Bar) */}
-            <div className="grid grid-cols-2 gap-1.5">
+            {/* Scrollable Quick Actions List */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 custom-scrollbar-thin">
+              <div className="grid grid-cols-2 gap-1.5">
               
               {/* 0. GPS Locate Button */}
               <button
@@ -246,6 +249,33 @@ export default function MobileBottomNav({
                 </button>
               )}
 
+              </div>
+            </div>
+
+            {/* Locked Bottom Footer */}
+            <div className={`px-4 py-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom,0px))] border-t flex items-center justify-between gap-2 shrink-0 ${
+              isDark ? 'border-slate-800 bg-slate-900/90' : 'border-slate-200/80 bg-slate-50/90'
+            }`}>
+              <a
+                href="tel:1784"
+                onClick={() => playEmergencySound()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-medium"
+              >
+                <UiIcon name="phone-call" size={12} />
+                <span>สายด่วน ปภ. 1784</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  playCloseSound();
+                  setIsMenuOpen(false);
+                }}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer ${
+                  isDark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-200/80 text-slate-800 hover:bg-slate-300'
+                }`}
+              >
+                ปิด
+              </button>
             </div>
           </div>
         </div>
