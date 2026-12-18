@@ -58,7 +58,7 @@ async function pbkdf2Hex(password, saltHex, iter) {
 }
 
 function normalizeAdminUser(u) {
-  const s = String(u || '').trim().toLowerCase().replace(/[\s_]/g, '');
+  const s = String(u || '').trim().toLowerCase().split('@')[0].replace(/[\s_]/g, '');
   if (!s) return null;
   if (s === 'adminprakanguard02' || s === 'admin02' || s === 'admin2') {
     return 'admin_prakanguard02';
@@ -147,32 +147,40 @@ export async function login(username, password) {
   }
   let admin = null;
 
-  // 1. Try Supabase Auth direct login (if admin user is created in Supabase Auth)
+  // 1. Try Supabase Auth direct login (supports both @prakanguard.org and @prakanguard.or)
   try {
     const authUrl = `${getSupabaseUrl()}/auth/v1/token?grant_type=password`;
-    const emailCandidate = username.includes('@') ? username.trim() : `${normUser}@prakanguard.org`;
-    const authRes = await fetch(authUrl, {
-      method: 'POST',
-      headers: {
-        'apikey': getSupabaseKey(),
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ email: emailCandidate, password: p })
-    });
-    if (authRes.ok) {
-      const authData = await authRes.json();
-      if (authData && authData.access_token) {
-        setAdminToken(authData.access_token);
-        await detectCaps().catch(() => {});
-        const acc = ADMIN_ACCOUNTS[normUser];
-        admin = {
-          key: normUser,
-          label: acc ? acc.label : 'Admin',
-          username: normUser,
-          role: acc ? acc.role : 'ผู้ดูแลระบบ',
-          avatar: acc ? acc.avatar : `./assets/img/${normUser}.jpg`
-        };
-      }
+    const candidates = username.includes('@')
+      ? [username.trim()]
+      : [`${normUser}@prakanguard.org`, `${normUser}@prakanguard.or`];
+    const responses = await Promise.all(
+      candidates.map((emailCandidate) =>
+        fetch(authUrl, {
+          method: 'POST',
+          headers: {
+            'apikey': getSupabaseKey(),
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email: emailCandidate, password: p })
+        })
+          .then(async (authRes) => (authRes && authRes.ok ? { emailCandidate, authData: await authRes.json().catch(() => null) } : null))
+          .catch(() => null)
+      )
+    );
+    const hit = responses.find((item) => item && item.authData && item.authData.access_token);
+    if (hit) {
+      setAdminToken(hit.authData.access_token);
+      await detectCaps().catch(() => {});
+      const acc = ADMIN_ACCOUNTS[normUser];
+      admin = {
+        key: normUser,
+        label: acc ? acc.label : 'Admin',
+        username: normUser,
+        role: acc ? acc.role : 'ผู้ดูแลระบบ',
+        email: hit.emailCandidate,
+        supaAuth: true,
+        avatar: acc ? acc.avatar : `./assets/img/logo.png`
+      };
     }
   } catch (err) {
     // Continue to database RPC verify

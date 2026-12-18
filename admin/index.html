@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>PrakanGuard Operations | ศูนย์บริหารจัดการและเฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ (Admin Console)</title>
-  
+
   <!-- Favicon & Fonts -->
   <link rel="icon" type="image/png" href="./assets/img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Sarabun:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  
+
   <!-- Leaflet & Chart Libraries (CDN with SRI & Local Fallback) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./assets/vendor/uicons/uicons-rounded.css">
-  <link rel="stylesheet" href="./assets/css/admin.css?v=20261209_2">
+  <link rel="stylesheet" href="./assets/css/admin.css?v=20261218_1">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script>
     if (typeof L === 'undefined') {
@@ -23,8 +23,8 @@
     }
   </script>
   <script src="./assets/vendor/chart.umd.js"></script>
-  
-  <!-- Critical Anti-FOUC (Flash of Unauthenticated Content) & Autofill Shield -->
+
+  <!-- Critical Anti-FOUC & Layout Guards -->
   <style>
     #app-shell { display: none !important; }
     #login-wall { display: flex !important; }
@@ -47,125 +47,56 @@
       }
     }
     .admin-mobile-nav-item {
-      all: unset !important;
-      box-sizing: border-box !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      outline: none !important;
-      cursor: pointer !important;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      outline: none;
+      cursor: pointer;
     }
 
-    /* Native OS Hardware Water Droplet Cursor Guard (Ensures cursor is ALWAYS visible) */
     @media (hover: hover) and (pointer: fine) {
       :root {
         --cursor-water-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='15%25' y1='0%25' x2='85%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23e0f2fe'/%3E%3Cstop offset='25%25' stop-color='%2338bdf8'/%3E%3Cstop offset='70%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230369a1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(4,3) rotate(-36) translate(-16,-2)'%3E%3Cpath d='M 16,2 C 12.2,6.8 6.5,14.5 6.5,21.5 C 6.5,26.8 10.8,30.2 16,30.2 C 21.2,30.2 25.5,26.8 25.5,21.5 C 25.5,14.5 19.8,6.8 16,2 Z' fill='url(%23g)' stroke='%23ffffff' stroke-width='1.2'/%3E%3Cpath d='M 14,7.2 C 10.2,12 8.8,16.8 9.2,20.5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-opacity='0.85'/%3E%3Ccircle cx='20.5' cy='23.5' r='1.3' fill='%23ffffff' fill-opacity='0.8'/%3E%3C/g%3E%3C/svg%3E") 4 3, auto;
         --cursor-water-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='gp' x1='15%25' y1='0%25' x2='85%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='25%25' stop-color='%237dd3fc'/%3E%3Cstop offset='70%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='4' cy='3' r='3.2' fill='none' stroke='%237dd3fc' stroke-width='1.2' stroke-opacity='0.9'/%3E%3Cg transform='translate(4,3) rotate(-36) translate(-16,-2)'%3E%3Cpath d='M 16,2 C 12.2,6.8 6.5,14.5 6.5,21.5 C 6.5,26.8 10.8,30.2 16,30.2 C 21.2,30.2 25.5,26.8 25.5,21.5 C 25.5,14.5 19.8,6.8 16,2 Z' fill='url(%23gp)' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M 14,7.2 C 10.2,12 8.8,16.8 9.2,20.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-opacity='0.95'/%3E%3Ccircle cx='20.5' cy='23.5' r='1.5' fill='%23ffffff' fill-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E") 4 3, pointer;
       }
-      html, body, .leaflet-grab, .leaflet-container {
-        cursor: var(--cursor-water-default) !important;
-      }
-      a, button, [role="button"], select, label, summary, .btn, .nav-item, .kpi-clickable, .cursor-pointer, .leaflet-interactive, [onclick], a *, button *, [role="button"] *, .btn *, .nav-item *, .kpi-clickable * {
-        cursor: var(--cursor-water-pointer) !important;
-      }
-      input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"] {
-        cursor: text !important;
-      }
+      html, body, .leaflet-grab, .leaflet-container { cursor: var(--cursor-water-default) !important; }
+      a, button, [role="button"], select, label, summary, .btn, .nav-item, .kpi-clickable, .cursor-pointer, .leaflet-interactive, [onclick], a *, button *, [role="button"] *, .btn *, .nav-item *, .kpi-clickable * { cursor: var(--cursor-water-pointer) !important; }
+      input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"] { cursor: text !important; }
     }
 
-    /* Critical Image & Layout Guards (Prevents oversized avatar or unpadded view even under aggressive cache) */
-    .sidebar-officer-avatar,
-    .sidebar-officer-avatar-wrap {
-      width: 36px !important;
-      height: 36px !important;
-      min-width: 36px !important;
-      min-height: 36px !important;
-      max-width: 36px !important;
-      max-height: 36px !important;
-      border-radius: 50% !important;
-      overflow: hidden !important;
-      flex-shrink: 0 !important;
+    .sidebar-officer-avatar, .sidebar-officer-avatar-wrap {
+      width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+      max-width: 38px !important; max-height: 38px !important; border-radius: 50% !important; overflow: hidden !important; flex-shrink: 0 !important;
     }
-    #sidebar-admin-avatar,
-    .sidebar-officer-avatar img,
-    .sidebar-officer-avatar-wrap img {
-      width: 36px !important;
-      height: 36px !important;
-      max-width: 36px !important;
-      max-height: 36px !important;
-      border-radius: 50% !important;
-      object-fit: cover !important;
-      display: block !important;
+    #sidebar-admin-avatar, .sidebar-officer-avatar img, .sidebar-officer-avatar-wrap img {
+      width: 38px !important; height: 38px !important; max-width: 38px !important; max-height: 38px !important;
+      border-radius: 50% !important; object-fit: cover !important; display: block !important;
     }
     .brand-emblem {
-      width: 40px !important;
-      height: 40px !important;
-      max-width: 40px !important;
-      max-height: 40px !important;
-      border-radius: 50% !important;
-      overflow: hidden !important;
-      flex-shrink: 0 !important;
+      width: 40px !important; height: 40px !important; max-width: 40px !important; max-height: 40px !important;
+      border-radius: 50% !important; overflow: hidden !important; flex-shrink: 0 !important;
     }
-    .brand-emblem img {
-      width: 100% !important;
-      height: 100% !important;
-      border-radius: 50% !important;
-      object-fit: cover !important;
-    }
+    .brand-emblem img, .login-brand-logo { width: 100% !important; height: 100% !important; border-radius: 50% !important; object-fit: cover !important; }
     .login-brand-logo-wrap {
-      width: 48px !important;
-      height: 48px !important;
-      max-width: 48px !important;
-      max-height: 48px !important;
-      border-radius: 50% !important;
-      overflow: hidden !important;
-      flex-shrink: 0 !important;
+      width: 56px !important; height: 56px !important; max-width: 56px !important; max-height: 56px !important;
+      border-radius: 50% !important; overflow: hidden !important; flex-shrink: 0 !important;
     }
-    .login-brand-logo {
-      width: 100% !important;
-      height: 100% !important;
-      border-radius: 50% !important;
-      object-fit: cover !important;
-    }
-    .app-content {
-      padding: 24px 28px 40px 28px;
-      flex: 1;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
-      box-sizing: border-box;
-    }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
-    @media (max-width: 768px) {
-      .app-content { padding: 14px 16px 28px 16px; }
-    }
-
-    input:-webkit-autofill,
-    input:-webkit-autofill:hover, 
-    input:-webkit-autofill:focus, 
-    input:-webkit-autofill:active,
-    .floating-input-field:-webkit-autofill,
-    .floating-input-field:-webkit-autofill:hover,
-    .floating-input-field:-webkit-autofill:focus,
-    .floating-input-field:-webkit-autofill:active {
-      -webkit-box-shadow: 0 0 0 1000px #0b1120 inset !important;
-      box-shadow: 0 0 0 1000px #0b1120 inset !important;
-      -webkit-text-fill-color: #f8fafc !important;
-      color: #f8fafc !important;
+    input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active,
+    .floating-input-field:-webkit-autofill, .floating-input-field:-webkit-autofill:hover, .floating-input-field:-webkit-autofill:focus, .floating-input-field:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px var(--bg-input, #0b1120) inset !important;
+      box-shadow: 0 0 0 1000px var(--bg-input, #0b1120) inset !important;
+      -webkit-text-fill-color: var(--text-main, #f8fafc) !important;
+      color: var(--text-main, #f8fafc) !important;
       caret-color: #3b82f6 !important;
-      border-radius: 6px !important;
+      border-radius: 8px !important;
       transition: background-color 50000s ease-in-out 0s !important;
     }
   </style>
   <script>
     (function() {
       try {
+        var t = localStorage.getItem('pg_admin_theme') || localStorage.getItem('prakanguard_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
         var s = JSON.parse(sessionStorage.getItem('pg_admin_session_v2') || 'null');
         var TTL = 12 * 60 * 60 * 1000;
         if (s && s.ts && s.username && (s.username === 'admin_prakanguard01' || s.username === 'admin_prakanguard02') && (Date.now() - s.ts < TTL)) {
@@ -178,39 +109,48 @@
 <body>
 
   <!-- =========================================================================
-       1. OFFICIAL ENTERPRISE LOGIN WALL (MINIMAL & SECURE)
+       1. OFFICIAL INSTITUTIONAL LOGIN WALL
        ========================================================================= -->
   <div id="login-wall">
     <div class="login-wrapper">
-      
       <div class="login-card-clean">
-        <!-- Institutional Crest Header -->
-        <div class="login-official-header" style="text-align: center; justify-content: center; flex-direction: column; align-items: center; gap: 8px;">
-          <div class="login-brand-logo-wrap">
-            <img src="./assets/img/logo.png" alt="PrakanGuard" class="login-brand-logo" width="48" height="48">
+        <div class="login-top-accent"></div>
+
+        <div class="login-top-meta">
+          <div class="login-official-badge">
+            <span class="login-official-dot"></span>
+            <span>SAMUT PRAKAN FLOOD OPS</span>
           </div>
-          <div class="login-brand-text" style="text-align: center;">
-            <h1 class="login-brand-title" style="font-size: 22px; font-weight: 500; letter-spacing: -0.01em; margin: 0; color: #f8fafc;">PrakanGuard Samutprakan</h1>
-            <div class="login-admin-only-badge" style="display: inline-block; margin-top: 6px; color: #ef4444; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">
-              Admin Only
-            </div>
+          <button type="button" id="btn-login-theme-toggle" class="icon-btn icon-btn-sm" title="สลับโหมดสว่าง / มืด" aria-label="สลับโหมดสี">
+            <i class="fi fi-sr-sun ico" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="login-official-header">
+          <div class="login-brand-logo-wrap">
+            <img src="./assets/img/logo.png" alt="PrakanGuard Operations" class="login-brand-logo" width="56" height="56">
+          </div>
+          <div class="login-brand-text">
+            <div class="login-brand-org">ศูนย์บริหารจัดการและเฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ</div>
+            <h1 class="login-brand-title">PrakanGuard Operations</h1>
+            <div class="login-admin-only-badge">เฉพาะเจ้าหน้าที่ผู้ดูแลระบบ (Authorized Personnel Only)</div>
           </div>
         </div>
 
-        <div id="login-error" class="login-error" style="display: none;"></div>
+        <div id="login-error" class="login-error" role="alert" style="display: none;"></div>
 
-        <form id="login-form" autocomplete="on" method="post" action="#" style="margin-top: 18px;">
+        <form id="login-form" autocomplete="on" method="post" action="#">
           <div class="floating-input-group">
-            <label class="floating-label" for="login-username">User</label>
+            <label class="floating-label" for="login-username">รหัสผู้ใช้งานเจ้าหน้าที่ (Username)</label>
             <div class="floating-input-box">
               <i class="fi fi-rr-user floating-input-icon" aria-hidden="true"></i>
-              <input 
-                type="text" 
-                id="login-username" 
-                name="username" 
-                class="floating-input-field" 
-                placeholder="User" 
-                autocomplete="username" 
+              <input
+                type="text"
+                id="login-username"
+                name="username"
+                class="floating-input-field"
+                placeholder="เช่น admin_prakanguard01"
+                autocomplete="username"
                 required
                 value=""
               >
@@ -218,41 +158,49 @@
           </div>
 
           <div class="floating-input-group">
-            <label class="floating-label" for="login-password">Password</label>
+            <label class="floating-label" for="login-password">รหัสผ่านยืนยันตัวตน (Password)</label>
             <div class="floating-input-box">
               <i class="fi fi-rr-lock floating-input-icon" aria-hidden="true"></i>
-              <input 
-                type="password" 
-                id="login-password" 
-                name="password" 
-                class="floating-input-field" 
-                placeholder="Password" 
-                autocomplete="current-password" 
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="floating-input-field"
+                placeholder="กรอกรหัสผ่านเจ้าหน้าที่"
+                autocomplete="current-password"
                 required
                 value=""
               >
-              <button type="button" id="btn-toggle-login-pass" class="toggle-pass-btn" title="Show / Hide Password">
+              <button type="button" id="btn-toggle-login-pass" class="toggle-pass-btn" title="แสดง / ซ่อนรหัสผ่าน" aria-label="แสดงหรือซ่อนรหัสผ่าน">
                 <i class="fi fi-rr-eye" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
-          <button type="submit" id="btn-login-submit" class="split-login-btn" style="margin-top: 18px;">
-            <span>Sign In</span>
+          <button type="submit" id="btn-login-submit" class="split-login-btn">
+            <span>เข้าสู่ระบบศูนย์ปฏิบัติการ</span>
             <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
           </button>
         </form>
+
+        <div class="login-official-footer">
+          <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
+          <div>
+            <div>เชื่อมต่อระบบตรวจสอบสิทธิ์แบบ Dual Security (Supabase Auth JWT + PBKDF2)</div>
+            <div class="login-footer-sub">UI Icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon UIcons</a> · <a href="../" class="login-back-link">กลับหน้าแผนที่ประชาชน</a></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       2. ENTERPRISE APP SHELL
+       2. OFFICIAL OPERATIONS SHELL (LOCKED SIDEBAR & TOPBAR)
        ========================================================================= -->
   <div id="app-shell" style="display: none;">
 
-    <!-- SIDEBAR -->
-    <aside class="app-sidebar">
+    <!-- LOCKED LEFT SIDEBAR -->
+    <aside class="app-sidebar" aria-label="เมนูหลักศูนย์ปฏิบัติการ">
       <div class="brand-section sidebar-header">
         <div class="brand-emblem">
           <img src="./assets/img/logo.png" alt="PrakanGuard" width="40" height="40">
@@ -261,27 +209,29 @@
           <span class="brand-title">PrakanGuard Admin</span>
           <span class="brand-subtitle">ศูนย์ปฏิบัติการข้อมูล จ.สมุทรปราการ</span>
         </div>
-        <button id="btn-sidebar-close" class="icon-btn mobile-sidebar-close-btn" aria-label="ปิดเมนู" title="ปิดเมนู">
+        <button type="button" id="btn-sidebar-close" class="icon-btn mobile-sidebar-close-btn" aria-label="ปิดเมนู" title="ปิดเมนู">
           <i class="fi fi-rr-cross-small ico" aria-hidden="true"></i>
         </button>
       </div>
 
-      <!-- Active Officer Profile Bar -->
+      <!-- Officer Profile Card -->
       <div class="sidebar-officer-card">
         <div class="sidebar-officer-avatar sidebar-officer-avatar-wrap">
-          <img id="sidebar-admin-avatar" src="./assets/img/logo.png" alt="Admin Emblem" width="36" height="36">
+          <img id="sidebar-admin-avatar" src="./assets/img/logo.png" alt="Admin Emblem" width="38" height="38">
         </div>
         <div class="sidebar-officer-info">
           <div id="sidebar-greeting-title" class="sidebar-officer-role">เจ้าหน้าที่เวรปฏิบัติการ</div>
           <div id="sidebar-greeting-name" class="sidebar-officer-name">Admin 01</div>
+          <div id="sidebar-auth-mode" class="sidebar-auth-pill">กำลังตรวจสอบสิทธิ์...</div>
         </div>
         <span class="sidebar-officer-status" title="สถานะเซสชันปกติ"></span>
       </div>
 
+      <!-- Scrollable Navigation Area (Header & Footer locked) -->
       <nav class="sidebar-nav">
         <div class="nav-label">
           <span class="nav-label-dot" style="background: var(--primary);"></span>
-          <span>ศูนย์ปฏิบัติการและเหตุการณ์ (COMMAND OPERATIONS)</span>
+          <span>ศูนย์ปฏิบัติการและข้อมูลน้ำ</span>
         </div>
         <a class="nav-item active" data-tab="overview">
           <i class="fi fi-rr-dashboard ico" aria-hidden="true"></i>
@@ -294,17 +244,18 @@
         </a>
         <a class="nav-item" data-tab="stations">
           <i class="fi fi-sr-marker ico" aria-hidden="true"></i>
-          <span>สถานีโทรมาตรหลัก 39 จุด</span>
+          <span>สถานีโทรมาตรหลัก</span>
           <span id="badge-stations-count" class="nav-badge">39</span>
         </a>
         <a class="nav-item" data-tab="announcements">
           <i class="fi fi-sr-megaphone ico" aria-hidden="true"></i>
           <span>ประกาศเตือนภัยพิบัติ</span>
+          <span id="badge-announcements-count" class="nav-badge">0</span>
         </a>
 
-        <div class="nav-label" style="margin-top: 14px;">
+        <div class="nav-label">
           <span class="nav-label-dot" style="background: var(--success);"></span>
-          <span>บริการประชาชนและภาคสนาม (CIVIC SERVICE & FIELD)</span>
+          <span>บริการประชาชนและติดตามผล</span>
         </div>
         <a class="nav-item" data-tab="feedback">
           <i class="fi fi-rr-comment-dots ico" aria-hidden="true"></i>
@@ -313,13 +264,13 @@
         </a>
         <a class="nav-item" data-tab="visitors">
           <i class="fi fi-rr-users-alt ico" aria-hidden="true"></i>
-          <span>ติดตามผู้ใช้งานสด</span>
+          <span>ผู้ใช้งานออนไลน์สด</span>
           <span id="badge-visitors-count" class="nav-badge">0</span>
         </a>
 
-        <div class="nav-label" style="margin-top: 14px;">
+        <div class="nav-label">
           <span class="nav-label-dot" style="background: var(--warning);"></span>
-          <span>ความมั่นคงปลอดภัยและระบบ (GOVERNANCE & SECURITY)</span>
+          <span>ความปลอดภัยและฐานข้อมูล</span>
         </div>
         <a class="nav-item" data-tab="logins">
           <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
@@ -334,103 +285,117 @@
           <i class="fi fi-rr-database ico" aria-hidden="true"></i>
           <span>ฐานข้อมูลคลาวด์ (DB)</span>
         </a>
+
+        <div class="nav-label">
+          <span class="nav-label-dot" style="background: var(--accent);"></span>
+          <span>การตั้งค่าและสำรองระบบ</span>
+        </div>
         <a class="nav-item" data-tab="settings">
           <i class="fi fi-rr-settings ico" aria-hidden="true"></i>
           <span>ตั้งค่าและสำรองข้อมูล</span>
         </a>
       </nav>
 
+      <!-- Locked Sidebar Bottom Footer -->
       <div class="sidebar-footer">
         <span id="sidebar-admin-name" style="display: none;">Admin</span>
-        <a href="../" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="flex: 1; justify-content: center; font-size: 12px;" title="เปิดหน้าเว็บไซต์หลักสำหรับประชาชน">
-          <span>เปิดหน้าเว็บหลัก</span>
+        <a href="../" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm sidebar-public-link" title="เปิดหน้าเว็บไซต์หลักสำหรับประชาชน">
+          <span>หน้าเว็บหลัก</span>
           <i class="fi fi-rr-arrow-up-right-from-square ico" aria-hidden="true"></i>
         </a>
-        <button id="btn-logout" class="btn btn-secondary btn-sm sidebar-logout-btn" title="ออกจากระบบผู้ดูแล">
+        <button type="button" id="btn-logout" class="btn btn-secondary btn-sm sidebar-logout-btn" title="ออกจากระบบผู้ดูแล">
           <i class="fi fi-rr-sign-out-alt ico" aria-hidden="true"></i>
           <span>ออก</span>
         </button>
       </div>
     </aside>
 
-    <!-- Mobile Drawer Backdrop Overlay -->
+    <!-- Mobile Drawer Backdrop -->
     <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
-    <!-- MAIN BODY -->
+    <!-- MAIN WORKSPACE -->
     <main class="app-main">
       <div id="global-sync-beam" class="global-sync-beam"></div>
+
+      <!-- STICKY COMMAND TOPBAR -->
       <header class="app-header">
         <div class="header-left">
-          <button id="btn-sidebar-toggle" class="icon-btn mobile-menu-btn" aria-label="เปิดเมนูนำทาง" title="เมนู">
+          <button type="button" id="btn-sidebar-toggle" class="icon-btn mobile-menu-btn" aria-label="เปิดเมนูนำทาง" title="เมนู">
             <i class="fi fi-rr-menu-burger ico" aria-hidden="true"></i>
           </button>
           <div class="header-title-group">
             <h1 id="header-view-title">ภาพรวมศูนย์ปฏิบัติการและเฝ้าระวังอุทกภัย</h1>
-            <p>ศูนย์บริหารจัดการข้อมูลอุทกภัย 6 อำเภอ จังหวัดสมุทรปราการ</p>
+            <div class="header-subtitle-row">
+              <span>ศูนย์บริหารจัดการข้อมูลอุทกภัย 6 อำเภอ จังหวัดสมุทรปราการ</span>
+              <span class="header-sep">·</span>
+              <span id="header-live-clock" class="cell-mono">—</span>
+            </div>
           </div>
         </div>
+
         <div class="header-actions">
           <div class="header-date-pill" id="header-sync-status-pill" title="สถานะการซิงค์ฐานข้อมูล">
             <span class="status-dot" style="background: var(--success);"></span>
             <span id="header-sync-status-text">เชื่อมต่อปกติ</span>
             <span class="header-ping-sep">·</span>
-            <span id="overview-sp-latency" class="cell-mono" style="font-size: 11px;">28ms</span>
+            <span id="overview-sp-latency" class="cell-mono" style="font-size: 11px;">— ms</span>
           </div>
-          <button id="btn-header-notifications" class="header-notify-btn" title="รายการรอดำเนินการ">
+          <button type="button" id="btn-header-quick-add" class="btn btn-primary btn-sm header-add-btn" title="เพิ่มจุดรายงานน้ำท่วมใหม่ทันที">
+            <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
+            <span class="hide-sm-label">เพิ่มจุดรายงาน</span>
+          </button>
+          <button type="button" id="btn-header-notifications" class="header-notify-btn" title="รายการรอดำเนินการ" aria-label="แจ้งเตือนรายการค้างตรวจ">
             <i class="fi fi-rr-bell ico" aria-hidden="true"></i>
             <span id="header-notify-badge" class="header-notify-pill" style="display: none;">0</span>
           </button>
-          <button id="btn-global-refresh" class="btn btn-secondary btn-sm global-refresh-btn" title="ซิงก์ข้อมูลล่าสุดจากฐานข้อมูล">
+          <button type="button" id="btn-global-refresh" class="btn btn-secondary btn-sm global-refresh-btn" title="ซิงก์ข้อมูลล่าสุด">
             <span class="refresh-icon-wrap" id="refresh-icon-slot">
               <i class="fi fi-rr-rotate-right ico refresh-icon" aria-hidden="true"></i>
             </span>
-            <span id="refresh-label-text">ซิงก์ข้อมูล</span>
+            <span id="refresh-label-text" class="hide-sm-label">ซิงก์ข้อมูล</span>
           </button>
-          <button id="btn-theme-toggle" class="icon-btn" title="สลับโหมดสี">
+          <button type="button" id="btn-audio-toggle" class="icon-btn" title="เปิด / ปิดเสียงแจ้งเตือนระบบ" aria-label="เสียงแจ้งเตือน">
+            <i class="fi fi-rr-volume ico" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="สลับโหมดสว่าง / มืด" aria-label="สลับโหมดสี">
             <i class="fi fi-sr-sun ico" aria-hidden="true"></i>
           </button>
         </div>
       </header>
 
+      <!-- MAIN SCROLLABLE CONTENT -->
       <div class="app-content view-container">
 
         <!-- ================= VIEW 1: EXECUTIVE OVERVIEW ================= -->
         <section id="view-overview" class="view-section">
-          
-          <!-- 1. Executive KPI Row (5 High-Density Metrics) -->
+
+          <!-- 1. Five Core KPI Cards -->
           <div class="grid-5">
-            <!-- KPI 1: Pending Reports Queue -->
-            <div class="card kpi-card kpi-clickable" onclick="switchTab('reports'); document.querySelector('.reports-filter-btn[data-filter=pending]')?.click();">
+            <div class="card kpi-card kpi-clickable" data-nav="reports" data-filter="pending">
               <div class="kpi-top">
-                <span class="kpi-label">รายการรอตรวจสอบ (Pending)</span>
+                <span class="kpi-label">รอตรวจสอบ (Pending)</span>
                 <span class="kpi-status-tag warning">คิวงานด่วน</span>
               </div>
               <div class="kpi-main-row">
                 <span id="stat-pending-reports" class="kpi-val" style="color: var(--warning);">0</span>
                 <span class="kpi-unit">รายการ</span>
               </div>
-              <div class="kpi-foot">
-                <span>คลิกเพื่อตรวจสอบและอนุมัติขึ้นแผนที่</span>
-              </div>
+              <div class="kpi-foot">คลิกเพื่อตรวจสอบและอนุมัติขึ้นแผนที่</div>
             </div>
 
-            <!-- KPI 2: Approved Active Incidents -->
-            <div class="card kpi-card kpi-clickable" onclick="switchTab('reports'); document.querySelector('.reports-filter-btn[data-filter=approved]')?.click();">
+            <div class="card kpi-card kpi-clickable" data-nav="reports" data-filter="approved">
               <div class="kpi-top">
-                <span class="kpi-label">จุดน้ำท่วมยืนยันแล้ว (Approved)</span>
+                <span class="kpi-label">จุดน้ำท่วมยืนยันแล้ว (Active)</span>
                 <span class="kpi-status-tag positive">แสดงผลสด</span>
               </div>
               <div class="kpi-main-row">
                 <span id="stat-approved-reports" class="kpi-val" style="color: var(--success);">0</span>
                 <span class="kpi-unit">จุดพิกัด</span>
               </div>
-              <div class="kpi-foot">
-                <span>อนุมัติแสดงผลบนแผนที่สาธารณะแล้ว</span>
-              </div>
+              <div class="kpi-foot" id="stat-approved-sub">รวมสถานีและรายงานบนแผนที่สาธารณะ</div>
             </div>
 
-            <!-- KPI 3: Resolved / Dry Points -->
-            <div class="card kpi-card kpi-clickable" onclick="switchTab('reports'); document.querySelector('.reports-filter-btn[data-filter=dry]')?.click();">
+            <div class="card kpi-card kpi-clickable" data-nav="reports" data-filter="dry">
               <div class="kpi-top">
                 <span class="kpi-label">ระบายแห้งแล้ว (Resolved)</span>
                 <span class="kpi-status-tag neutral">คลี่คลาย</span>
@@ -439,44 +404,39 @@
                 <span id="stat-auto-cleared-dry" class="kpi-val">0</span>
                 <span class="kpi-unit">จุด</span>
               </div>
-              <div class="kpi-foot">
-                <span id="stat-auto-cleared-sub">นำออกจากแผนที่สาธารณะแล้ว</span>
-              </div>
+              <div class="kpi-foot" id="stat-auto-cleared-sub">นำออกจากแผนที่สาธารณะแล้ว</div>
             </div>
 
-            <!-- KPI 4: Live Traffic / Online Citizens -->
-            <div class="card kpi-card kpi-clickable" onclick="switchTab('visitors');">
+            <div class="card kpi-card kpi-clickable" data-nav="visitors">
               <div class="kpi-top">
                 <span class="kpi-label">ผู้ใช้งานขณะนี้ / วันนี้</span>
                 <span class="kpi-status-tag info">เรียลไทม์</span>
               </div>
               <div class="kpi-main-row">
                 <span id="stat-active-now" class="kpi-val">0</span>
-                <span style="font-size: 18px; color: var(--text-muted); font-weight: 400;">/</span>
-                <span id="stat-visitors-today" class="kpi-val" style="font-size: 20px; color: var(--text-secondary);">0</span>
+                <span class="kpi-sep">/</span>
+                <span id="stat-visitors-today" class="kpi-val kpi-val-secondary">0</span>
               </div>
-              <div class="kpi-foot">
-                <span>ออนไลน์พร้อมกันสูงสุด <strong id="stat-peak-online">0</strong> คน</span>
-              </div>
+              <div class="kpi-foot">ออนไลน์พร้อมกันสูงสุด <strong id="stat-peak-online">0</strong> คน</div>
             </div>
 
-            <!-- KPI 5: Active Hotspot District -->
-            <div class="card kpi-card kpi-clickable" onclick="switchTab('stations');">
+            <div class="card kpi-card kpi-clickable" data-nav="stations">
               <div class="kpi-top">
-                <span class="kpi-label">พื้นที่เฝ้าระวังสูงสุด</span>
+                <span class="kpi-label">พื้นที่เฝ้าระวังหลัก</span>
                 <span class="kpi-status-tag neutral">6 อำเภอ</span>
               </div>
-              <div id="stat-top-district" class="kpi-val" style="font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px;">—</div>
-              <div class="kpi-foot">
-                <span id="stat-top-district-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">อ้างอิงจากจุดตรวจวัดและพิกัดจริง</span>
-              </div>
+              <div id="stat-top-district" class="kpi-val kpi-val-district">—</div>
+              <div class="kpi-foot" id="stat-top-district-sub">อ้างอิงจากจุดตรวจวัดและพิกัดจริง</div>
             </div>
           </div>
 
-          <!-- Operational Status Bar -->
+          <!-- 2. Operational Situation Brief Bar -->
           <div class="ops-summary-strip">
             <div class="ops-summary-left">
-              <span class="ops-summary-tag">สรุปสถานการณ์ปฏิบัติการ</span>
+              <span class="ops-summary-tag">
+                <i class="fi fi-rr-pulse ico" aria-hidden="true"></i>
+                <span>สรุปสถานการณ์ปฏิบัติการ</span>
+              </span>
               <span id="ai-insight-text" class="ops-summary-text">กำลังประมวลผลข้อมูลสถานีตรวจวัดและรายงานภาคสนาม...</span>
             </div>
             <div class="ops-summary-actions">
@@ -484,31 +444,69 @@
                 <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
                 <span>เพิ่มจุดรายงาน</span>
               </button>
-              <button type="button" id="btn-goto-reports-map" class="btn btn-primary btn-sm" onclick="switchTab('reports')">
-                <span>เปิดตารางจัดการรายงาน</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('announcements', true)">
+                <i class="fi fi-sr-megaphone ico" aria-hidden="true"></i>
+                <span>ออกประกาศ</span>
+              </button>
+              <button type="button" id="btn-goto-reports-map" class="btn btn-primary btn-sm" onclick="switchTab('reports', true)">
+                <span>จัดการรายงาน</span>
                 <i class="fi fi-rr-arrow-right ico" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
-          <!-- 2. Primary Operations Workspace: Action Queue (Left) + 6-District Matrix & Severity (Right) -->
+          <!-- 3. Authentic Hydro-Meteorological Telemetry Card (Open-Meteo + Fort Chula Tide) -->
+          <div class="card telemetry-strip-card" style="margin-bottom: 18px;">
+            <div class="card-header" style="margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 class="card-title">
+                  <i class="fi fi-rr-cloud-rain ico" style="color: var(--accent);" aria-hidden="true"></i>
+                  <span>โทรมาตรสภาพอากาศและระดับน้ำทะเลจริง 6 อำเภอ (Live Telemetry)</span>
+                  <span id="telemetry-source-badge" class="badge badge-primary" style="font-size: 10.5px;">Open-Meteo + กรมอุทกศาสตร์</span>
+                </h3>
+                <p class="card-subtitle">ดึงข้อมูลอากาศจริงจาก WMO/ECMWF Open-Meteo และคำนวณรอบน้ำขึ้น–น้ำลง ป้อมพระจุลจอมเกล้า แบบเรียลไทม์</p>
+              </div>
+              <div class="telemetry-province-metrics" id="telemetry-province-summary">
+                <div class="tele-chip">
+                  <span class="tele-chip-label">อุณหภูมิเฉลี่ย</span>
+                  <strong id="tele-prov-temp" class="tele-chip-val">— °C</strong>
+                </div>
+                <div class="tele-chip">
+                  <span class="tele-chip-label">โอกาสฝน 24 ชม.</span>
+                  <strong id="tele-prov-rain" class="tele-chip-val">— %</strong>
+                </div>
+                <div class="tele-chip">
+                  <span class="tele-chip-label">ฝนตกปัจจุบัน</span>
+                  <strong id="tele-prov-precip" class="tele-chip-val">— มม.</strong>
+                </div>
+                <div class="tele-chip">
+                  <span class="tele-chip-label">น้ำทะเลป้อมพระจุลฯ</span>
+                  <strong id="tele-tide-val" class="tele-chip-val">— ม.รทก.</strong>
+                </div>
+              </div>
+            </div>
+            <div id="telemetry-district-grid" class="telemetry-district-grid">
+              <div class="tele-district-skeleton">กำลังดึงข้อมูลสภาพอากาศสด 6 อำเภอ...</div>
+            </div>
+          </div>
+
+          <!-- 4. Primary Operations Workspace: Action Queue (Left) + 6-District Matrix & Severity (Right) -->
           <div class="grid-70-30">
-            
-            <!-- Left: Immediate Actionable Reports Queue -->
-            <div class="card" style="display: flex; flex-direction: column;">
+            <div class="card card-flex-col">
               <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
                 <div>
                   <h3 class="card-title">
-                    <span>รายการรายงานน้ำท่วมล่าสุดและคิวรอตรวจสอบ (Incident Action Queue)</span>
+                    <span>คิวรายการรายงานและจุดเฝ้าระวังสำคัญ (Operations Queue)</span>
+                    <span id="badge-overview-priority" class="badge badge-ok" style="font-size: 11px;">ปกติ</span>
                   </h3>
-                  <p class="card-subtitle">สามารถกดอนุมัติ แก้ไขระดับน้ำ หรือลบรายการได้ทันทีจากหน้าศูนย์ปฏิบัติการ</p>
+                  <p class="card-subtitle">ตรวจสอบ อนุมัติ ปรับระดับน้ำ หรือลบรายการได้ทันทีจากหน้าหลัก</p>
                 </div>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   <button type="button" class="btn btn-secondary btn-sm" onclick="window.__pgExportReportsCsv && window.__pgExportReportsCsv()">
                     <i class="fi fi-rr-download ico" aria-hidden="true"></i>
                     <span>ส่งออก CSV</span>
                   </button>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('reports')">ดูทั้งหมด</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('reports', true)">ดูทั้งหมด</button>
                 </div>
               </div>
               <div class="table-wrap" style="flex: 1;">
@@ -518,7 +516,7 @@
                       <th>จุดเกิดเหตุ / อำเภอ</th>
                       <th>ระดับน้ำ</th>
                       <th>พิกัด GPS</th>
-                      <th>เวลาแจ้ง</th>
+                      <th>เวลาแจ้ง / แหล่งที่มา</th>
                       <th>สถานะ</th>
                       <th style="text-align: right;">การจัดการด่วน</th>
                     </tr>
@@ -530,23 +528,20 @@
               </div>
             </div>
 
-            <!-- Right: 6-District Status Matrix & Severity Breakdown -->
-            <div style="display: flex; flex-direction: column; gap: 18px;">
-              <!-- Widget: Monitored 6 Districts -->
+            <div class="overview-right-stack">
               <div class="card">
                 <div class="card-header">
                   <div>
                     <h3 class="card-title">สถานะรายอำเภอ (6 อำเภอ)</h3>
-                    <p class="card-subtitle">คลิกที่อำเภอเพื่อกรองจุดรายงาน</p>
+                    <p class="card-subtitle">คลิกที่อำเภอเพื่อกรองจุดรายงานทันที</p>
                   </div>
-                  <button class="btn btn-secondary btn-sm" onclick="switchTab('stations')">สถานีหลัก</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('stations', true)">สถานีหลัก</button>
                 </div>
                 <div id="district-status-list" class="district-stat-list">
                   <div style="text-align: center; color: var(--text-muted); padding: 20px;">กำลังโหลดข้อมูล...</div>
                 </div>
               </div>
 
-              <!-- Widget: Severity Breakdown -->
               <div class="card">
                 <div class="card-header">
                   <div>
@@ -554,7 +549,7 @@
                     <p class="card-subtitle">จำแนกตามเกณฑ์ความลึกน้ำท่วมขัง</p>
                   </div>
                 </div>
-                <div class="donut-chart-container" style="height: 165px;">
+                <div class="donut-chart-container" style="height: 168px;">
                   <canvas id="chart-severity-breakdown"></canvas>
                   <div class="donut-center-stat">
                     <div id="stat-total-reports-center" class="donut-center-num">0</div>
@@ -563,60 +558,51 @@
                 </div>
                 <div class="donut-legend-list">
                   <div class="donut-legend-item">
-                    <div class="donut-legend-item-left">
-                      <span class="donut-legend-color" style="background: #dc2626;"></span>
-                      <span>ระดับ 3 วิกฤต (&gt;50 ซม.)</span>
-                    </div>
+                    <div class="donut-legend-item-left"><span class="donut-legend-color" style="background: #dc2626;"></span><span>วิกฤต (&gt;50 ซม.)</span></div>
                     <span id="legend-count-l3" class="donut-legend-val">0 จุด</span>
                   </div>
                   <div class="donut-legend-item">
-                    <div class="donut-legend-item-left">
-                      <span class="donut-legend-color" style="background: #d97706;"></span>
-                      <span>ระดับ 2 ปานกลาง (21-50 ซม.)</span>
-                    </div>
+                    <div class="donut-legend-item-left"><span class="donut-legend-color" style="background: #d97706;"></span><span>ปานกลาง (21-50 ซม.)</span></div>
                     <span id="legend-count-l2" class="donut-legend-val">0 จุด</span>
                   </div>
                   <div class="donut-legend-item">
-                    <div class="donut-legend-item-left">
-                      <span class="donut-legend-color" style="background: #059669;"></span>
-                      <span>ระดับ 1 รอระบาย (5-20 ซม.)</span>
-                    </div>
+                    <div class="donut-legend-item-left"><span class="donut-legend-color" style="background: #059669;"></span><span>เฝ้าระวัง (5-20 ซม.)</span></div>
                     <span id="legend-count-l1" class="donut-legend-val">0 จุด</span>
                   </div>
-                  <div class="donut-legend-item" style="display: none;">
-                    <span id="legend-count-hail">0</span>
+                  <div class="donut-legend-item">
+                    <div class="donut-legend-item-left"><span class="donut-legend-color" style="background: #0284c7;"></span><span>ลูกเห็บ (Hail)</span></div>
+                    <span id="legend-count-hail" class="donut-legend-val">0 จุด</span>
                   </div>
                 </div>
               </div>
             </div>
-
           </div>
 
-          <!-- 3. 24-Hour Telemetry & Incident Trend Chart -->
-          <div class="card" style="margin-bottom: 20px;">
+          <!-- 5. 24-Hour Telemetry & Incident Trend Chart -->
+          <div class="card" style="margin-bottom: 18px;">
             <div class="card-header">
               <div>
                 <h3 class="card-title">แนวโน้มการเข้าใช้งานและการแจ้งเหตุรอบ 24 ชั่วโมง (24-Hour Operations Trend)</h3>
-                <p class="card-subtitle">เปรียบเทียบปริมาณผู้เข้าใช้งานระบบ (Visitors) และจำนวนการแจ้งรายงานน้ำท่วม (Incident Reports) รายชั่วโมง</p>
+                <p class="card-subtitle">เปรียบเทียบจำนวนผู้เข้าใช้งานระบบและจำนวนรายงานสถานการณ์น้ำรายชั่วโมง (ข้อมูลจริง)</p>
               </div>
               <span class="badge badge-neutral">เวลาประเทศไทย (UTC+7)</span>
             </div>
-            <div style="position: relative; height: 230px; width: 100%;">
+            <div style="position: relative; height: 225px; width: 100%;">
               <canvas id="chart-visitor-trend"></canvas>
             </div>
           </div>
 
-          <!-- 4. Auto-Cleared / Resolved Flood Points Summary -->
+          <!-- 6. Auto-Cleared / Resolved Flood Points Summary -->
           <div class="card">
             <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
               <div>
                 <h3 class="card-title">
-                  <span>บันทึกจุดที่ระบายน้ำแห้งแล้ว / นำออกจากแผนที่อัตโนมัติ (Resolved & Dry Log)</span>
+                  <span>บันทึกจุดที่ระบายน้ำแห้งแล้ว (Resolved &amp; Dry Log)</span>
                   <span id="badge-overview-auto-cleared" class="badge badge-ok" style="font-size: 11px;">0 จุด</span>
                 </h3>
-                <p class="card-subtitle">รายการจุดที่ระดับน้ำลดลงเหลือ 0 ซม. และถูกนำออกจากแผนที่สาธารณะ สามารถกดกู้คืนได้หากยังมีน้ำขัง</p>
+                <p class="card-subtitle">จุดที่ระดับน้ำลดลงเหลือ 0 ซม. และนำออกจากแผนที่สาธารณะแล้ว สามารถกดกู้คืนหรือปรับสถานะได้</p>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="switchTab('reports'); document.querySelector('.reports-filter-btn[data-filter=dry]')?.click();">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('reports', true); document.querySelector('.reports-filter-btn[data-filter=dry]')?.click();">
                 <span>จัดการในหน้ารายงาน</span>
               </button>
             </div>
@@ -627,11 +613,11 @@
                     <th>ชื่อจุดที่นำออก</th>
                     <th>อำเภอ / ตำบล</th>
                     <th>ระดับน้ำเดิม</th>
-                    <th>สาเหตุ / หมายเหตุการปิดจุด</th>
-                    <th>แหล่งข้อมูลอ้างอิง</th>
+                    <th>สาเหตุ / หมายเหตุ</th>
+                    <th>แหล่งอ้างอิง</th>
                     <th>เวลาที่บันทึก</th>
                     <th>สถานะ</th>
-                    <th>จัดการ</th>
+                    <th style="text-align: right;">จัดการ</th>
                   </tr>
                 </thead>
                 <tbody id="overview-auto-cleared-tbody">
@@ -640,56 +626,63 @@
               </table>
             </div>
           </div>
-
         </section>
 
         <!-- ================= VIEW 2: FLOOD REPORTS MANAGEMENT ================= -->
         <section id="view-reports" class="view-section" style="display: none;">
-          
+
+          <!-- Map Pick Banner (Active only while Admin picks location on map) -->
+          <div id="map-pick-banner" class="map-pick-banner" style="display: none;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="fi fi-sr-marker ico" style="color: var(--primary-text); font-size: 16px;" aria-hidden="true"></i>
+              <div>
+                <div style="font-size: 13px; font-weight: 500; color: var(--text-main);">โหมดเลือกพิกัดบนแผนที่ (Map Coordinate Picker)</div>
+                <div style="font-size: 11.5px; color: var(--text-secondary);">คลิกจุดที่ต้องการบนแผนที่ด้านล่างเพื่อกรอกพิกัด Lat / Lng ให้อัตโนมัติ</div>
+              </div>
+            </div>
+            <button type="button" id="btn-cancel-map-pick" class="btn btn-secondary btn-sm">ยกเลิกการเลือก</button>
+          </div>
+
           <!-- Interactive GIS Command Map Card -->
-          <div class="card map-card" style="padding: 0; overflow: hidden; margin-bottom: 18px; border: 1px solid var(--border-subtle);">
-            <div class="map-card-header" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface-elevated); flex-wrap: wrap; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="card map-card" style="padding: 0; overflow: hidden; margin-bottom: 18px;">
+            <div class="map-card-header">
+              <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
                 <span class="status-dot" style="background: var(--primary);"></span>
-                <div>
-                  <h3 style="font-size: 14px; font-weight: 500; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span>แผนที่สารสนเทศภูมิศาสตร์แสดงจุดรายงานและสถานีตรวจวัด (GIS Command Map)</span>
+                <div style="min-width: 0;">
+                  <h3 class="map-header-title">
+                    <span>แผนที่สารสนเทศภูมิศาสตร์แสดงจุดรายงานและสถานีหลัก (GIS Map)</span>
                     <span id="reports-map-counter" class="badge badge-primary" style="font-size: 11px;">0 จุดพิกัด</span>
                     <span id="reports-map-filter-info" class="badge badge-neutral" style="font-size: 10.5px;">แสดงทั้งหมด</span>
                   </h3>
                 </div>
               </div>
 
-              <!-- Map Toolbar Controls -->
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <div class="tabs-pill" style="padding: 2px;">
-                  <button type="button" id="btn-map-layer-dark" class="tab-pill-btn active" title="แผนที่โหมดมืด">มืด</button>
-                  <button type="button" id="btn-map-layer-street" class="tab-pill-btn" title="แผนที่ถนน">ถนน</button>
-                  <button type="button" id="btn-map-layer-satellite" class="tab-pill-btn" title="ภาพถ่ายดาวเทียม">ดาวเทียม</button>
+                  <button type="button" id="btn-map-layer-dark" class="tab-pill-btn active">มืด</button>
+                  <button type="button" id="btn-map-layer-street" class="tab-pill-btn">ถนน</button>
+                  <button type="button" id="btn-map-layer-satellite" class="tab-pill-btn">ดาวเทียม</button>
                 </div>
-                <button type="button" id="btn-map-fit-bounds" class="btn btn-secondary btn-sm" title="ปรับมุมมองแผนที่ให้พอดีกับทุกหมุด">
+                <button type="button" id="btn-map-fit-bounds" class="btn btn-secondary btn-sm" title="จัดกึ่งกลางทุกหมุด">
                   <i class="fi fi-rr-compass-alt ico" aria-hidden="true"></i>
                   <span>จัดกึ่งกลาง</span>
                 </button>
-                <button type="button" id="btn-map-toggle-view" class="btn btn-secondary btn-sm" title="ย่อ/ขยายความสูงแผนที่">
+                <button type="button" id="btn-map-toggle-view" class="btn btn-secondary btn-sm">
                   <span id="btn-map-toggle-text">ขยายแผนที่</span>
                 </button>
               </div>
             </div>
 
-            <!-- Leaflet Map Container -->
-            <div id="reports-map" class="map-dark-tiles" style="height: 380px; width: 100%; position: relative; z-index: 1; transition: height 0.25s ease;">
+            <div id="reports-map" class="map-dark-tiles">
               <div id="map-coord-hud" class="map-coord-hud">
                 <span class="map-coord-text" id="map-coord-text">LAT/LNG: 13.59910, 100.59680</span>
-                <button type="button" id="btn-copy-map-hud" class="btn-copy-mini" title="คัดลอกพิกัด">
-                  <span>คัดลอก</span>
-                </button>
+                <button type="button" id="btn-copy-map-hud" class="btn-copy-mini" title="คัดลอกพิกัด">คัดลอก</button>
               </div>
 
               <div class="map-legend-overlay">
-                <div class="map-legend-item"><span class="legend-color legend-l1"></span> ระดับ 1 (5-20 ซม.)</div>
-                <div class="map-legend-item"><span class="legend-color legend-l2"></span> ระดับ 2 (21-50 ซม.)</div>
-                <div class="map-legend-item"><span class="legend-color legend-l3"></span> ระดับ 3 (&gt;50 ซม.)</div>
+                <div class="map-legend-item"><span class="legend-color legend-l1"></span> เฝ้าระวัง (5-20 ซม.)</div>
+                <div class="map-legend-item"><span class="legend-color legend-l2"></span> ปานกลาง (21-50 ซม.)</div>
+                <div class="map-legend-item"><span class="legend-color legend-l3"></span> วิกฤต (&gt;50 ซม.)</div>
                 <div class="map-legend-item"><span class="legend-color legend-pending"></span> รอตรวจสอบ</div>
               </div>
             </div>
@@ -697,32 +690,30 @@
 
           <!-- Reports Data Table Card -->
           <div class="card">
-            <!-- Top Table Action Header -->
-            <div class="card-header" style="flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px;">
+            <div class="card-header card-header-divided">
               <div>
                 <h3 class="card-title">ตารางบริหารจัดการรายงานน้ำท่วมขัง (Incident Reports)</h3>
-                <p class="card-subtitle">ตรวจสอบ อนุมัติ แก้ไขความลึกน้ำ (ซม.) หรือลบข้อมูลทดสอบออกจากระบบ</p>
+                <p class="card-subtitle">เพิ่ม แก้ไขพิกัด–ความลึก อนุมัติขึ้นแผนที่ ถอนอนุมัติ ปิดจุดน้ำแห้ง หรือกู้คืนได้ทุกจุดอย่างอิสระ</p>
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <button type="button" id="btn-export-reports-csv" class="btn btn-secondary btn-sm">
                   <i class="fi fi-rr-download ico" aria-hidden="true"></i>
-                  <span>ส่งออก CSV (Excel)</span>
+                  <span>ส่งออก CSV</span>
                 </button>
                 <button type="button" id="btn-create-admin-report" class="btn btn-primary btn-sm">
                   <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
-                  <span>เพิ่มจุดรายงานโดยเจ้าหน้าที่</span>
+                  <span>เพิ่มจุดรายงานใหม่</span>
                 </button>
               </div>
             </div>
 
-            <!-- Multi-Filter & Search Controls -->
             <div class="filter-bar">
               <div class="filter-group">
                 <div class="tabs-pill">
-                  <button class="tab-pill-btn reports-filter-btn active" data-filter="all">ทั้งหมด</button>
-                  <button class="tab-pill-btn reports-filter-btn" data-filter="pending">รออนุมัติ</button>
-                  <button class="tab-pill-btn reports-filter-btn" data-filter="approved">อนุมัติแล้ว</button>
-                  <button class="tab-pill-btn reports-filter-btn" data-filter="dry">น้ำแห้งแล้ว</button>
+                  <button type="button" class="tab-pill-btn reports-filter-btn active" data-filter="all">ทั้งหมด</button>
+                  <button type="button" class="tab-pill-btn reports-filter-btn" data-filter="pending">รออนุมัติ</button>
+                  <button type="button" class="tab-pill-btn reports-filter-btn" data-filter="approved">อนุมัติแล้ว</button>
+                  <button type="button" class="tab-pill-btn reports-filter-btn" data-filter="dry">น้ำแห้งแล้ว</button>
                 </div>
 
                 <select id="reports-district-select" class="select-ctrl" aria-label="กรองตามอำเภอ">
@@ -739,7 +730,8 @@
                   <option value="all">ทุกระดับความรุนแรง</option>
                   <option value="3">ระดับ 3 : วิกฤต (&gt;50 ซม.)</option>
                   <option value="2">ระดับ 2 : ปานกลาง (21-50 ซม.)</option>
-                  <option value="1">ระดับ 1 : รอระบาย (5-20 ซม.)</option>
+                  <option value="1">ระดับ 1 : เฝ้าระวัง (5-20 ซม.)</option>
+                  <option value="hail">เหตุการณ์ลูกเห็บ (Hail)</option>
                 </select>
               </div>
 
@@ -751,23 +743,21 @@
               </div>
             </div>
 
-            <!-- Batch Action Bar -->
             <div id="reports-batch-actions" class="batch-action-bar" style="display: none;">
-              <span id="reports-selected-count" style="font-weight: 600; font-size: 13px;">เลือกแล้ว 0 รายการ</span>
+              <span id="reports-selected-count" class="batch-count-text">เลือกแล้ว 0 รายการ</span>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button id="btn-reports-approve-selected" class="btn btn-success btn-sm">อนุมัติรายการที่เลือก</button>
-                <button id="btn-reports-resolve-selected" class="btn btn-secondary btn-sm">ทำเครื่องหมายน้ำแห้ง</button>
-                <button id="btn-reports-delete-selected" class="btn btn-danger btn-sm">ลบรายการที่เลือก</button>
+                <button type="button" id="btn-reports-approve-selected" class="btn btn-success btn-sm">อนุมัติที่เลือก</button>
+                <button type="button" id="btn-reports-resolve-selected" class="btn btn-secondary btn-sm">ทำเครื่องหมายน้ำแห้ง</button>
+                <button type="button" id="btn-reports-delete-selected" class="btn btn-danger btn-sm">ลบรายการที่เลือก</button>
               </div>
             </div>
 
-            <!-- Reports Table -->
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th style="width: 36px;"><input type="checkbox" id="th-reports-select-all" title="เลือกทั้งหมด"></th>
-                    <th>ระดับความรุนแรง / ความลึก</th>
+                    <th style="width: 36px;"><input type="checkbox" id="th-reports-select-all" title="เลือกทั้งหมดตามตัวกรอง"></th>
+                    <th>ระดับ / ความลึก</th>
                     <th>สถานที่เกิดเหตุ / อำเภอ</th>
                     <th>พิกัดภูมิศาสตร์ &amp; แหล่งที่มา</th>
                     <th>วันเวลาที่บันทึก</th>
@@ -782,23 +772,81 @@
               </table>
             </div>
             <div class="table-footer-meta">
-              <span>แสดงผลทั้งหมด: <strong id="reports-count-total">0</strong> รายการ</span>
+              <span>แสดงผล: <strong id="reports-count-total">0</strong> รายการ</span>
               <span>เกณฑ์มาตรฐาน ปภ.: ระดับ 1 (5-20 ซม.) · ระดับ 2 (21-50 ซม.) · ระดับ 3 (&gt;50 ซม.)</span>
             </div>
           </div>
         </section>
 
-        <!-- ================= VIEW 2.5: OFFICIAL 30 MONITORING STATIONS ================= -->
+        <!-- ================= VIEW 3: OFFICIAL MONITORING STATIONS (FULL CRUD) ================= -->
         <section id="view-stations" class="view-section" style="display: none;">
+
+          <!-- Stations Summary Row -->
+          <div class="grid-4" style="margin-bottom: 18px;">
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">สถานีตรวจวัดทั้งหมด</span>
+                <span class="kpi-status-tag info">6 อำเภอ</span>
+              </div>
+              <div class="kpi-main-row">
+                <span id="st-stat-total" class="kpi-val">39</span>
+                <span class="kpi-unit">สถานี</span>
+              </div>
+              <div class="kpi-foot">ซิงค์ข้อมูลตรงกับแผนที่หลักทันที</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">กำลังเฝ้าระวัง (&gt;0 ซม.)</span>
+                <span class="kpi-status-tag warning">มีน้ำขัง</span>
+              </div>
+              <div class="kpi-main-row">
+                <span id="st-stat-active" class="kpi-val" style="color: var(--warning);">0</span>
+                <span class="kpi-unit">จุด</span>
+              </div>
+              <div class="kpi-foot">แสดงหมุดแจ้งเตือนบนแผนที่ประชาชน</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">ระดับวิกฤต (&gt;50 ซม.)</span>
+                <span class="kpi-status-tag alert">เร่งด่วน</span>
+              </div>
+              <div class="kpi-main-row">
+                <span id="st-stat-critical" class="kpi-val" style="color: var(--danger-text);">0</span>
+                <span class="kpi-unit">จุด</span>
+              </div>
+              <div class="kpi-foot">เฝ้าระวังปิดกั้นเส้นทางรถเล็ก</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">ผิวจราจรแห้งปกติ (0 ซม.)</span>
+                <span class="kpi-status-tag positive">ปกติ</span>
+              </div>
+              <div class="kpi-main-row">
+                <span id="st-stat-dry" class="kpi-val" style="color: var(--success);">0</span>
+                <span class="kpi-unit">สถานี</span>
+              </div>
+              <div class="kpi-foot">การจราจรสัญจรได้ตามปกติ</div>
+            </div>
+          </div>
+
           <div class="card">
-            <div class="card-header" style="flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px;">
+            <div class="card-header card-header-divided">
               <div>
-                <h3 class="card-title">ศูนย์ควบคุมสถานีตรวจวัดหลัก 39 จุดเสี่ยง (Official Monitoring Stations Control)</h3>
-                <p class="card-subtitle">บริหารจัดการระดับน้ำและสถานะของจุดเฝ้าระวังหลักประจำจังหวัดสมุทรปราการ (ซิงค์กับหน้าเว็บหลักทันที)</p>
+                <h3 class="card-title">ศูนย์ควบคุมสถานีตรวจวัดหลัก (Official Hydrological Stations)</h3>
+                <p class="card-subtitle">เพิ่มสถานีใหม่ แก้ไขชื่อ–พิกัด–ระดับน้ำ ปรับสถานะน้ำแห้ง/เฝ้าระวัง หรือลบสถานีได้อย่างอิสระ</p>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btn-export-stations-csv" class="btn btn-secondary btn-sm">
+                  <i class="fi fi-rr-download ico" aria-hidden="true"></i>
+                  <span>ส่งออก CSV</span>
+                </button>
                 <button type="button" id="btn-reset-all-stations" class="btn btn-secondary btn-sm">
-                  <span>รีเซ็ตตามค่าโทรมาตรเริ่มต้น</span>
+                  <i class="fi fi-rr-undo ico" aria-hidden="true"></i>
+                  <span>รีเซ็ตค่าเริ่มต้น</span>
+                </button>
+                <button type="button" id="btn-create-station" class="btn btn-primary btn-sm">
+                  <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
+                  <span>เพิ่มสถานีใหม่</span>
                 </button>
               </div>
             </div>
@@ -817,6 +865,7 @@
                 <select id="stations-status-select" class="select-ctrl" aria-label="กรองตามสถานะสถานี">
                   <option value="all">ทุกสถานะสถานี</option>
                   <option value="active">กำลังเฝ้าระวังน้ำขัง (&gt;0 ซม.)</option>
+                  <option value="critical">ระดับวิกฤต (&gt;50 ซม.)</option>
                   <option value="dry">ผิวจราจรแห้งปกติ (0 ซม.)</option>
                 </select>
               </div>
@@ -828,138 +877,42 @@
               </div>
             </div>
 
+            <div id="stations-batch-actions" class="batch-action-bar" style="display: none;">
+              <span id="stations-selected-count" class="batch-count-text">เลือกแล้ว 0 สถานี</span>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btn-stations-dry-selected" class="btn btn-secondary btn-sm">ตั้งค่าน้ำแห้งที่เลือก</button>
+                <button type="button" id="btn-stations-active-selected" class="btn btn-success btn-sm">เปิดเฝ้าระวัง (15 ซม.)</button>
+                <button type="button" id="btn-stations-delete-selected" class="btn btn-danger btn-sm">ลบสถานีที่เลือก</button>
+              </div>
+            </div>
+
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
+                    <th style="width: 36px;"><input type="checkbox" id="th-stations-select-all" title="เลือกสถานีทั้งหมดตามตัวกรอง"></th>
+                    <th>รหัสสถานี</th>
                     <th>ชื่อจุดตรวจวัดหลัก / สายทาง</th>
-                    <th>อำเภอ / ตำบล</th>
-                    <th>พิกัด GPS</th>
-                    <th>ความลึกปัจจุบัน</th>
-                    <th>เกณฑ์ความรุนแรง</th>
-                    <th>สภาพจราจร</th>
-                    <th style="text-align: right;">ปรับค่าระดับน้ำ / จัดการ</th>
+                    <th>อำเภอ / พิกัด GPS</th>
+                    <th>ระดับน้ำปัจจุบัน</th>
+                    <th>สภาพจราจร &amp; สถานะ</th>
+                    <th>การแสดงผลเว็บหลัก</th>
+                    <th style="text-align: right;">จัดการสถานี</th>
                   </tr>
                 </thead>
                 <tbody id="stations-tbody">
-                  <tr><td colspan="7" class="text-center text-muted" style="padding: 28px;">กำลังโหลดข้อมูลสถานีตรวจวัดหลัก...</td></tr>
+                  <tr><td colspan="8" class="text-center text-muted" style="padding: 28px;">กำลังโหลดข้อมูลสถานีตรวจวัดหลัก...</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="table-footer-meta">
               <span>จำนวนสถานีที่แสดง: <strong id="stations-count-total">0</strong> สถานี</span>
-              <span>การปรับค่าระดับน้ำจะอัปเดตหมุดบนแผนที่หลักทันที</span>
+              <span>ทุกการเพิ่ม แก้ไข หรือลบ จะส่งข้อมูลไปยังแผนที่หลักทันที</span>
             </div>
           </div>
         </section>
 
-        <!-- ================= VIEW 3: LIVE SESSIONS FEED ================= -->
-        <section id="view-visitors" class="view-section" style="display: none;">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">รายการเซสชันผู้เข้าใช้งานสด (Real-time Citizen Traffic)</h3>
-                <p class="card-subtitle">แสดงข้อมูลอุปกรณ์และพื้นที่ของผู้เข้าใช้งานจริง ณ ปัจจุบัน (คัดกรองเครื่องทำงานแอดมินออกอัตโนมัติ)</p>
-              </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="badge badge-ok"><span class="status-dot"></span> ออนไลน์สด <span id="visitors-active-count">0</span> เซสชัน</span>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>รหัสเซสชัน</th>
-                    <th>หมายเลข IP</th>
-                    <th>อุปกรณ์ที่ใช้งาน</th>
-                    <th>พื้นที่อำเภอ (GPS)</th>
-                    <th>ส่วนงานที่เปิดดู</th>
-                    <th>ระยะเวลาใช้งาน</th>
-                    <th>สถานะ</th>
-                  </tr>
-                </thead>
-                <tbody id="visitors-tbody">
-                  <tr><td colspan="7" class="text-center text-muted" style="padding: 30px;">กำลังโหลดข้อมูลเซสชัน...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 4: CITIZEN FEEDBACK (SERVICE DESK) ================= -->
-        <section id="view-feedback" class="view-section" style="display: none;">
-          <div class="card">
-            <div class="card-header" style="flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px;">
-              <div>
-                <h3 class="card-title">ระบบจัดการข้อเสนอแนะและแจ้งปัญหาจากประชาชน (Citizen Service Desk)</h3>
-                <p class="card-subtitle">ตรวจสอบข้อคิดเห็น บันทึกผลการดำเนินการของเจ้าหน้าที่ หรือลบข้อความทดสอบ</p>
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <button type="button" id="btn-export-feedback-csv" class="btn btn-secondary btn-sm">
-                  <i class="fi fi-rr-download ico" aria-hidden="true"></i>
-                  <span>ส่งออก CSV (Excel)</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="filter-bar">
-              <div class="filter-group">
-                <select id="feedback-status-select" class="select-ctrl" aria-label="กรองตามสถานะการตรวจสอบ">
-                  <option value="all">ทุกสถานะ</option>
-                  <option value="unread">รอตรวจสอบ (ใหม่)</option>
-                  <option value="read">รับทราบแล้ว</option>
-                </select>
-                <select id="feedback-category-select" class="select-ctrl" aria-label="กรองตามหมวดหมู่">
-                  <option value="all">ทุกหมวดหมู่</option>
-                  <option value="suggestion">ข้อเสนอแนะระบบ</option>
-                  <option value="issue">แจ้งปัญหาการใช้งาน</option>
-                  <option value="compliment">ประเมินความพึงพอใจ</option>
-                  <option value="other">เรื่องอื่นๆ</option>
-                </select>
-              </div>
-              <div class="filter-group">
-                <div class="search-input-wrap">
-                  <i class="fi fi-rr-search ico search-ic" aria-hidden="true"></i>
-                  <input type="text" id="feedback-search-input" class="search-input" placeholder="ค้นหาข้อความ, ชื่อผู้แจ้ง, เบอร์ติดต่อ...">
-                </div>
-              </div>
-            </div>
-
-            <div id="feedback-batch-actions" class="batch-action-bar" style="display: none;">
-              <span id="feedback-selected-count" style="font-weight: 600; font-size: 13px;">เลือกแล้ว 0 รายการ</span>
-              <div style="display: flex; gap: 8px;">
-                <button id="btn-feedback-read-selected" class="btn btn-secondary btn-sm">ทำเครื่องหมายว่าอ่านแล้ว</button>
-                <button id="btn-feedback-delete-selected" class="btn btn-danger btn-sm">ลบรายการที่เลือก</button>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width: 36px;"><input type="checkbox" id="th-feedback-select-all" title="เลือกทั้งหมด"></th>
-                    <th>หมวดหมู่ / ข้อความ</th>
-                    <th>ชื่อผู้แจ้ง</th>
-                    <th>ข้อมูลติดต่อ</th>
-                    <th>คะแนนประเมิน</th>
-                    <th>สถานะ</th>
-                    <th>วันเวลาที่ส่ง</th>
-                    <th style="text-align: right;">การจัดการ</th>
-                  </tr>
-                </thead>
-                <tbody id="feedback-tbody">
-                  <tr><td colspan="8" class="text-center text-muted" style="padding: 28px;">กำลังโหลดข้อเสนอแนะ...</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="table-footer-meta">
-              <span>ข้อเสนอแนะทั้งหมด: <strong id="feedback-count-total">0</strong> รายการ</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 5: ANNOUNCEMENTS ================= -->
+        <!-- ================= VIEW 4: ANNOUNCEMENTS (CREATE / EDIT / TOGGLE / DELETE) ================= -->
         <section id="view-announcements" class="view-section" style="display: none;">
           <div class="grid-2">
             <!-- Create Announcement Card -->
@@ -967,7 +920,7 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">ออกประกาศแจ้งเตือนภัยบนหน้าเว็บไซต์หลัก</h3>
-                  <p class="card-subtitle">เผยแพร่ข้อความแจ้งเตือนสถานการณ์น้ำท่วมหรือน้ำทะเลหนุนไปยังประชาชนแบบเรียลไทม์</p>
+                  <p class="card-subtitle">เผยแพร่หรือแก้ไขข้อความแจ้งเตือนสถานการณ์น้ำท่วมและน้ำทะเลหนุนแบบเรียลไทม์</p>
                 </div>
               </div>
               <form id="form-create-announcement">
@@ -984,21 +937,18 @@
                     <button type="button" class="quick-template-chip" data-tpl="สถานการณ์ระดับน้ำในพื้นที่กลับเข้าสู่ภาวะปกติ การจราจรสามารถสัญจรได้ทุกช่องทาง">สถานการณ์คลี่คลาย</button>
                   </div>
 
-                  <textarea 
-                    id="announcement-message" 
-                    rows="4" 
-                    class="login-input form-textarea" 
+                  <textarea
+                    id="announcement-message"
+                    rows="4"
+                    class="login-input form-textarea"
                     maxlength="300"
-                    placeholder="ระบุข้อความประกาศอย่างเป็นทางการ..." 
+                    placeholder="ระบุข้อความประกาศอย่างเป็นทางการ..."
                     required
                   ></textarea>
                 </div>
 
                 <div class="login-field">
-                  <label class="login-label">
-                    <span>ขอบเขตพื้นที่เป้าหมายในการแสดงประกาศ</span>
-                  </label>
-                  
+                  <label class="login-label"><span>ขอบเขตพื้นที่เป้าหมายในการแสดงประกาศ</span></label>
                   <div class="segmented-target-grid">
                     <label class="segmented-target-card">
                       <input type="radio" name="ann-target" value="all" checked>
@@ -1026,8 +976,14 @@
                   <label class="district-checkbox-label"><input type="checkbox" name="ann-district" value="บางเสาธง"> อ.บางเสาธง</label>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px 18px; font-size: 13.5px; margin-top: 8px;">
-                  <span>เผยแพร่ประกาศสู่หน้าเว็บไซต์หลัก</span>
+                <label class="ann-publish-check">
+                  <input type="checkbox" id="ann-create-active" checked>
+                  <span>เปิดเผยแพร่สู่หน้าเว็บหลักทันที (หากนำออกจะเป็นฉบับร่าง)</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px 18px; font-size: 13.5px; margin-top: 10px;">
+                  <i class="fi fi-sr-megaphone ico" aria-hidden="true"></i>
+                  <span>บันทึกและเผยแพร่ประกาศ</span>
                 </button>
               </form>
             </div>
@@ -1035,7 +991,13 @@
             <!-- Active Announcements List -->
             <div>
               <div class="card-header" style="margin-bottom: 12px;">
-                <h3 class="card-title">รายการประกาศที่บันทึกในระบบ</h3>
+                <div>
+                  <h3 class="card-title">
+                    <span>รายการประกาศในระบบ</span>
+                    <span id="ann-list-count-badge" class="badge badge-primary">0 รายการ</span>
+                  </h3>
+                  <p class="card-subtitle">สามารถกดแก้ไขข้อความ เปลี่ยนอำเภอเป้าหมาย ระงับ หรือลบออกได้ตลอดเวลา</p>
+                </div>
               </div>
               <div id="announcements-list">
                 <div class="card" style="text-align: center; padding: 36px; color: var(--text-muted);">
@@ -1046,26 +1008,78 @@
           </div>
         </section>
 
-        <!-- ================= VIEW 6: TRASH & RECOVERY ================= -->
-        <section id="view-trash" class="view-section" style="display: none;">
+        <!-- ================= VIEW 5: CITIZEN FEEDBACK (SERVICE DESK) ================= -->
+        <section id="view-feedback" class="view-section" style="display: none;">
+
+          <div class="grid-4" style="margin-bottom: 18px;">
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">เรื่องทั้งหมด</span><span class="kpi-status-tag info">Service Desk</span></div>
+              <div class="kpi-main-row"><span id="fb-stat-total" class="kpi-val">0</span><span class="kpi-unit">รายการ</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">รอตรวจสอบ (ใหม่)</span><span class="kpi-status-tag warning">ยังไม่ตรวจ</span></div>
+              <div class="kpi-main-row"><span id="fb-stat-unread" class="kpi-val" style="color: var(--warning);">0</span><span class="kpi-unit">รายการ</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">รับทราบแล้ว</span><span class="kpi-status-tag positive">ดำเนินการแล้ว</span></div>
+              <div class="kpi-main-row"><span id="fb-stat-read" class="kpi-val" style="color: var(--success);">0</span><span class="kpi-unit">รายการ</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">คะแนนพึงพอใจเฉลี่ย</span><span class="kpi-status-tag neutral">จาก 5.0</span></div>
+              <div class="kpi-main-row"><span id="fb-stat-avg-rating" class="kpi-val" style="color: var(--primary-text);">—</span><span class="kpi-unit">คะแนน</span></div>
+            </div>
+          </div>
+
           <div class="card">
-            <div class="card-header">
+            <div class="card-header card-header-divided">
               <div>
-                <h3 class="card-title">ถังขยะและกู้คืนข้อมูล (Trash &amp; Data Recovery)</h3>
-                <p class="card-subtitle">รายการรายงานและข้อเสนอแนะที่ถูกลบ สามารถกู้คืนกลับสู่ตารางหลัก หรือยืนยันลบถาวร</p>
+                <h3 class="card-title">ศูนย์รับข้อเสนอแนะและแจ้งปัญหาจากประชาชน (Citizen Service Desk)</h3>
+                <p class="card-subtitle">เพิ่มบันทึกเรื่องรับแจ้ง แก้ไขข้อความ/หมวดหมู่/บันทึกเจ้าหน้าที่ รับทราบ หรือย้ายเข้าถังขยะได้อิสระ</p>
               </div>
-              <div class="tabs-pill">
-                <button class="tab-pill-btn trash-filter-btn active" data-filter="all">ทั้งหมด</button>
-                <button class="tab-pill-btn trash-filter-btn" data-filter="report">รายงานน้ำท่วม</button>
-                <button class="tab-pill-btn trash-filter-btn" data-filter="feedback">ข้อเสนอแนะ</button>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btn-export-feedback-csv" class="btn btn-secondary btn-sm">
+                  <i class="fi fi-rr-download ico" aria-hidden="true"></i>
+                  <span>ส่งออก CSV</span>
+                </button>
+                <button type="button" id="btn-create-feedback" class="btn btn-primary btn-sm">
+                  <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
+                  <span>เพิ่มบันทึกเรื่องรับแจ้ง</span>
+                </button>
               </div>
             </div>
 
-            <div id="trash-batch-actions" class="batch-action-bar" style="display: none;">
-              <span id="trash-selected-count" style="font-weight: 600; font-size: 13px;">เลือกแล้ว 0 รายการ</span>
+            <div class="filter-bar">
+              <div class="filter-group">
+                <select id="feedback-status-select" class="select-ctrl" aria-label="กรองตามสถานะการตรวจสอบ">
+                  <option value="all">ทุกสถานะ</option>
+                  <option value="unread">รอตรวจสอบ (ใหม่)</option>
+                  <option value="read">รับทราบแล้ว</option>
+                </select>
+                <select id="feedback-category-select" class="select-ctrl" aria-label="กรองตามหมวดหมู่">
+                  <option value="all">ทุกหมวดหมู่</option>
+                  <option value="suggestion">ข้อเสนอแนะระบบ</option>
+                  <option value="issue">แจ้งปัญหาการใช้งาน</option>
+                  <option value="bug">แจ้งข้อผิดพลาดระบบ</option>
+                  <option value="urgent_help">ขอความช่วยเหลือ</option>
+                  <option value="feature">เสนอแนะฟีเจอร์</option>
+                  <option value="data_error">ข้อมูลคลาดเคลื่อน</option>
+                  <option value="compliment">ประเมินความพึงพอใจ</option>
+                  <option value="other">เรื่องอื่นๆ</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <div class="search-input-wrap">
+                  <i class="fi fi-rr-search ico search-ic" aria-hidden="true"></i>
+                  <input type="text" id="feedback-search-input" class="search-input" placeholder="ค้นหาข้อความ, ชื่อผู้แจ้ง, ช่องทางติดต่อ...">
+                </div>
+              </div>
+            </div>
+
+            <div id="feedback-batch-actions" class="batch-action-bar" style="display: none;">
+              <span id="feedback-selected-count" class="batch-count-text">เลือกแล้ว 0 รายการ</span>
               <div style="display: flex; gap: 8px;">
-                <button id="btn-trash-restore-selected" class="btn btn-secondary btn-sm">กู้คืนรายการที่เลือก</button>
-                <button id="btn-trash-purge-selected" class="btn btn-danger btn-sm">ลบถาวรรายการที่เลือก</button>
+                <button type="button" id="btn-feedback-read-selected" class="btn btn-secondary btn-sm">ทำเครื่องหมายรับทราบ</button>
+                <button type="button" id="btn-feedback-delete-selected" class="btn btn-danger btn-sm">ลบรายการที่เลือก</button>
               </div>
             </div>
 
@@ -1073,21 +1087,107 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th style="width: 36px;"><input type="checkbox" id="th-trash-select-all" title="เลือกทั้งหมด"></th>
-                    <th>ประเภทข้อมูล</th>
-                    <th>รายละเอียดจุดรายงาน / ข้อความ</th>
-                    <th>อำเภอ / ผู้แจ้ง</th>
-                    <th>วันเวลาที่ลบ</th>
+                    <th style="width: 36px;"><input type="checkbox" id="th-feedback-select-all" title="เลือกทั้งหมดตามตัวกรอง"></th>
+                    <th>สถานะ &amp; หมวดหมู่</th>
+                    <th>ข้อความ / บันทึกเจ้าหน้าที่</th>
+                    <th>ชื่อผู้แจ้ง</th>
+                    <th>ช่องทางติดต่อ</th>
+                    <th>คะแนนประเมิน</th>
+                    <th>วันเวลาที่ส่ง</th>
                     <th style="text-align: right;">การจัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="trash-tbody">
-                  <tr><td colspan="6" class="text-center text-muted" style="padding: 28px;">ถังขยะว่างเปล่า</td></tr>
+                <tbody id="feedback-tbody">
+                  <tr><td colspan="8" class="text-center text-muted" style="padding: 28px;">กำลังโหลดข้อเสนอแนะ...</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="table-footer-meta">
-              <span>รายการในถังขยะ: <strong id="trash-count-total">0</strong> รายการ</span>
+              <span>แสดงผลข้อเสนอแนะ: <strong id="feedback-count-total">0</strong> รายการ</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: LIVE VISITORS TELEMETRY ================= -->
+        <section id="view-visitors" class="view-section" style="display: none;">
+
+          <div class="grid-4" style="margin-bottom: 18px;">
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">ออนไลน์ขณะนี้ (60 วิ)</span><span class="kpi-status-tag positive">เรียลไทม์</span></div>
+              <div class="kpi-main-row"><span id="vis-stat-online" class="kpi-val" style="color: var(--success);">0</span><span class="kpi-unit">เซสชัน</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">ผู้ใช้งานวันนี้ (Unique)</span><span class="kpi-status-tag info">UTC+7</span></div>
+              <div class="kpi-main-row"><span id="vis-stat-today" class="kpi-val">0</span><span class="kpi-unit">อุปกรณ์</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">เปิด GPS ในสมุทรปราการ</span><span class="kpi-status-tag neutral">พิกัดยืนยัน</span></div>
+              <div class="kpi-main-row"><span id="vis-stat-gps" class="kpi-val" style="color: var(--primary-text);">0</span><span class="kpi-unit">คน</span></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">สูงสุดพร้อมกันวันนี้</span><span class="kpi-status-tag neutral">Peak Concurrent</span></div>
+              <div class="kpi-main-row"><span id="vis-stat-peak" class="kpi-val">0</span><span class="kpi-unit">คน</span></div>
+            </div>
+          </div>
+
+          <div class="grid-70-30">
+            <div class="card">
+              <div class="card-header card-header-divided">
+                <div>
+                  <h3 class="card-title">
+                    <span>รายการเซสชันผู้เข้าใช้งานสด (Real-time Citizen Traffic)</span>
+                    <span class="badge badge-ok"><span class="status-dot pulse"></span> ออนไลน์ <span id="visitors-active-count">0</span> เซสชัน</span>
+                  </h3>
+                  <p class="card-subtitle">แสดงอุปกรณ์และพื้นที่จริงของผู้ใช้งานขณะนี้ (คัดกรองเครื่องแอดมินออกอัตโนมัติ)</p>
+                </div>
+                <button type="button" id="btn-purge-stale-visitors" class="btn btn-secondary btn-sm" title="ลบเซสชันเก่าที่หมดอายุออกจากตาราง visitors">
+                  <i class="fi fi-rr-trash ico" aria-hidden="true"></i>
+                  <span>ล้างเซสชันเก่า</span>
+                </button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>รหัสเซสชัน</th>
+                      <th>หมายเลข IP</th>
+                      <th>อุปกรณ์ที่ใช้งาน</th>
+                      <th>พื้นที่อำเภอ (GPS)</th>
+                      <th>ส่วนงานที่เปิดดู</th>
+                      <th>ระยะเวลาใช้งาน</th>
+                      <th style="text-align: right;">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="visitors-tbody">
+                    <tr><td colspan="7" class="text-center text-muted" style="padding: 30px;">กำลังโหลดข้อมูลเซสชัน...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="overview-right-stack">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">สัดส่วนอุปกรณ์ที่ใช้งานวันนี้</h3>
+                    <p class="card-subtitle">จำแนกตามกลุ่มอุปกรณ์จริงในระบบ</p>
+                  </div>
+                </div>
+                <div class="donut-chart-container" style="height: 200px;">
+                  <canvas id="chart-visitor-devices"></canvas>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">การกระจายตัวตามพิกัด GPS วันนี้</h3>
+                    <p class="card-subtitle">ยอดอุปกรณ์แบ่งตาม 6 อำเภอ / นอกเขต / ปิด GPS</p>
+                  </div>
+                </div>
+                <div id="visitors-district-breakdown" class="district-stat-list"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -1095,10 +1195,10 @@
         <!-- ================= VIEW 7: ADMIN LOGINS AUDIT ================= -->
         <section id="view-logins" class="view-section" style="display: none;">
           <div class="card">
-            <div class="card-header">
+            <div class="card-header card-header-divided">
               <div>
                 <h3 class="card-title">บันทึกประวัติการเข้าใช้งานระบบของผู้ดูแล (Admin Audit Log)</h3>
-                <p class="card-subtitle">ตรวจสอบสถานะเซสชัน ประวัติการเข้าสู่ระบบ และอุปกรณ์ของเจ้าหน้าที่แอดมิน</p>
+                <p class="card-subtitle">ตรวจสอบสถานะเซสชัน ประวัติการเข้าสู่ระบบ และอุปกรณ์ของเจ้าหน้าที่แอดมิน (สูงสุด 200 รายการล่าสุด)</p>
               </div>
             </div>
 
@@ -1121,15 +1221,71 @@
           </div>
         </section>
 
-        <!-- ================= VIEW 8: SUPABASE CLOUD MANAGEMENT ================= -->
+        <!-- ================= VIEW 8: TRASH & RECOVERY ================= -->
+        <section id="view-trash" class="view-section" style="display: none;">
+          <div class="card">
+            <div class="card-header card-header-divided">
+              <div>
+                <h3 class="card-title">ถังขยะและกู้คืนข้อมูล (Trash &amp; Data Recovery)</h3>
+                <p class="card-subtitle">กู้คืนรายงานน้ำท่วม สถานีตรวจวัด หรือข้อเสนอแนะที่ถูกลบ กลับเข้าสู่ตารางหลักหรือลบถาวร</p>
+              </div>
+              <div class="tabs-pill">
+                <button type="button" class="tab-pill-btn trash-filter-btn active" data-filter="all">ทั้งหมด</button>
+                <button type="button" class="tab-pill-btn trash-filter-btn" data-filter="report">รายงานน้ำท่วม</button>
+                <button type="button" class="tab-pill-btn trash-filter-btn" data-filter="station">สถานีหลัก</button>
+                <button type="button" class="tab-pill-btn trash-filter-btn" data-filter="feedback">ข้อเสนอแนะ</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-group">
+                <div class="search-input-wrap">
+                  <i class="fi fi-rr-search ico search-ic" aria-hidden="true"></i>
+                  <input type="text" id="trash-search-input" class="search-input" placeholder="ค้นหารายการในถังขยะ...">
+                </div>
+              </div>
+            </div>
+
+            <div id="trash-batch-actions" class="batch-action-bar" style="display: none;">
+              <span id="trash-selected-count" class="batch-count-text">เลือกแล้ว 0 รายการ</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="btn-trash-restore-selected" class="btn btn-secondary btn-sm">กู้คืนรายการที่เลือก</button>
+                <button type="button" id="btn-trash-purge-selected" class="btn btn-danger btn-sm">ลบถาวรรายการที่เลือก</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 36px;"><input type="checkbox" id="th-trash-select-all" title="เลือกทั้งหมดตามตัวกรอง"></th>
+                    <th>ประเภทข้อมูล</th>
+                    <th>รายละเอียดจุดรายงาน / สถานี / ข้อความ</th>
+                    <th>อำเภอ / ผู้แจ้ง</th>
+                    <th>วันเวลาที่ลบ</th>
+                    <th style="text-align: right;">การจัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="trash-tbody">
+                  <tr><td colspan="6" class="text-center text-muted" style="padding: 28px;">ถังขยะว่างเปล่า</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer-meta">
+              <span>รายการในถังขยะ: <strong id="trash-count-total">0</strong> รายการ</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 9: SUPABASE CLOUD MANAGEMENT ================= -->
         <section id="view-supabase" class="view-section" style="display: none;">
-          
+
           <div id="sp-quota-banner" class="card" style="display: none; margin-bottom: 18px; background: var(--danger-subtle); border: 1px solid var(--danger-border);">
             <h3 style="font-size: 14px; font-weight: 500; color: var(--danger-text); margin: 0 0 4px 0;">
               แจ้งเตือน: โควตาการเชื่อมต่อ Supabase เต็มชั่วคราว (HTTP 402)
             </h3>
             <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">
-              ระบบกำลังทำงานต่อเนื่องด้วยฐานข้อมูลสำรองอัตโนมัติ หรือสามารถระบุ Project URL และ Anon Key ใหม่ด้านล่าง
+              ระบบกำลังทำงานต่อเนื่องด้วยข้อมูลสำรองท้องถิ่น หรือสามารถระบุ Project URL และ Publishable Key ใหม่ด้านล่าง
             </p>
           </div>
 
@@ -1138,10 +1294,10 @@
               <div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                   <h3 class="card-title">สถานะการเชื่อมต่อฐานข้อมูลคลาวด์ (Supabase PostgreSQL)</h3>
-                  <span class="badge badge-ok" id="sp-header-status-badge"><span class="status-dot"></span> เชื่อมต่อสมบูรณ์</span>
+                  <span class="badge badge-ok" id="sp-header-status-badge"><span class="status-dot"></span> กำลังตรวจสอบ...</span>
                   <span class="badge badge-neutral cell-mono" id="sp-header-ping-badge">Latency: <strong id="sp-ping-ms">—</strong> ms</span>
                 </div>
-                <p class="card-subtitle">ตรวจสอบข้อมูลสดในตารางฐานข้อมูลและตั้งค่าการเชื่อมต่อ</p>
+                <p class="card-subtitle">ตรวจสอบ แก้ไข เพิ่ม หรือลบแถวข้อมูลสดจากตารางฐานข้อมูลได้โดยตรง และจัดการการเชื่อมต่อโปรเจกต์</p>
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <button type="button" id="btn-sp-test-ping" class="btn btn-secondary btn-sm">ทดสอบ Ping</button>
@@ -1149,64 +1305,58 @@
               </div>
             </div>
 
-            <!-- 6 Database Tables Summary Grid -->
             <div class="grid-3" style="gap: 12px; margin-bottom: 0;">
-              <div class="card sp-table-card active" data-table="reports" style="padding: 14px; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13.5px; font-family: var(--font-mono);">public.reports</strong>
-                  <strong id="sp-count-reports" style="font-size: 13px; color: var(--primary);">0 แถว</strong>
+              <div class="card sp-table-card active" data-table="reports">
+                <div class="sp-card-top">
+                  <strong class="cell-mono">public.reports</strong>
+                  <strong id="sp-count-reports" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">ตารางรายงานจุดน้ำท่วมและพิกัด GPS</div>
+                <div class="sp-card-desc">ตารางรายงานจุดน้ำท่วมและพิกัด GPS</div>
               </div>
-
-              <div class="card sp-table-card" data-table="feedback" style="padding: 14px; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13.5px; font-family: var(--font-mono);">public.feedback</strong>
-                  <strong id="sp-count-feedback" style="font-size: 13px; color: var(--primary);">0 แถว</strong>
+              <div class="card sp-table-card" data-table="feedback">
+                <div class="sp-card-top">
+                  <strong class="cell-mono">public.feedback</strong>
+                  <strong id="sp-count-feedback" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">ตารางข้อเสนอแนะจากประชาชน</div>
+                <div class="sp-card-desc">ตารางข้อเสนอแนะจากประชาชน</div>
               </div>
-
-              <div class="card sp-table-card" data-table="visitors" style="padding: 14px; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13.5px; font-family: var(--font-mono);">public.visitors</strong>
-                  <strong id="sp-count-visitors" style="font-size: 13px; color: var(--primary);">0 แถว</strong>
+              <div class="card sp-table-card" data-table="visitors">
+                <div class="sp-card-top">
+                  <strong class="cell-mono">public.visitors</strong>
+                  <strong id="sp-count-visitors" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">ตารางเซสชันผู้เข้าใช้งาน</div>
+                <div class="sp-card-desc">ตารางเซสชันผู้เข้าใช้งาน</div>
               </div>
-
-              <div class="card sp-table-card" data-table="announcements" style="padding: 14px; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13.5px; font-family: var(--font-mono);">public.announcements</strong>
-                  <strong id="sp-count-announcements" style="font-size: 13px; color: var(--primary);">0 แถว</strong>
+              <div class="card sp-table-card" data-table="announcements">
+                <div class="sp-card-top">
+                  <strong class="cell-mono">public.announcements</strong>
+                  <strong id="sp-count-announcements" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">ตารางประกาศแจ้งเตือนภัย</div>
+                <div class="sp-card-desc">ตารางประกาศแจ้งเตือนภัย</div>
               </div>
-
-              <div class="card sp-table-card" data-table="admin_sessions" style="padding: 14px; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13.5px; font-family: var(--font-mono);">public.admin_sessions</strong>
-                  <strong id="sp-count-sessions" style="font-size: 13px; color: var(--primary);">0 แถว</strong>
+              <div class="card sp-table-card" data-table="admin_sessions">
+                <div class="sp-card-top">
+                  <strong class="cell-mono">public.admin_sessions</strong>
+                  <strong id="sp-count-sessions" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">ตารางประวัติการเข้าใช้งานแอดมิน</div>
+                <div class="sp-card-desc">ตารางประวัติการเข้าใช้งานแอดมิน</div>
               </div>
-
-              <div class="card sp-table-card" data-table="admin_trash" style="padding: 14px; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13.5px; font-family: var(--font-mono);">public.admin_trash</strong>
-                  <strong id="sp-count-trash" style="font-size: 13px; color: var(--primary);">0 แถว</strong>
+              <div class="card sp-table-card" data-table="admin_trash">
+                <div class="sp-card-top">
+                  <strong class="cell-mono">public.admin_trash</strong>
+                  <strong id="sp-count-trash" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">ตารางถังขยะกู้คืนข้อมูล</div>
+                <div class="sp-card-desc">ตารางถังขยะกู้คืนข้อมูล</div>
               </div>
             </div>
           </div>
 
-          <!-- Live Table Inspector -->
+          <!-- Live Table Inspector with Direct Row CRUD -->
           <div class="card" style="margin-bottom: 18px;">
             <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
               <div>
                 <h3 class="card-title">
-                  <span>ตัวตรวจสอบแถวข้อมูลสด (Database Table Inspector)</span>
+                  <span>ตัวตรวจสอบและจัดการตารางสด (Database Table Inspector)</span>
                   <span class="badge badge-primary cell-mono" id="sp-current-table-badge">table: reports</span>
                 </h3>
               </div>
@@ -1220,13 +1370,17 @@
                   <button type="button" class="tab-pill-btn sp-tab-btn" data-table="admin_sessions">admin_sessions</button>
                   <button type="button" class="tab-pill-btn sp-tab-btn" data-table="admin_trash">admin_trash</button>
                 </div>
-                <button type="button" id="btn-sp-reload-table" class="btn btn-secondary btn-sm" title="โหลดข้อมูลตารางนี้ใหม่">รีโหลด</button>
+                <button type="button" id="btn-sp-insert-row" class="btn btn-primary btn-sm" title="เพิ่มหรือแก้ไขแถว JSON ลงในตารางที่เลือก">
+                  <i class="fi fi-rr-plus ico" aria-hidden="true"></i>
+                  <span>เพิ่มแถว JSON</span>
+                </button>
+                <button type="button" id="btn-sp-reload-table" class="btn btn-secondary btn-sm">รีโหลด</button>
               </div>
             </div>
 
             <div style="padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-              <div style="position: relative; max-width: 320px; width: 100%;">
-                <input type="text" id="sp-inspector-search" class="form-input" placeholder="ค้นหาข้อมูลในตารางนี้..." style="height: 34px; font-size: 12.5px;">
+              <div style="position: relative; max-width: 340px; width: 100%;">
+                <input type="text" id="sp-inspector-search" class="form-input" placeholder="ค้นหาข้อมูลในตารางนี้..." style="height: 36px; font-size: 12.5px;">
               </div>
               <div style="font-size: 12px; color: var(--text-muted);">
                 แสดงผล: <strong id="sp-inspector-showing-count" style="color: var(--text-main);">0</strong> แถว
@@ -1235,17 +1389,13 @@
 
             <div class="table-wrap" style="max-height: 440px; overflow-y: auto;">
               <table class="data-table" id="sp-inspector-table">
-                <thead id="sp-inspector-thead">
-                  <tr><th>กำลังโหลดโครงสร้างตาราง...</th></tr>
-                </thead>
-                <tbody id="sp-inspector-tbody">
-                  <tr><td class="text-center text-muted" style="padding: 32px;">กำลังดึงข้อมูล...</td></tr>
-                </tbody>
+                <thead id="sp-inspector-thead"><tr><th>กำลังโหลดโครงสร้างตาราง...</th></tr></thead>
+                <tbody id="sp-inspector-tbody"><tr><td class="text-center text-muted" style="padding: 32px;">กำลังดึงข้อมูล...</td></tr></tbody>
               </table>
             </div>
           </div>
 
-          <!-- Supabase Project Connection & Switcher Card -->
+          <!-- Supabase Project Connection & Switcher -->
           <div id="sp-project-switcher-card" class="card">
             <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
               <div>
@@ -1253,47 +1403,47 @@
                   <span>ตั้งค่าการเชื่อมต่อโปรเจกต์ Supabase (Connection Config)</span>
                   <span id="sp-active-project-badge" class="badge badge-primary">Default Project</span>
                 </h3>
-                <p class="card-subtitle">เปลี่ยน URL และ Publishable Key หากต้องการสลับฐานข้อมูล</p>
+                <p class="card-subtitle">เปลี่ยน URL และ Publishable Key หากต้องการเชื่อมต่อกับฐานข้อมูลโปรเจกต์อื่น</p>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button type="button" id="btn-copy-supabase-sql" class="btn btn-secondary btn-sm">คัดลอก SQL Setup</button>
-                <button type="button" id="btn-reset-supabase-config" class="btn btn-ghost btn-sm">รีเซ็ตค่าเริ่มต้น</button>
+                <button type="button" id="btn-copy-rls-sql" class="btn btn-secondary btn-sm">คัดลอก SQL RLS Hardening</button>
+                <button type="button" id="btn-reset-supabase-config" class="btn btn-secondary btn-sm">รีเซ็ตค่าเริ่มต้น</button>
               </div>
             </div>
 
             <form id="form-supabase-config" class="sp-config-form-grid">
               <div class="form-group" style="margin: 0;">
-                <label class="form-label" for="input-sp-custom-url" style="font-size: 12px; font-weight: 600;">Supabase Project URL</label>
-                <input type="url" id="input-sp-custom-url" class="form-input" placeholder="https://xxxxxxxxxxxx.supabase.co" required style="font-family: var(--font-mono); font-size: 12.5px;">
+                <label class="form-label" for="input-sp-custom-url">Supabase Project URL</label>
+                <input type="url" id="input-sp-custom-url" class="form-input cell-mono" placeholder="https://xxxxxxxxxxxx.supabase.co" required>
               </div>
               <div class="form-group" style="margin: 0;">
-                <label class="form-label" for="input-sp-custom-key" style="font-size: 12px; font-weight: 600;">Supabase Publishable Key</label>
-                <input type="text" id="input-sp-custom-key" class="form-input" placeholder="sb_publishable_..." required style="font-family: var(--font-mono); font-size: 12.5px;">
+                <label class="form-label" for="input-sp-custom-key">Supabase Publishable Key</label>
+                <input type="text" id="input-sp-custom-key" class="form-input cell-mono" placeholder="sb_publishable_..." required>
               </div>
               <div>
                 <button type="submit" id="btn-save-supabase-config" class="btn btn-primary" style="height: 38px;">บันทึกการเชื่อมต่อ</button>
               </div>
             </form>
-            <div style="margin-top: 10px; font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between;">
+            <div style="margin-top: 10px; font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
               <span>ซิงค์ข้อมูลระหว่างหน้าเว็บหลักและระบบแอดมิน</span>
               <span id="sp-current-config-source" class="cell-mono">Active: DEFAULT</span>
             </div>
           </div>
-
         </section>
 
-        <!-- ================= VIEW 9: SETTINGS & BACKUP ================= -->
+        <!-- ================= VIEW 10: SETTINGS, SECURITY & BACKUP ================= -->
         <section id="view-settings" class="view-section" style="display: none;">
           <div class="grid-2">
-            <!-- Password Change -->
+            <!-- Password Change & Preferences -->
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">เปลี่ยนรหัสผ่านผู้ดูแลระบบ</h3>
-                  <p class="card-subtitle">อัปเดตรหัสผ่านสำหรับบัญชีผู้ดูแลระบบเพื่อความปลอดภัย</p>
+                  <h3 class="card-title">ความปลอดภัยบัญชีผู้ดูแลระบบ</h3>
+                  <p class="card-subtitle">อัปเดตรหัสผ่านผ่าน Database RPC (ความยาวอย่างน้อย 12 ตัวอักษร)</p>
                 </div>
               </div>
-              <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 12.5px; color: var(--text-secondary);">
+              <div class="settings-account-banner">
                 บัญชีที่กำลังเข้าสู่ระบบ: <strong id="settings-current-admin" style="color: var(--text-main);">Admin</strong>
               </div>
               <form id="form-change-password">
@@ -1310,10 +1460,10 @@
                 <div class="login-field">
                   <label class="login-label" for="pwd-new">
                     <span>รหัสผ่านใหม่</span>
-                    <span class="label-hint">อย่างน้อย 10 ตัวอักษร</span>
+                    <span class="label-hint">อย่างน้อย 12 ตัวอักษร</span>
                   </label>
                   <div class="password-input-group">
-                    <input type="password" id="pwd-new" class="login-input form-input" placeholder="ระบุรหัสผ่านใหม่ (อย่างน้อย 10 ตัวอักษร)" required autocomplete="new-password">
+                    <input type="password" id="pwd-new" class="login-input form-input" placeholder="ระบุรหัสผ่านใหม่" required autocomplete="new-password">
                     <button type="button" class="password-toggle-btn" data-target="pwd-new" title="แสดง/ซ่อนรหัสผ่าน">
                       <i class="fi fi-rr-eye eye-open" aria-hidden="true"></i>
                     </button>
@@ -1330,45 +1480,54 @@
                   </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="margin-top: 8px;">
-                  <span>บันทึกรหัสผ่านใหม่</span>
-                </button>
+                <button type="submit" class="btn btn-primary" style="margin-top: 8px;">บันทึกรหัสผ่านใหม่</button>
               </form>
             </div>
 
-            <!-- Backup & Export -->
+            <!-- Backup, Import & Cache Tools -->
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">สำรองข้อมูลระบบและส่งออกรายงาน (System Backup &amp; Export)</h3>
-                  <p class="card-subtitle">ส่งออกฐานข้อมูลเพื่อใช้จัดทำรายงานสรุปประจำวันหรือสำรองข้อมูล</p>
+                  <h3 class="card-title">สำรอง นำเข้า และจัดการข้อมูลระบบ (Backup &amp; Restore)</h3>
+                  <p class="card-subtitle">ส่งออกรายงาน CSV/JSON นำเข้าไฟล์สำรอง หรือรีเซ็ตสถานะข้อมูลในเครื่อง</p>
                 </div>
               </div>
-              
-              <div style="display: flex; flex-direction: column; gap: 14px;">
-                <div style="padding: 14px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 8px;">
-                  <h4 style="font-size: 13.5px; font-weight: 600; margin-bottom: 4px;">1. ส่งออกตารางรายงานน้ำท่วม (CSV สำหรับ Excel)</h4>
-                  <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-                    ดาวน์โหลดข้อมูลจุดรายงานน้ำท่วมทั้งหมดในรูปแบบไฟล์ CSV รองรับภาษาไทยใน Microsoft Excel
-                  </p>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="window.__pgExportReportsCsv && window.__pgExportReportsCsv()">
-                    <span>ดาวน์โหลดรายงานน้ำท่วม (.CSV)</span>
-                  </button>
+
+              <div class="settings-tools-stack">
+                <div class="settings-tool-box">
+                  <h4>1. ส่งออกรายงานตาราง CSV สำหรับ Excel</h4>
+                  <p>ดาวน์โหลดรายงานจุดน้ำท่วม หรือรายชื่อสถานีตรวจวัดหลัก 39 จุด รองรับภาษาไทย UTF-8 BOM</p>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.__pgExportReportsCsv && window.__pgExportReportsCsv()">ส่งออกรายงานน้ำท่วม (.CSV)</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.__pgExportStationsCsv && window.__pgExportStationsCsv()">ส่งออกสถานีหลัก (.CSV)</button>
+                  </div>
                 </div>
 
-                <div style="padding: 14px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 8px;">
-                  <h4 style="font-size: 13.5px; font-weight: 600; margin-bottom: 4px;">2. สำรองฐานข้อมูลระบบทั้งหมด (Full System Snapshot JSON)</h4>
-                  <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-                    ดาวน์โหลดข้อมูลรายงานน้ำท่วม ข้อเสนอแนะ ประกาศ และถังขยะทั้งหมดเก็บไว้เป็นไฟล์ JSON
-                  </p>
-                  <button id="btn-download-backup" class="btn btn-secondary btn-sm">
-                    <span>ดาวน์โหลดไฟล์สำรองข้อมูล (.JSON)</span>
-                  </button>
+                <div class="settings-tool-box">
+                  <h4>2. สำรองและกู้คืนฐานข้อมูลทั้งระบบ (Full Snapshot JSON)</h4>
+                  <p>สำรองข้อมูลรายงาน ข้อเสนอแนะ ประกาศ สถานี และถังขยะทั้งหมดเป็นไฟล์เดียว หรือนำเข้าไฟล์ที่สำรองไว้</p>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" id="btn-download-backup" class="btn btn-secondary btn-sm">
+                      <i class="fi fi-rr-download ico" aria-hidden="true"></i>
+                      <span>ส่งออก Snapshot (.JSON)</span>
+                    </button>
+                    <input type="file" id="input-import-backup" accept="application/json,.json" style="display: none;">
+                    <button type="button" id="btn-import-backup" class="btn btn-primary btn-sm">
+                      <i class="fi fi-rr-upload ico" aria-hidden="true"></i>
+                      <span>นำเข้า / กู้คืน (.JSON)</span>
+                    </button>
+                  </div>
                 </div>
 
-                <div style="padding: 10px 14px; border-radius: 8px; border: 1px dashed var(--border-subtle); font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                  <span>Minimal Civic Glass UI • Samut Prakan Flood Control</span>
-                  <span>UI Icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;">Flaticon UIcons</a></span>
+                <div class="settings-tool-box">
+                  <h4>3. ล้างข้อมูล Override ท้องถิ่น (Local Cache Reset)</h4>
+                  <p>ใช้เมื่อต้องการล้างค่าการลบ/แก้ไขที่เก็บชั่วคราวในเบราว์เซอร์นี้แล้วดึงค่าตรงจาก Supabase Cloud ใหม่</p>
+                  <button type="button" id="btn-clear-local-overrides" class="btn btn-secondary btn-sm">ล้าง Override ท้องถิ่นและซิงก์ใหม่</button>
+                </div>
+
+                <div class="settings-footer-credit">
+                  <span>PrakanGuard Official Operations Console • Samut Prakan</span>
+                  <span>Icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon UIcons</a></span>
                 </div>
               </div>
             </div>
@@ -1380,7 +1539,7 @@
   </div>
 
   <!-- =========================================================================
-       3. MOBILE PERSISTENT BOTTOM NAVIGATION (Handheld Ergonomics)
+       3. MOBILE PERSISTENT BOTTOM NAVIGATION
        ========================================================================= -->
   <nav id="admin-mobile-bottom-nav" class="admin-mobile-bottom-nav" aria-label="แถบเมนูด่วนสำหรับมือถือ">
     <button type="button" class="admin-mobile-nav-item active" data-tab="overview">
@@ -1390,7 +1549,7 @@
 
     <button type="button" class="admin-mobile-nav-item" data-tab="reports">
       <div class="mobile-nav-icon-wrap">
-        <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
+        <i class="fi fi-rr-house-flood ico" aria-hidden="true"></i>
         <span id="mobile-badge-reports" class="mobile-nav-badge" style="display: none;">0</span>
       </div>
       <span>รายงาน</span>
@@ -1400,7 +1559,7 @@
       <div class="mobile-nav-icon-wrap">
         <i class="fi fi-sr-marker ico" aria-hidden="true"></i>
       </div>
-      <span>39 สถานี</span>
+      <span>สถานี</span>
     </button>
 
     <button type="button" class="admin-mobile-nav-item" data-tab="feedback">
@@ -1419,8 +1578,8 @@
 
   <!-- Entry Script -->
   <script type="module">
-    import { initDashboard } from './assets/js/dashboard.js?v=20261209_1';
-    import { initWaterCursor } from './assets/js/waterCursor.js?v=20261209_1';
+    import { initDashboard } from './assets/js/dashboard.js?v=20261218_1';
+    import { initWaterCursor } from './assets/js/waterCursor.js?v=20261218_1';
     initDashboard();
     initWaterCursor();
   </script>

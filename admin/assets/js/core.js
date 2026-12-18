@@ -59,6 +59,7 @@ const FLATICON_MAP = {
   lock: 'fi-rr-lock',
   user: 'fi-rr-user',
   download: 'fi-rr-download',
+  upload: 'fi-rr-upload',
   restore: 'fi-rr-undo',
   alert: 'fi-rr-triangle-warning',
   info: 'fi-rr-info',
@@ -71,7 +72,17 @@ const FLATICON_MAP = {
   globe: 'fi-rr-globe',
   map: 'fi-rr-map',
   copy: 'fi-rr-copy',
-  compass: 'fi-rr-compass-alt'
+  compass: 'fi-rr-compass-alt',
+  plus: 'fi-rr-plus',
+  edit: 'fi-rr-edit',
+  rain: 'fi-rr-cloud-rain',
+  temp: 'fi-rr-temperature-high',
+  bell: 'fi-rr-bell',
+  volume: 'fi-rr-volume',
+  mute: 'fi-rr-volume-mute',
+  external: 'fi-rr-arrow-up-right-from-square',
+  arrowRight: 'fi-rr-arrow-right',
+  sliders: 'fi-rr-sliders-h'
 };
 
 export function icon(name, size = 18, cls = '') {
@@ -168,33 +179,31 @@ export function confirmDialog({
     }
 
     const card = h('div', { class: `dialog tone-${tone}` },
-      // Top Status Pill & Close X
+      // Locked Top Status Pill & Close X
       h('div', { class: 'dialog-header-bar' },
         h('div', { class: `dialog-pill tone-${tone}` },
           h('span', { class: 'dialog-pill-dot' }),
           h('span', {}, toneBadgeText)
         ),
-        h('button', { 
-          class: 'dialog-close-btn', 
-          'aria-label': 'ปิด', 
-          onclick: () => done(false), 
-          html: icon('x', 15) 
+        h('button', {
+          class: 'dialog-close-btn',
+          'aria-label': 'ปิด',
+          onclick: () => done(false),
+          html: icon('x', 15)
         })
       ),
 
-      // Official Center Emblem
-      h('div', { class: `dialog-icon-emblem tone-${tone}` },
-        h('div', { class: 'dialog-icon-inner', html: icon(ic, 32) })
+      // Scrollable Middle Content
+      h('div', { class: 'dialog-scroll-body' },
+        h('div', { class: `dialog-icon-emblem tone-${tone}` },
+          h('div', { class: 'dialog-icon-inner', html: icon(ic, 28) })
+        ),
+        h('h3', { class: 'dialog-title' }, title),
+        messageNode,
+        details ? h('div', { class: 'dialog-details' }, details) : null
       ),
 
-      // Title & Message
-      h('h3', { class: 'dialog-title' }, title),
-      messageNode,
-
-      // Optional details block
-      details ? h('div', { class: 'dialog-details' }, details) : null,
-
-      // Action Buttons Bar
+      // Locked Action Buttons Bar
       h('div', { class: 'dialog-actions' },
         cancelBtn,
         okBtn
@@ -242,8 +251,17 @@ export function openModal({ title, subtitle = '', body, footer = null, width = 7
   return { close, card };
 }
 
+const LS_AUDIO_MUTED = 'pg_admin_audio_muted';
+export function isAudioMuted() {
+  try { return localStorage.getItem(LS_AUDIO_MUTED) === 'true'; } catch { return false; }
+}
+export function setAudioMuted(muted) {
+  try { localStorage.setItem(LS_AUDIO_MUTED, muted ? 'true' : 'false'); } catch {}
+}
+
 /** เสียงเอฟเฟกต์กระดิ่งเมื่อกดอนุมัติรายงานสำเร็จ (Web Audio API 100% Offline ไม่ต้องพึ่งไฟล์ภายนอก) */
 export function playApprovalChime() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -296,6 +314,7 @@ export function playApprovalChime() {
 
 /** เสียงคลิกปุ่ม / สลับแท็บ / ฟิลเตอร์ (Soft UI Pop) */
 export function playNavClickSound() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -318,6 +337,7 @@ export function playNavClickSound() {
 
 /** เสียงรีเฟรชข้อมูล (Futuristic Cyber Sweep & Radar Pulse) */
 export function playRefreshSound() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -355,6 +375,7 @@ export function playRefreshSound() {
 
 /** เสียงเมื่อซิงค์ข้อมูลสดสำเร็จ (Positive Digital Sync Harmonic) */
 export function playSyncSuccessChime() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -378,6 +399,7 @@ export function playSyncSuccessChime() {
 
 /** เสียงเปลี่ยนธีม (Mechanical Click) */
 export function playThemeSound() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -400,6 +422,7 @@ export function playThemeSound() {
 
 /** เสียงแจ้งเตือน/ลบ/ถอนอนุมัติ (Alert Tone) */
 export function playWarningSound() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -422,6 +445,7 @@ export function playWarningSound() {
 
 /** เสียงแจ้งเตือนข้อความ/รายงานใหม่เข้ามา (Melodic Notification Chime) */
 export function playNotificationAlertSound() {
+  if (isAudioMuted()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -561,15 +585,15 @@ export function showApprovalSuccessDialog({ title = 'อนุมัติรา
     // Report Detail Card
     reportName ? h('div', {
       style: {
-        background: 'rgba(34, 197, 94, 0.08)',
-        border: '1px solid rgba(34, 197, 94, 0.25)',
-        borderRadius: '14px',
+        background: 'rgba(16, 185, 129, 0.08)',
+        border: '1px solid rgba(16, 185, 129, 0.25)',
+        borderRadius: '12px',
         padding: '12px 14px',
-        marginBottom: '20px',
+        marginBottom: '18px',
         textAlign: 'left'
       }
     },
-      h('div', { style: { fontSize: '11px', color: '#4ade80', fontWeight: '500', marginBottom: '2px' } }, '📍 จุดที่อนุมัติขึ้นแผนที่สาธารณะ:'),
+      h('div', { style: { fontSize: '11px', color: '#34d399', fontWeight: '500', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }, html: `${icon('pin', 12)} <span>จุดที่อนุมัติขึ้นแผนที่สาธารณะ</span>` }),
       h('div', { style: { fontSize: '14px', fontWeight: '500', color: '#f1f5f9' } }, reportName),
       district ? h('div', { style: { fontSize: '12px', color: '#94a3b8', marginTop: '2px' } }, `อ.${district}`) : null
     ) : null,
@@ -704,12 +728,16 @@ export function normDistrict(raw, gpsStatus = null, ageMs = 0) {
 
 /** เกณฑ์ระดับน้ำ 3 ระดับ ตรงกับปุ่มรายงานบนเว็บหลัก */
 export const LEVELS = {
-  1: { level: 1, label: 'ปกติ', range: '5 - 20 ซม.', tone: 'ok' },
+  0: { level: 0, label: 'แห้งปกติ', range: '0 ซม.', tone: 'neutral' },
+  1: { level: 1, label: 'เฝ้าระวัง', range: '5 - 20 ซม.', tone: 'ok' },
   2: { level: 2, label: 'ปานกลาง', range: '21 - 50 ซม.', tone: 'warn' },
-  3: { level: 3, label: 'วิกฤต', range: 'มากกว่า 50 ซม.', tone: 'crit' }
+  3: { level: 3, label: 'วิกฤต', range: 'มากกว่า 50 ซม.', tone: 'danger' }
 };
 export function levelInfo(r) {
   const d = Number(r.depth_cm ?? r.depthCm);
+  if (isFinite(d) && d === 0 && (r.is_resolved || r.isResolved || r.autoRemovedBecauseDry || r.waterTrend === 'dry')) {
+    return LEVELS[0];
+  }
   let lv = isFinite(d) && d > 0 ? (d > 50 ? 3 : d >= 21 ? 2 : 1) : Number(r.level);
   if (![1, 2, 3].includes(lv)) {
     lv = 1;

@@ -29,7 +29,9 @@ language sql stable security definer set search_path = public as $$
     and (
       lower(coalesce(auth.jwt() ->> 'email', '')) in (
         'admin_prakanguard01@prakanguard.org',
-        'admin_prakanguard02@prakanguard.org'
+        'admin_prakanguard02@prakanguard.org',
+        'admin_prakanguard01@prakanguard.or',
+        'admin_prakanguard02@prakanguard.or'
       )
       or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin'
     );

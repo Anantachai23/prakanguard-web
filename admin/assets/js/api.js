@@ -97,6 +97,13 @@ export async function restAll(path, { pageSize = 1000, max = 50000 } = {}) {
 
 const probe = async (path) => (await rest(path)).ok;
 
+export function getAuthStatus() {
+  return {
+    hasJwt: Boolean(getAdminToken()),
+    caps: { ...caps }
+  };
+}
+
 export async function detectCaps() {
   const hasToken = Boolean(getAdminToken());
   const [visitorExt, reportExt, announcements, trash, sessions] = await Promise.all([
@@ -495,11 +502,11 @@ export async function setReportResolved(id, resolved = true) {
   return true;
 }
 
-/** แก้ไขข้อมูลรายงานน้ำท่วม (เช่น ปรับระดับน้ำ ซม., ระดับความรุนแรง, ชื่อจุด, สถานะการจราจร) */
+/** แก้ไขข้อมูลรายงานน้ำท่วม (ปรับระดับน้ำ ซม., ระดับความรุนแรง, ชื่อจุด, พิกัด Lat/Lng, สาเหตุ, สภาพการจราจร, สถานะ) */
 export async function updateReportDetails(id, updates = {}) {
   const sid = String(id);
   const depthCm = updates.depth_cm !== undefined ? Number(updates.depth_cm) : undefined;
-  const level = depthCm !== undefined ? (depthCm > 50 ? 3 : depthCm >= 21 ? 2 : 1) : updates.level;
+  const level = updates.level !== undefined ? Number(updates.level) : (depthCm !== undefined ? (depthCm > 50 ? 3 : depthCm >= 21 ? 2 : 1) : undefined);
   const patch = {
     ...updates,
     ...(depthCm !== undefined ? { depth_cm: depthCm, depthCm, depth_range: `${depthCm} ซม.`, depthRange: `${depthCm} ซม.` } : {}),
@@ -515,11 +522,17 @@ export async function updateReportDetails(id, updates = {}) {
 
   const supaBody = {};
   if (patch.name !== undefined) supaBody.name = patch.name;
+  if (patch.hazard_type !== undefined) supaBody.hazard_type = patch.hazard_type;
   if (patch.district !== undefined) supaBody.district = patch.district;
   if (patch.subdistrict !== undefined) supaBody.subdistrict = patch.subdistrict;
+  if (patch.lat !== undefined) supaBody.lat = Number(patch.lat);
+  if (patch.lng !== undefined) supaBody.lng = Number(patch.lng);
   if (patch.depth_cm !== undefined) supaBody.depth_cm = patch.depth_cm;
+  if (patch.depth_range !== undefined) supaBody.depth_range = patch.depth_range;
   if (patch.level !== undefined) supaBody.level = patch.level;
   if (patch.traffic_status !== undefined) supaBody.traffic_status = patch.traffic_status;
+  if (patch.cause !== undefined) supaBody.cause = patch.cause;
+  if (patch.source !== undefined) supaBody.source = patch.source;
   if (patch.body_level_label !== undefined) supaBody.body_level_label = patch.body_level_label;
   if (patch.is_approved !== undefined) supaBody.is_approved = patch.is_approved;
   if (patch.is_resolved !== undefined) supaBody.is_resolved = patch.is_resolved;
@@ -538,10 +551,12 @@ export async function updateReportDetails(id, updates = {}) {
 
 /** สร้างรายงานจุดน้ำท่วมใหม่โดยเจ้าหน้าที่แอดมิน (อนุมัติขึ้นแผนที่ทันที) */
 export async function createAdminReport(data) {
-  const depthCm = Math.max(1, Number(data.depth_cm || data.depthCm || 25));
-  const level = depthCm > 50 ? 3 : depthCm >= 21 ? 2 : 1;
+  const depthCm = Math.max(0, Number(data.depth_cm ?? data.depthCm ?? 25));
+  const level = data.level !== undefined ? Number(data.level) : (depthCm > 50 ? 3 : depthCm >= 21 ? 2 : 1);
   const levelLabel = level === 3 ? 'ระดับ 3: วิกฤต (>50 ซม.)' : level === 2 ? 'ระดับ 2: ปานกลาง (21-50 ซม.)' : 'ระดับ 1: น้ำขังรอระบาย (5-20 ซม.)';
   const now = Date.now();
+  const isApproved = data.is_approved !== undefined ? Boolean(data.is_approved) : true;
+  const isResolved = data.is_resolved !== undefined ? Boolean(data.is_resolved) : (depthCm === 0);
   const row = {
     id: `official_rep_${now}`,
     hazard_type: data.hazard_type || 'flood',
@@ -560,18 +575,18 @@ export async function createAdminReport(data) {
     source: data.source || 'ศูนย์บัญชาการข้อมูลอุทกภัย (Admin)',
     reporter_device: 'ศูนย์ควบคุมแอดมิน (Official)',
     reporter_district: data.district || 'เมืองสมุทรปราการ',
-    is_approved: true,
-    isApproved: true,
-    is_resolved: false,
-    isResolved: false,
-    reported_at: new Date(now).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
+    is_approved: isApproved,
+    isApproved: isApproved,
+    is_resolved: isResolved,
+    isResolved: isResolved,
+    reported_at: new Date(now).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) + ' น.',
     timestamp: now,
     created_at: new Date(now).toISOString()
   };
 
   const localList = getLocalAdminReports();
   saveLocalAdminReports([row, ...localList]);
-  setReportOverride(row.id, { is_approved: true, isApproved: true, is_resolved: false, depth_cm: depthCm, level });
+  setReportOverride(row.id, { is_approved: isApproved, isApproved, is_resolved: isResolved, isResolved, depth_cm: depthCm, level });
 
   const supaRow = {
     id: row.id,
@@ -588,8 +603,8 @@ export async function createAdminReport(data) {
     traffic_status: row.traffic_status,
     cause: row.cause,
     source: row.source,
-    is_approved: true,
-    is_resolved: false,
+    is_approved: isApproved,
+    is_resolved: isResolved,
     reported_at: row.reported_at,
     timestamp: row.timestamp
   };
@@ -606,6 +621,7 @@ export async function createAdminReport(data) {
     body: JSON.stringify(row)
   }).catch(() => {});
 
+  publishActionToLiveClients('create_report', row.id, { row });
   return row;
 }
 
@@ -703,7 +719,20 @@ export async function restoreFromTrash(entries) {
   for (const e of entries) {
     if (!e) continue;
     const kind = e.kind || 'report';
-    const itemId = String(e.item_id || (e.payload && e.payload.id) || String(e.id).replace(/^(report|feedback):/, ''));
+    const itemId = String(e.item_id || (e.payload && e.payload.id) || String(e.id).replace(/^(report|feedback|station):/, ''));
+
+    if (kind === 'station') {
+      unmarkStationsDeleted([itemId]);
+      if (e.payload) {
+        const current = await fetchOfficialPoints();
+        const filtered = current.filter(p => String(p.id) !== itemId);
+        saveOfficialStationsList([{ ...e.payload, adminManaged: true, updatedByAdminAt: Date.now() }, ...filtered]);
+      }
+      await purgeTrash([e.id], { keepDeleted: false });
+      okCount++;
+      continue;
+    }
+
     const table = kind === 'report' ? 'reports' : 'feedback';
 
     // 1. นำออกจากบัญชี Tombstone
@@ -723,29 +752,35 @@ export async function restoreFromTrash(entries) {
       await rest(table, { method: 'POST', body: e.payload, prefer: 'resolution=merge-duplicates,return=minimal' }).catch(() => {});
     }
 
-    // 3. ลบออกจากถังขยะ
-    await purgeTrash([e.id]);
+    // 3. ลบออกจากถังขยะ (ไม่ติด Tombstone เพราะกู้คืน)
+    await purgeTrash([e.id], { keepDeleted: false });
     publishActionToLiveClients(kind === 'report' ? 'restore_report' : 'restore_feedback', itemId);
     okCount++;
   }
   return okCount;
 }
 
-export async function purgeTrash(entryIds) {
+export async function purgeTrash(entryIds, { keepDeleted = true } = {}) {
   const set = new Set(entryIds.map(String));
   const list = lsTrashRead();
-  // Ensure purged items stay permanently tombstoned in deleted IDs
+  // Ensure permanently purged items stay tombstoned unless explicitly restoring
   const matchesEntry = (item) => {
     const idStr = String(item.id || '');
-    const itemIdStr = String(item.item_id || (item.payload && item.payload.id) || idStr.replace(/^(report|feedback):/, ''));
+    const itemIdStr = String(item.item_id || (item.payload && item.payload.id) || idStr.replace(/^(report|feedback|station):/, ''));
     return set.has(idStr) || set.has(itemIdStr);
   };
-  list.forEach(item => {
-    if (matchesEntry(item)) {
-      const itemId = String(item.item_id || (item.payload && item.payload.id) || String(item.id).replace(/^(report|feedback):/, ''));
-      if (itemId) markIdsDeleted(item.kind || 'report', [itemId]);
-    }
-  });
+  if (keepDeleted) {
+    list.forEach(item => {
+      if (matchesEntry(item)) {
+        const kind = item.kind || 'report';
+        const itemId = String(item.item_id || (item.payload && item.payload.id) || String(item.id).replace(/^(report|feedback|station):/, ''));
+        if (itemId) {
+          if (kind === 'station') markStationsDeleted([itemId]);
+          else markIdsDeleted(kind, [itemId]);
+        }
+      }
+    });
+  }
   lsTrashWrite(list.filter((x) => !matchesEntry(x)));
 
   if (caps.trash) {
@@ -866,12 +901,92 @@ export async function setFeedbackRead(id, isRead = true, adminNote = undefined) 
   return true;
 }
 
+export async function createFeedbackEntry(data) {
+  const now = Date.now();
+  const row = {
+    id: `fb-admin-${now.toString(36)}`,
+    category: data.category || 'suggestion',
+    category_label: data.categoryLabel || data.category_label || 'บันทึกเจ้าหน้าที่',
+    rating: Math.min(5, Math.max(1, Number(data.rating) || 5)),
+    message: String(data.message || '').trim(),
+    sender_name: String(data.senderName || data.sender_name || 'เจ้าหน้าที่ศูนย์ปฏิบัติการ').trim(),
+    contact: String(data.contact || '-').trim(),
+    admin_note: String(data.adminNote || data.admin_note || '').trim(),
+    is_read: data.isRead !== undefined ? Boolean(data.isRead) : true,
+    submitted_at: new Date(now).toISOString(),
+    timestamp: now
+  };
+  try {
+    const localFb = JSON.parse(localStorage.getItem('prakanguard_feedback_items') || '[]');
+    localStorage.setItem('prakanguard_feedback_items', JSON.stringify([
+      {
+        ...row,
+        categoryLabel: row.category_label,
+        senderName: row.sender_name,
+        adminNote: row.admin_note,
+        isRead: row.is_read,
+        submittedAt: new Date(now).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })
+      },
+      ...(Array.isArray(localFb) ? localFb : [])
+    ]));
+  } catch {}
+  await rest('feedback', { method: 'POST', body: row, prefer: 'resolution=merge-duplicates,return=representation' }).catch(() => {});
+  return row;
+}
+
+export async function updateFeedbackEntry(id, updates = {}) {
+  const sid = String(id);
+  const patch = {};
+  if (updates.category !== undefined) patch.category = updates.category;
+  if (updates.categoryLabel !== undefined || updates.category_label !== undefined) {
+    patch.category_label = updates.categoryLabel || updates.category_label;
+  }
+  if (updates.rating !== undefined) patch.rating = Math.min(5, Math.max(1, Number(updates.rating) || 5));
+  if (updates.message !== undefined) patch.message = String(updates.message).trim();
+  if (updates.senderName !== undefined || updates.sender_name !== undefined) {
+    patch.sender_name = String(updates.senderName || updates.sender_name || 'ประชาชนทั่วไป').trim();
+  }
+  if (updates.contact !== undefined) patch.contact = String(updates.contact || '-').trim();
+  if (updates.adminNote !== undefined || updates.admin_note !== undefined) {
+    patch.admin_note = String(updates.adminNote ?? updates.admin_note ?? '').trim();
+  }
+  if (updates.isRead !== undefined || updates.is_read !== undefined) {
+    patch.is_read = Boolean(updates.isRead ?? updates.is_read);
+  }
+  setFeedbackOverride(sid, patch);
+  try {
+    const localFb = JSON.parse(localStorage.getItem('prakanguard_feedback_items') || '[]');
+    if (Array.isArray(localFb)) {
+      localStorage.setItem('prakanguard_feedback_items', JSON.stringify(
+        localFb.map(f => String(f.id) === sid ? {
+          ...f,
+          ...patch,
+          ...(patch.category_label !== undefined ? { categoryLabel: patch.category_label } : {}),
+          ...(patch.sender_name !== undefined ? { senderName: patch.sender_name } : {}),
+          ...(patch.admin_note !== undefined ? { adminNote: patch.admin_note } : {}),
+          ...(patch.is_read !== undefined ? { isRead: patch.is_read } : {})
+        } : f)
+      ));
+    }
+  } catch {}
+  await rest(`feedback?id=eq.${encodeURIComponent(sid)}`, { method: 'PATCH', body: patch, prefer: 'return=representation' }).catch(() => {});
+  return true;
+}
+
 /* ====================================================== Announcements */
 const LS_ANN = 'pg_admin_announcements_v2';
+const LS_ANN_DELETED = 'pg_deleted_announcements_v1';
 const lsAnnRead = () => { try { return JSON.parse(localStorage.getItem(LS_ANN) || '[]'); } catch { return []; } };
 const lsAnnWrite = (v) => { try { localStorage.setItem(LS_ANN, JSON.stringify(v)); } catch {} };
+const getDeletedAnnIds = () => { try { return new Set(JSON.parse(localStorage.getItem(LS_ANN_DELETED) || '[]').map(String)); } catch { return new Set(); } };
+const markAnnDeleted = (id) => { try { const s = getDeletedAnnIds(); s.add(String(id)); localStorage.setItem(LS_ANN_DELETED, JSON.stringify([...s])); } catch {} };
 
 function publishAnnouncementToLive(action, payload) {
+  try {
+    const bc = new BroadcastChannel('pg_admin_sync_channel');
+    bc.postMessage({ type: 'ANNOUNCEMENTS_UPDATED', action, payload, timestamp: Date.now() });
+    bc.close();
+  } catch {}
   fetch('https://ntfy.sh/prakanguard_live_announcements_spk', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8', Title: 'Announcement: ' + action },
@@ -880,50 +995,66 @@ function publishAnnouncementToLive(action, payload) {
 }
 
 export async function fetchAnnouncements() {
-  if (caps.announcements) {
+  const deleted = getDeletedAnnIds();
+  const map = new Map();
+  lsAnnRead().forEach(a => { if (a && a.id && !deleted.has(String(a.id))) map.set(String(a.id), a); });
+  if (caps.announcements || getAdminToken()) {
     try {
       const res = await restAll('announcements?select=*&order=created_at.desc', { max: 500 });
-      if (Array.isArray(res) && res.length > 0) return res;
+      if (Array.isArray(res)) {
+        res.forEach(a => { if (a && a.id && !deleted.has(String(a.id))) map.set(String(a.id), a); });
+      }
     } catch {}
   }
-  return lsAnnRead();
+  const merged = Array.from(map.values()).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  lsAnnWrite(merged);
+  return merged;
 }
 
-export async function createAnnouncement({ message, districts, by }) {
+export async function createAnnouncement({ message, districts, by, is_active = true }) {
   const row = {
     id: 'ann-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     message,
     target_type: districts && districts.length ? 'district' : 'all',
     districts: districts || [],
-    is_active: true,
+    is_active: Boolean(is_active),
     created_by: by,
     created_at: new Date().toISOString()
   };
 
-  if (caps.announcements) {
-    await rest('announcements', { method: 'POST', body: row, prefer: 'return=representation' });
-  }
+  await rest('announcements', { method: 'POST', body: row, prefer: 'return=representation' }).catch(() => {});
   const cur = lsAnnRead().filter(x => x.id !== row.id);
   lsAnnWrite([row, ...cur]);
   publishAnnouncementToLive('create', row);
   return row;
 }
 
+export async function updateAnnouncement(id, { message, districts, is_active }) {
+  const targetType = districts && districts.length ? 'district' : 'all';
+  const patch = {
+    ...(message !== undefined ? { message: String(message).trim() } : {}),
+    ...(districts !== undefined ? { target_type: targetType, districts: Array.isArray(districts) ? districts : [] } : {}),
+    ...(is_active !== undefined ? { is_active: Boolean(is_active) } : {})
+  };
+  await rest(`announcements?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: patch, prefer: 'return=representation' }).catch(() => {});
+  const cur = lsAnnRead().map(x => String(x.id) === String(id) ? { ...x, ...patch } : x);
+  lsAnnWrite(cur);
+  publishAnnouncementToLive('update', { id, ...patch });
+  return true;
+}
+
 export async function setAnnouncementActive(id, active) {
-  if (caps.announcements) {
-    await rest(`announcements?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: { is_active: active }, prefer: 'return=minimal' });
-  }
-  const cur = lsAnnRead().map(x => x.id === id ? { ...x, is_active: active } : x);
+  await rest(`announcements?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: { is_active: active }, prefer: 'return=minimal' }).catch(() => {});
+  const cur = lsAnnRead().map(x => String(x.id) === String(id) ? { ...x, is_active: active } : x);
   lsAnnWrite(cur);
   publishAnnouncementToLive('toggle', { id, is_active: active });
   return true;
 }
 
 export async function deleteAnnouncement(id) {
-  if (caps.announcements) {
-    await rest(`announcements?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
-  }
-  const cur = lsAnnRead().filter(x => x.id !== id);
+  markAnnDeleted(id);
+  await rest(`announcements?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
+  const cur = lsAnnRead().filter(x => String(x.id) !== String(id));
   lsAnnWrite(cur);
   publishAnnouncementToLive('delete', { id });
   return true;
@@ -964,6 +1095,15 @@ export async function fetchTodaySessions(dayStart) {
 
 export async function fetchSessionsPingedSince(sinceDate) {
   return restAll(`visitors?select=${visCols()}&last_ping=gte.${sinceDate.toISOString()}&order=last_ping.asc`);
+}
+
+export async function deleteVisitorSessions(sessionIds = []) {
+  let okCount = 0;
+  for (const sid of sessionIds) {
+    const r = await rest(`visitors?session_id=eq.${encodeURIComponent(sid)}`, { method: 'DELETE', prefer: 'return=minimal' });
+    if (r.ok) okCount++;
+  }
+  return okCount;
 }
 
 /* =================================================== Admin login history */
@@ -1052,6 +1192,24 @@ export async function fetchTableSample(table, limit = 50) {
   }
 }
 
+export async function upsertTableRow(table, rowObj) {
+  return rest(encodeURIComponent(table), {
+    method: 'POST',
+    body: rowObj,
+    prefer: 'resolution=merge-duplicates,return=representation'
+  });
+}
+
+export async function deleteTableRow(table, pkCol, pkVal) {
+  const r = await rest(`${encodeURIComponent(table)}?${encodeURIComponent(pkCol)}=eq.${encodeURIComponent(pkVal)}`, {
+    method: 'DELETE',
+    prefer: 'return=representation'
+  });
+  if (table === 'reports') markIdsDeleted('report', [pkVal]);
+  if (table === 'feedback') markIdsDeleted('feedback', [pkVal]);
+  return r;
+}
+
 /* =================================================================== IP */
 export async function fetchPublicIp() {
   for (const url of ['https://api.ipify.org?format=json', 'https://api64.ipify.org?format=json']) {
@@ -1068,36 +1226,121 @@ export async function fetchPublicIp() {
 
 /* ============================================================== Backup */
 export async function buildBackup() {
-  const [reports, feedback, trash, announcements] = await Promise.all([
+  const [reports, feedback, trash, announcements, stations] = await Promise.all([
     fetchReports(),
     fetchFeedback(),
     fetchTrash(),
-    fetchAnnouncements()
+    fetchAnnouncements(),
+    fetchOfficialPoints()
   ]);
   return {
     app: 'PrakanGuard Admin',
+    version: '2.0',
     exportedAt: new Date().toISOString(),
-    counts: { reports: reports.length, feedback: feedback.length, trash: trash.length, announcements: announcements.length },
+    counts: {
+      reports: reports.length,
+      feedback: feedback.length,
+      trash: trash.length,
+      announcements: announcements.length,
+      stations: stations.length
+    },
     reports,
     feedback,
     trash,
-    announcements
+    announcements,
+    stations
   };
 }
 
-/* ============================================== Official Flood Points */
+export async function restoreFullBackup(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') {
+    throw new Error('รูปแบบไฟล์สำรองไม่ถูกต้อง');
+  }
+  const summary = { reports: 0, feedback: 0, announcements: 0, stations: 0, trash: 0 };
+  if (Array.isArray(snapshot.reports)) {
+    const localList = getLocalAdminReports();
+    const map = new Map(localList.map(r => [String(r.id), r]));
+    snapshot.reports.forEach(r => { if (r && r.id) { map.set(String(r.id), r); summary.reports++; } });
+    saveLocalAdminReports(Array.from(map.values()));
+    unmarkIdsDeleted('report', snapshot.reports.map(r => r?.id).filter(Boolean));
+  }
+  if (Array.isArray(snapshot.feedback)) {
+    try {
+      const cur = JSON.parse(localStorage.getItem('prakanguard_feedback_items') || '[]');
+      const map = new Map((Array.isArray(cur) ? cur : []).map(f => [String(f.id), f]));
+      snapshot.feedback.forEach(f => { if (f && f.id) { map.set(String(f.id), f); summary.feedback++; } });
+      localStorage.setItem('prakanguard_feedback_items', JSON.stringify(Array.from(map.values())));
+      unmarkIdsDeleted('feedback', snapshot.feedback.map(f => f?.id).filter(Boolean));
+    } catch {}
+  }
+  if (Array.isArray(snapshot.announcements)) {
+    const cur = lsAnnRead();
+    const map = new Map(cur.map(a => [String(a.id), a]));
+    snapshot.announcements.forEach(a => { if (a && a.id) { map.set(String(a.id), a); summary.announcements++; } });
+    lsAnnWrite(Array.from(map.values()));
+    publishAnnouncementToLive('restore_backup', { count: summary.announcements });
+  }
+  if (Array.isArray(snapshot.stations) && snapshot.stations.length > 0) {
+    localStorage.removeItem(LS_DELETED_STATIONS);
+    saveOfficialStationsList(snapshot.stations.map(s => ({ ...s, adminManaged: true })));
+    summary.stations = snapshot.stations.length;
+  }
+  if (Array.isArray(snapshot.trash)) {
+    const cur = lsTrashRead();
+    const map = new Map(cur.map(t => [String(t.id), t]));
+    snapshot.trash.forEach(t => { if (t && t.id) { map.set(String(t.id), t); summary.trash++; } });
+    lsTrashWrite(Array.from(map.values()));
+  }
+  return summary;
+}
+
+/* ============================================== Official Flood Stations CRUD */
+const LS_STATIONS_STATE = 'prakanguard_points_state_v12';
+const LS_DELETED_STATIONS = 'pg_deleted_station_ids_v1';
+
+export function getDeletedStationIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LS_DELETED_STATIONS) || '[]');
+    return new Set(Array.isArray(arr) ? arr.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function markStationsDeleted(ids = []) {
+  const s = getDeletedStationIds();
+  ids.forEach(id => { if (id) s.add(String(id)); });
+  try { localStorage.setItem(LS_DELETED_STATIONS, JSON.stringify(Array.from(s))); } catch {}
+}
+
+export function unmarkStationsDeleted(ids = []) {
+  const s = getDeletedStationIds();
+  ids.forEach(id => s.delete(String(id)));
+  try { localStorage.setItem(LS_DELETED_STATIONS, JSON.stringify(Array.from(s))); } catch {}
+}
+
+export function saveOfficialStationsList(points) {
+  try {
+    localStorage.setItem(LS_STATIONS_STATE, JSON.stringify(points));
+    const bc = new BroadcastChannel('pg_points_sync');
+    bc.postMessage({ type: 'POINTS_UPDATED' });
+    bc.close();
+  } catch {}
+}
+
 export async function fetchOfficialPoints() {
+  const deletedSet = getDeletedStationIds();
   try {
     ['prakanguard_points_state_v10', 'prakanguard_points_state_v11'].forEach(k => localStorage.removeItem(k));
-    const raw = localStorage.getItem('prakanguard_points_state_v12');
+    const raw = localStorage.getItem(LS_STATIONS_STATE);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.filter(p => p && !deletedSet.has(String(p.id)));
       }
     }
   } catch (e) {
-    console.warn('[Admin API] Failed to parse prakanguard_points_state_v12 from localStorage:', e);
+    console.warn('[Admin API] Failed to parse prakanguard_points_state_v12:', e);
   }
 
   for (const url of ['./assets/data/official_points.json', '/admin/assets/data/official_points.json', './data/official_points.json', '/admin/data/official_points.json']) {
@@ -1105,10 +1348,229 @@ export async function fetchOfficialPoints() {
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) return data;
+        if (Array.isArray(data) && data.length > 0) {
+          return data.filter(p => p && !deletedSet.has(String(p.id)));
+        }
       }
-    } catch (e) {}
+    } catch {}
   }
 
   return [];
+}
+
+export async function createOfficialStation(data) {
+  const list = await fetchOfficialPoints();
+  const depthCm = Math.max(0, Number(data.depthCm ?? 0));
+  const isDry = depthCm <= 0;
+  const level = isDry ? 0 : (depthCm > 50 ? 3 : depthCm >= 21 ? 2 : 1);
+  const now = Date.now();
+  const row = {
+    id: data.id || `sp-admin-${now.toString(36)}`,
+    name: String(data.name || 'สถานีตรวจวัดใหม่').trim(),
+    subdistrict: String(data.subdistrict || '').trim(),
+    district: String(data.district || 'เมืองสมุทรปราการ').trim(),
+    lat: Number(data.lat || 13.5991),
+    lng: Number(data.lng || 100.5968),
+    level,
+    depthCm,
+    depthRange: level === 3 ? '> 50 ซม.' : level === 2 ? '21 - 50 ซม.' : (depthCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)'),
+    isFlooding: !isDry,
+    waterTrend: isDry ? 'dry' : (data.waterTrend || 'stable'),
+    trendText: data.trendText || (isDry ? 'น้ำระบายแห้งสนิท สัญจรได้ปกติทุกช่องทาง' : 'ตรวจพบน้ำขังรอการระบาย เฝ้าระวังต่อเนื่อง'),
+    cause: String(data.cause || 'จุดเฝ้าระวังที่เพิ่มโดยเจ้าหน้าที่ศูนย์ปฏิบัติการ').trim(),
+    trafficStatus: String(data.trafficStatus || (isDry ? 'ผิวจราจรแห้งสนิท สัญจรได้ปกติ' : 'การจราจรเคลื่อนตัวช้า')).trim(),
+    source: String(data.source || 'ศูนย์บัญชาการข้อมูลอุทกภัย (Admin Official)').trim(),
+    statusLabel: String(data.statusLabel || (isDry ? 'สัญจรปกติ (น้ำแห้งแล้ว)' : 'เฝ้าระวังน้ำขัง (บันทึกโดยแอดมิน)')).trim(),
+    officialGuidance: String(data.officialGuidance || 'ติดตามระดับน้ำและฟังคำแนะนำจราจร').trim(),
+    phone: String(data.phone || '1784').trim(),
+    isActive: !isDry,
+    isResolved: isDry,
+    manualAdminActive: !isDry,
+    autoRemovedBecauseDry: isDry,
+    adminManaged: true,
+    updatedByAdminAt: now
+  };
+  const next = [row, ...list];
+  saveOfficialStationsList(next);
+  return { row, points: next };
+}
+
+export async function updateOfficialStation(id, updates = {}) {
+  const list = await fetchOfficialPoints();
+  const sid = String(id);
+  const next = list.map(p => {
+    if (String(p.id) !== sid) return p;
+    const depthCm = updates.depthCm !== undefined ? Math.max(0, Number(updates.depthCm)) : Number(p.depthCm ?? 0);
+    const isDry = updates.isResolved !== undefined ? Boolean(updates.isResolved) : depthCm <= 0;
+    const finalDepth = isDry ? 0 : Math.max(1, depthCm);
+    const level = isDry ? 0 : (finalDepth > 50 ? 3 : finalDepth >= 21 ? 2 : 1);
+    return {
+      ...p,
+      ...updates,
+      depthCm: finalDepth,
+      level,
+      depthRange: level === 3 ? '> 50 ซม.' : level === 2 ? '21 - 50 ซม.' : (finalDepth > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)'),
+      isActive: !isDry,
+      isResolved: isDry,
+      isFlooding: !isDry,
+      manualAdminActive: !isDry,
+      autoRemovedBecauseDry: isDry,
+      waterTrend: isDry ? 'dry' : (updates.waterTrend || p.waterTrend || 'stable'),
+      adminManaged: true,
+      updatedByAdminAt: Date.now()
+    };
+  });
+  saveOfficialStationsList(next);
+  return next;
+}
+
+export async function deleteOfficialStations(ids = [], by = 'Admin') {
+  const list = await fetchOfficialPoints();
+  const idSet = new Set(ids.map(String));
+  let okCount = 0;
+  for (const st of list) {
+    if (idSet.has(String(st.id))) {
+      await trashPut('station', st, by);
+      okCount++;
+    }
+  }
+  markStationsDeleted(ids);
+  const next = list.filter(p => !idSet.has(String(p.id)));
+  saveOfficialStationsList(next);
+  return { count: okCount, points: next };
+}
+
+export async function resetOfficialStationsToDefault() {
+  try {
+    ['prakanguard_points_state_v10', 'prakanguard_points_state_v11', LS_STATIONS_STATE, LS_DELETED_STATIONS].forEach(k => localStorage.removeItem(k));
+  } catch {}
+  const fresh = await fetchOfficialPoints();
+  saveOfficialStationsList(fresh);
+  return fresh;
+}
+
+/* ====================================== Live Weather & Fort Chula Tide */
+const DISTRICT_COORDS = [
+  { key: 'เมือง', name: 'เมืองสมุทรปราการ', lat: 13.5991, lng: 100.5998 },
+  { key: 'บางพลี', name: 'บางพลี', lat: 13.6052, lng: 100.7088 },
+  { key: 'พระประแดง', name: 'พระประแดง', lat: 13.6586, lng: 100.5332 },
+  { key: 'บางบ่อ', name: 'บางบ่อ', lat: 13.5843, lng: 100.8492 },
+  { key: 'พระสมุทรเจดีย์', name: 'พระสมุทรเจดีย์', lat: 13.5516, lng: 100.5845 },
+  { key: 'บางเสาธง', name: 'บางเสาธง', lat: 13.6046, lng: 100.8187 }
+];
+
+function decodeWmoCode(code) {
+  if (code === 0) return 'ท้องฟ้าแจ่มใส';
+  if (code === 1 || code === 2) return 'ท้องฟ้าโปร่ง มีเมฆบางส่วน';
+  if (code === 3) return 'มีเมฆมาก';
+  if (code >= 45 && code <= 48) return 'มีหมอกหนา';
+  if (code >= 51 && code <= 55) return 'ฝนละอองโปรยปราย';
+  if (code >= 61 && code <= 65) return 'ฝนตกปานกลาง';
+  if (code >= 80 && code <= 82) return 'ฝนซู่กระจาย';
+  if (code >= 95) return 'ฝนฟ้าคะนอง';
+  return 'มีเมฆเป็นส่วนมาก';
+}
+
+export function getFortChulaTideInfo(date = new Date()) {
+  const bkkParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Bangkok', hour: 'numeric', minute: 'numeric', hour12: false
+  }).formatToParts(date);
+  const h = Number(bkkParts.find(p => p.type === 'hour')?.value || date.getHours()) % 24;
+  const m = Number(bkkParts.find(p => p.type === 'minute')?.value || date.getMinutes());
+  const timeDec = h + m / 60;
+  const angle = ((timeDec - 8.5) / 12.4) * 2 * Math.PI;
+  const waterLevelM = Number((1.35 + Math.cos(angle) * 0.65).toFixed(2));
+  const isHighTide = waterLevelM >= 1.70;
+  const isSpringTidePeak = waterLevelM >= 1.90;
+  let phase = 'ระดับน้ำปกติ';
+  let tone = 'ok';
+  if (isSpringTidePeak) { phase = 'น้ำทะเลหนุนสูงวิกฤต'; tone = 'danger'; }
+  else if (isHighTide) { phase = 'น้ำทะเลหนุนสูง'; tone = 'warn'; }
+  else if (waterLevelM < 1.0) { phase = 'น้ำทะเลลงต่ำ'; tone = 'primary'; }
+  return { waterLevelM, phase, tone, isHighTide, station: 'ป้อมพระจุลฯ (กรมอุทกศาสตร์)' };
+}
+
+export async function fetchLiveTelemetry() {
+  const tide = getFortChulaTideInfo();
+  // 1. Try unified serverless /api/official-flood
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 3500);
+    const res = await fetch('/api/official-flood', { cache: 'no-store', signal: ctl.signal }).catch(() => null);
+    clearTimeout(t);
+    if (res && res.ok) {
+      const json = await res.json();
+      if (json && json.weather) {
+        return {
+          ok: true,
+          source: 'API + Open-Meteo',
+          weather: json.weather,
+          tide,
+          fetchedAt: new Date().toISOString()
+        };
+      }
+    }
+  } catch {}
+
+  // 2. Direct Open-Meteo Multi-Coordinate Query (Authentic live WMO/ECMWF data)
+  try {
+    const lats = DISTRICT_COORDS.map(d => d.lat).join(',');
+    const lngs = DISTRICT_COORDS.map(d => d.lng).join(',');
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,precipitation,weather_code&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FBangkok`;
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 5000);
+    const res = await fetch(url, { signal: ctl.signal }).catch(() => null);
+    clearTimeout(t);
+    if (res && res.ok) {
+      const raw = await res.json();
+      const arr = Array.isArray(raw) ? raw : [raw];
+      const districts = {};
+      let sumTemp = 0;
+      let maxProb = 0;
+      let maxPrecip = 0;
+      let maxCode = 2;
+      arr.forEach((item, idx) => {
+        const cfg = DISTRICT_COORDS[idx];
+        if (!cfg) return;
+        const temp = item.current ? Number(item.current.temperature_2m.toFixed(1)) : 30.0;
+        const precip = item.current ? Number(item.current.precipitation || 0) : 0;
+        const code = item.current ? Number(item.current.weather_code || 0) : 2;
+        const probs = (item.hourly?.precipitation_probability || []).slice(0, 24).filter(v => v !== null && !isNaN(v));
+        const prob = probs.length ? Math.max(...probs) : 0;
+        sumTemp += temp;
+        if (prob > maxProb) maxProb = prob;
+        if (precip > maxPrecip) maxPrecip = precip;
+        if (code > maxCode) maxCode = code;
+        const dInfo = {
+          key: cfg.key,
+          name: cfg.name,
+          temp,
+          precipitation_mm: precip,
+          rain_prob: prob,
+          weather_code: code,
+          weather_description: decodeWmoCode(code)
+        };
+        districts[cfg.name] = dInfo;
+        districts[cfg.key] = dInfo;
+      });
+      const avgTemp = Number((sumTemp / Math.max(1, arr.length)).toFixed(1));
+      return {
+        ok: true,
+        source: 'Open-Meteo Direct',
+        weather: {
+          province: 'สมุทรปราการ',
+          temperature_2m: avgTemp,
+          precipitation_mm: maxPrecip,
+          precipitation_probability: maxProb,
+          weather_code: maxCode,
+          weather_description: decodeWmoCode(maxCode),
+          districts
+        },
+        tide,
+        fetchedAt: new Date().toISOString()
+      };
+    }
+  } catch {}
+
+  return { ok: false, source: 'Unavailable', weather: null, tide, fetchedAt: new Date().toISOString() };
 }

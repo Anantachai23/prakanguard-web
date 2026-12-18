@@ -180,49 +180,60 @@ export default function App() {
       localStorage.removeItem('prakanguard_points_state_v11');
       
       const saved = localStorage.getItem('prakanguard_points_state_v12');
+      let deletedStationIds = new Set();
+      try {
+        const delRaw = JSON.parse(localStorage.getItem('pg_deleted_station_ids_v1') || '[]');
+        if (Array.isArray(delRaw)) deletedStationIds = new Set(delRaw.map(String));
+      } catch (_) {}
+
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           const initMap = new Map(INITIAL_FLOOD_POINTS.map(p => [p.id, p]));
           const parsedIds = new Set(parsed.map(p => p.id));
 
-          // Merge saved items
-          const list = parsed.map(item => {
-            const initPoint = initMap.get(item.id);
-            const merged = initPoint 
-              ? { 
-                  ...initPoint, 
-                  ...item, 
-                  name: initPoint.name,
-                  lat: initPoint.lat,
-                  lng: initPoint.lng,
-                  subdistrict: initPoint.subdistrict || item.subdistrict,
-                  roadSegment: initPoint.roadSegment,
-                  waterTrend: initPoint.waterTrend || item.waterTrend,
-                  trendText: initPoint.trendText || item.trendText,
-                  depthCm: initPoint.depthCm !== undefined ? initPoint.depthCm : item.depthCm,
-                  isActive: initPoint.isActive !== undefined ? initPoint.isActive : (item.isActive ?? true),
-                  isResolved: initPoint.isResolved !== undefined ? initPoint.isResolved : false,
-                  trafficStatus: initPoint.trafficStatus || item.trafficStatus,
-                  statusLabel: initPoint.statusLabel || item.statusLabel,
-                  aliases: item.aliases || initPoint.aliases, 
-                  keywords: item.keywords || initPoint.keywords 
-                }
-              : item;
-            const dCm = Number(merged.depthCm ?? 0);
-            const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
-            const detectedDist = detectDistrictForCoordinates(merged.lat, merged.lng);
-            return {
-              ...merged,
-              district: detectedDist || merged.district,
-              level: lvl,
-              depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
-            };
-          });
+          // Merge saved items while strictly preserving Admin customizations
+          const list = parsed
+            .filter(item => item && !deletedStationIds.has(String(item.id)))
+            .map(item => {
+              const initPoint = initMap.get(item.id);
+              const isAdminManaged = Boolean(item.adminManaged || item.updatedByAdminAt || item.manualAdminActive !== undefined);
+              const merged = initPoint
+                ? (isAdminManaged
+                    ? { ...initPoint, ...item }
+                    : {
+                        ...initPoint,
+                        ...item,
+                        name: initPoint.name,
+                        lat: initPoint.lat,
+                        lng: initPoint.lng,
+                        subdistrict: initPoint.subdistrict || item.subdistrict,
+                        roadSegment: initPoint.roadSegment,
+                        waterTrend: initPoint.waterTrend || item.waterTrend,
+                        trendText: initPoint.trendText || item.trendText,
+                        depthCm: initPoint.depthCm !== undefined ? initPoint.depthCm : item.depthCm,
+                        isActive: initPoint.isActive !== undefined ? initPoint.isActive : (item.isActive ?? true),
+                        isResolved: initPoint.isResolved !== undefined ? initPoint.isResolved : false,
+                        trafficStatus: initPoint.trafficStatus || item.trafficStatus,
+                        statusLabel: initPoint.statusLabel || item.statusLabel,
+                        aliases: item.aliases || initPoint.aliases,
+                        keywords: item.keywords || initPoint.keywords
+                      })
+                : item;
+              const dCm = Number(merged.depthCm ?? 0);
+              const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
+              const detectedDist = detectDistrictForCoordinates(merged.lat, merged.lng);
+              return {
+                ...merged,
+                district: merged.district || detectedDist,
+                level: lvl,
+                depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+              };
+            });
 
-          // Ensure all initial points that weren't in saved list are preserved
+          // Ensure initial points not explicitly deleted by Admin are present
           INITIAL_FLOOD_POINTS.forEach(ip => {
-            if (!parsedIds.has(ip.id) && isPointInSamutPrakan(ip.lat, ip.lng)) {
+            if (!parsedIds.has(ip.id) && !deletedStationIds.has(String(ip.id)) && isPointInSamutPrakan(ip.lat, ip.lng)) {
               const dCm = Number(ip.depthCm ?? 0);
               const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
               const detectedDist = detectDistrictForCoordinates(ip.lat, ip.lng);
@@ -296,37 +307,66 @@ export default function App() {
       if (e.key === 'prakanguard_points_state_v12' && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             setPoints(parsed);
           }
         } catch (_) {}
       } else if (e.key === 'prakanguard_theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
         setTheme(e.newValue);
+      } else if (e.key === 'pg_admin_announcements_v2') {
+        checkAnnouncements();
+      } else if (e.key === 'pg_report_overrides_v1' || e.key === 'pg_deleted_report_ids_v1' || e.key === 'pg_admin_local_reports_v1') {
+        fetchRecentCloudReports().then(cloudReports => {
+          if (Array.isArray(cloudReports)) {
+            setCitizenReports(cloudReports);
+          }
+        }).catch(() => {});
       }
     };
     window.addEventListener('storage', onStorageSync);
 
-    let bc = null;
+    let bcPoints = null;
+    let bcAdmin = null;
     try {
-      bc = new BroadcastChannel('pg_points_sync');
-      bc.onmessage = (msg) => {
+      bcPoints = new BroadcastChannel('pg_points_sync');
+      bcPoints.onmessage = (msg) => {
         if (msg?.data?.type === 'POINTS_UPDATED') {
           try {
             const raw = localStorage.getItem('prakanguard_points_state_v12');
             if (raw) {
               const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed) && parsed.length > 0) setPoints(parsed);
+              if (Array.isArray(parsed)) setPoints(parsed);
             }
           } catch (_) {}
         }
       };
     } catch (_) {}
 
+    try {
+      bcAdmin = new BroadcastChannel('pg_admin_sync_channel');
+      bcAdmin.onmessage = (msg) => {
+        const act = msg?.data;
+        if (!act || !act.type) return;
+        if (act.type === 'ANNOUNCEMENTS_UPDATED') {
+          checkAnnouncements();
+        } else if (act.type === 'approve') {
+          handleApproveReport(act.id, false);
+        } else if (act.type === 'resolve') {
+          handleResolveReport(act.id, false);
+        } else if (act.type === 'reject' || act.type === 'delete_report') {
+          handleRejectReport(act.id, false);
+        } else if (act.type === 'update_report' || act.type === 'create_report' || act.type === 'restore_report' || act.type === 'unapprove') {
+          fetchRecentCloudReports().then(cloudReports => {
+            if (Array.isArray(cloudReports)) setCitizenReports(cloudReports);
+          }).catch(() => {});
+        }
+      };
+    } catch (_) {}
+
     return () => {
       window.removeEventListener('storage', onStorageSync);
-      if (bc) {
-        try { bc.close(); } catch (_) {}
-      }
+      if (bcPoints) { try { bcPoints.close(); } catch (_) {} }
+      if (bcAdmin) { try { bcAdmin.close(); } catch (_) {} }
     };
   }, []);
 
