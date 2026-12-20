@@ -315,3 +315,74 @@ html[data-theme] .pill, html[data-theme] .segmented, html[data-theme] .segmented
   html[data-theme] .tabs-pill { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
   html[data-theme] .tabs-pill .tab-pill-btn { flex: 0 0 auto; }
 }
+
+/* ---------- Login card: always light, whatever the saved theme ---------- */
+html[data-theme] .login-card-clean {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+html[data-theme] .login-card-clean .login-brand-org { color: #334155; font-weight: 600; font-size: 13.5px; }
+html[data-theme] .login-card-clean .login-brand-title { color: #0b2545; }
+html[data-theme] .login-card-clean .login-brand-logo,
+html[data-theme] .login-card-clean .login-brand-logo-wrap { box-shadow: none; filter: none; animation: none; }
+html[data-theme] .login-card-clean .login-admin-only-badge {
+  background: #fdecec;
+  color: #a61b1b;
+  border: 1px solid #f1b5b5;
+  border-radius: var(--radius-sm);
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[data-theme] .login-card-clean .floating-input-box {
+  background: #ffffff;
+  border: 1px solid #b8c2d1;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+html[data-theme] .login-card-clean .floating-input-box:focus-within {
+  border-color: #13315c;
+  outline: 2px solid #13315c;
+  outline-offset: 0;
+}
+html[data-theme] .login-card-clean .floating-input-field {
+  background: transparent;
+  color: #0f172a;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+html[data-theme] .login-card-clean .floating-input-field::placeholder { color: #64748b; opacity: 1; }
+html[data-theme] .login-card-clean .floating-input-icon,
+html[data-theme] .login-card-clean .toggle-pass-btn { color: #475569; }
+html[data-theme] .login-card-clean .floating-label { background: #ffffff; color: #334155; font-weight: 600; }
+html[data-theme] .login-card-clean .split-login-btn { background: #13315c; border-color: #13315c; color: #ffffff; }
+html[data-theme] .login-card-clean .split-login-btn:hover { background: #0b2545; }
+html[data-theme] .login-card-clean .login-official-footer,
+html[data-theme] .login-card-clean .login-footer-sub { color: #475569; }
+html[data-theme] .login-card-clean a { color: #13315c; text-decoration: underline; }
+html[data-theme] .login-card-clean .icon-btn { background: #ffffff; color: #13315c; border: 1px solid #b8c2d1; }
+
+/* admin.css sets these with !important, so the login card needs the same weight */
+html[data-theme] .login-card-clean .floating-input-box {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: 1px solid #b8c2d1 !important;
+  border-radius: var(--radius-md) !important;
+}
+html[data-theme] .login-card-clean .floating-input-box:focus-within {
+  border-color: #13315c !important;
+  box-shadow: 0 0 0 2px rgba(19, 49, 92, 0.25) !important;
+}
+html[data-theme] .login-card-clean .floating-input-field {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a;
+  font-size: 15px;
+}
+html[data-theme] .login-card-clean .floating-input-field:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+html[data-theme] .login-card-clean .floating-label { background: #ffffff !important; color: #334155 !important; }
+html[data-theme] .login-card-clean .login-admin-only-badge { color: #a61b1b !important; }
+html[data-theme] .login-card-clean .floating-input-field:placeholder-shown { -webkit-text-fill-color: #64748b; }
