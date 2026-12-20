@@ -1,65 +1,40 @@
-<p align="center">
-  <img src="public/logo.png" alt="PrakanGuard Logo" width="100"/>
-</p>
+# PrakanGuard
 
-<h1 align="center">PrakanGuard (ปราการการ์ด)</h1>
+A web application for reporting and monitoring road flooding in six districts of Samut Prakan Province, Thailand.
 
-<p align="center">
-  <strong>ระบบรายงานและติดตามสถานการณ์น้ำท่วมบนผิวจราจร 6 อำเภอ จังหวัดสมุทรปราการ แบบเรียลไทม์ 24 ชั่วโมง</strong>
-</p>
+Live site: [prakanguard-web.vercel.app](https://prakanguard-web.vercel.app)
 
-<p align="center">
-  🌐 <a href="https://prakanguard-web.vercel.app"><strong>เข้าสู่เว็บไซต์ทางการ: prakanguard-web.vercel.app</strong></a>
-</p>
+## Overview
 
----
+Samut Prakan is a low-lying area along the Chao Phraya River and the Gulf of Thailand. Heavy rainfall and high tides regularly cause flooding on main roads and local streets. PrakanGuard gives residents and drivers current flood levels, route conditions and short-term rain forecasts.
 
-## 🌊 เกี่ยวกับโครงการ (About Project)
+## Features
 
-จังหวัดสมุทรปราการเป็นพื้นที่ลุ่มต่ำริมแม่น้ำเจ้าพระยาและชายฝั่งอ่าวไทย เมื่อเกิดฝนตกหนักสะสมหรือน้ำทะเลหนุนสูง มักส่งผลให้ถนนสายหลักและซอยสำคัญเกิดน้ำท่วมขัง ส่งผลกระทบต่อการสัญจรและการใช้ชีวิตของประชาชน
+- Map of monitored flood points in six districts: Mueang Samut Prakan, Bang Phli, Phra Pradaeng, Bang Bo, Phra Samut Chedi and Bang Sao Thong. Road, satellite and terrain layers are available.
+- Three warning levels:
+  - Watch (5 to 20 cm): standing water on the road surface. Vehicles may pass with caution.
+  - High risk (21 to 50 cm): water at half wheel height. Small passenger cars should avoid the route.
+  - No passage (above 50 cm): all vehicles must avoid the route.
+- Rain detection and 24-hour hourly forecast, refreshed every 5 minutes.
+- Citizen reports with flood depth, photograph and GPS location.
+- Assistant that suggests routes around flooded points and lists emergency contacts.
+- Responsive layout with a dark mode.
 
-**PrakanGuard** พัฒนาขึ้นเพื่อเป็นแพลตฟอร์มสาธารณประโยชน์ ช่วยให้ประชาชนและผู้ใช้รถใช้ถนนสามารถตรวจสอบระดับน้ำท่วม สภาพเส้นทางแบบเรียลไทม์ และคาดการณ์ฝนล่วงหน้าได้อย่างแม่นยำผ่านสมาร์ตโฟนตลอด 24 ชั่วโมง
+## Stack
 
----
+- Frontend: React 18, Vite, Tailwind CSS
+- Map: Leaflet with OpenStreetMap, CartoDB and Esri imagery
+- Icons: Lucide React
+- Hosting and data: Vercel, Supabase
 
-## ✨ ฟีเจอร์หลัก (Key Features)
-
-- 🗺️ **แผนที่จุดเฝ้าระวังน้ำท่วม 6 อำเภอ:** ครอบคลุมอำเภอเมืองสมุทรปราการ, บางพลี, พระประแดง, บางบ่อ, พระสมุทรเจดีย์ และบางเสาธง พร้อมสลับโหมดแผนที่ถนน แผนที่ภาพถ่ายดาวเทียม และแผนที่ภูมิประเทศ
-- 🚦 **มาตรฐานการเตือนภัย 3 ระดับ (ปภ.):** 
-  - 🟢 **ระดับเฝ้าระวัง (5 - 20 ซม.):** น้ำท่วมขังผิวจราจร รถทุกชนิดยังสัญจรได้ด้วยความระมัดระวัง
-  - 🟡 **ระดับเสี่ยงสูง (21 - 50 ซม.):** ระดับน้ำท่วมครึ่งล้อ รถเก๋งขนาดเล็กควรหลีกเลี่ยง
-  - 🔴 **ระดับห้ามสัญจร (> 50 ซม.):** วิกฤตน้ำท่วมสูง รถทุกชนิดห้ามผ่าน
-- 🌧️ **ระบบตรวจจับฝนตกจริง & พยากรณ์ฝน 24 ชั่วโมง:** วิเคราะห์โอกาสเกิดฝนและทิศทางกลุ่มเมฆฝนรายชั่วโมง อัปเดตข้อมูลอัตโนมัติทุก 5 นาที
-- 📢 **ศูนย์รับรายงานเหตุการณ์ภาคประชาชน:** ประชาชนสามารถร่วมแจ้งจุดน้ำท่วมขัง ระดับความลึก และแนบภาพถ่ายพร้อมพิกัด GPS ได้ทันที
-- 🤖 **ระบบช่วยเหลืออัจฉริยะ (AI Sentry & Assistant):** ให้คำแนะนำการเดินทาง หลีกเลี่ยงจุดน้ำท่วม และค้นหาสายด่วนฉุกเฉิน
-- 📱 **Mobile-First & Universal Accessibility:** รองรับการใช้งานผ่านมือถือ แท็บเล็ต และคอมพิวเตอร์อย่างลื่นไหล พร้อมโหมดมืด (Dark Mode) ถนอมสายตา
-
----
-
-## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack)
-
-- **Frontend:** React 18, Vite, Tailwind CSS
-- **Interactive Map:** Leaflet, OpenStreetMap, CartoDB, Esri Imagery
-- **Icons & UI Elements:** Lucide React
-- **Cloud & Deployment:** Vercel Edge Network, Supabase Realtime Database
-
----
-
-## 🚀 การติดตั้งและเปิดใช้งานในเครื่อง (Getting Started)
+## Getting Started
 
 ```bash
-# 1. ติดตั้ง Dependencies
 npm install
-
-# 2. เริ่มต้นรันหน้าเว็บในเครื่อง (Development Mode)
 npm run dev
-
-# 3. บิลด์สำหรับ Production
 npm run build
 ```
 
-เมื่อรันคำสั่ง `npm run dev` แล้ว สามารถเปิดเบราว์เซอร์ไปที่: `http://localhost:5173`
+The development server runs at `http://localhost:5173`. Copy `.env.example` to `.env` and set the required variables before use.
 
----
-
-© 2026 PrakanGuard • พัฒนาขึ้นเพื่อความปลอดภัยในการเดินทางของชาวสมุทรปราการ
+The administration portal is documented in [admin/README.md](admin/README.md). Further documentation is in the `docs/` directory.
