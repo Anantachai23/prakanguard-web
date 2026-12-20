@@ -27,6 +27,13 @@ export function h(tag, attrs = {}, ...children) {
   return node;
 }
 
+/** CSV cell: quotes the value and neutralises spreadsheet formulas (CSV injection). */
+export function csvCell(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

@@ -64,6 +64,11 @@ const FALLBACK_FEEDBACK_TOPIC = 'https://ntfy.sh/prakanguard_live_feedback_v4_sp
 
 const PRIMARY_ACTIONS_TOPIC = 'https://ntfy.sh/prakanguard_live_actions_v4_spk';
 
+// SECURITY: ntfy.sh topics are public. Anyone who knows the topic name can read and publish messages,
+// so they must not carry personal data and must not be trusted as a source of state.
+// Supabase (with row level security) is the only trusted data channel. Keep this false.
+const PUBSUB_ENABLED = false;
+
 const LOCAL_ADMIN_API = 'http://localhost:4000';
 const isLocalEnv = () => typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
@@ -128,6 +133,7 @@ function setLocalReportOverride(id, patch) {
 
 let lastActionPollTs = 0;
 async function syncActionsFromTopic() {
+  if (!PUBSUB_ENABLED) return;
   if (typeof localStorage === 'undefined') return;
   if (Date.now() - lastActionPollTs < 4000) return;
   lastActionPollTs = Date.now();
@@ -357,7 +363,7 @@ export async function publishCloudReport(report) {
 
     // 3. Publish to Cloud Topics (Fallback Pub/Sub - strictly ASCII header)
     try {
-      fetch(PRIMARY_REPORTS_TOPIC, {
+      if (PUBSUB_ENABLED) fetch(PRIMARY_REPORTS_TOPIC, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
@@ -421,7 +427,7 @@ export async function publishCloudFeedback(feedback) {
     }
 
     // 4. Publish to Cloud Topics (Multi-Topic Pub/Sub)
-    [PRIMARY_FEEDBACK_TOPIC, FALLBACK_FEEDBACK_TOPIC].forEach(topic => {
+    (PUBSUB_ENABLED ? [PRIMARY_FEEDBACK_TOPIC, FALLBACK_FEEDBACK_TOPIC] : []).forEach(topic => {
       try {
         fetch(topic, {
           method: 'POST',
@@ -515,7 +521,7 @@ export async function publishAdminAction(action) {
       } catch (e) {}
     }
 
-    fetch(PRIMARY_ACTIONS_TOPIC, {
+    if (PUBSUB_ENABLED) fetch(PRIMARY_ACTIONS_TOPIC, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
@@ -722,7 +728,7 @@ export async function fetchRecentCloudFeedback() {
     }
 
     // 3. Fallback: ดึงจาก Cloud Ntfy Topic สำรอง
-    if (feedbackMap.size === 0) {
+    if (PUBSUB_ENABLED && feedbackMap.size === 0) {
       try {
         const topicRes = await fetch(`${PRIMARY_FEEDBACK_TOPIC}/json?poll=1&since=all`, { cache: 'no-cache' }).catch(() => null);
         if (topicRes && topicRes.ok) {
@@ -976,7 +982,7 @@ export function subscribeToCloudEvents({ onNewReport, onNewFeedback, onAdminActi
   };
 
   // 1. Subscribe to Citizen Flood & Hail Reports
-  if (onNewReport && typeof window !== 'undefined' && 'EventSource' in window) {
+  if (PUBSUB_ENABLED && onNewReport && typeof window !== 'undefined' && 'EventSource' in window) {
     [PRIMARY_REPORTS_TOPIC, FALLBACK_REPORTS_TOPIC].forEach(topic => {
       try {
         const reportsSource = new EventSource(`${topic}/sse`);
@@ -987,7 +993,7 @@ export function subscribeToCloudEvents({ onNewReport, onNewFeedback, onAdminActi
   }
 
   // 2. Subscribe to Feedback & Suggestions
-  if (onNewFeedback && typeof window !== 'undefined' && 'EventSource' in window) {
+  if (PUBSUB_ENABLED && onNewFeedback && typeof window !== 'undefined' && 'EventSource' in window) {
     [PRIMARY_FEEDBACK_TOPIC, FALLBACK_FEEDBACK_TOPIC].forEach(topic => {
       try {
         const feedbackSource = new EventSource(`${topic}/sse`);
@@ -998,7 +1004,7 @@ export function subscribeToCloudEvents({ onNewReport, onNewFeedback, onAdminActi
   }
 
   // 3. Subscribe to Admin Actions (Verified against Supabase to prevent unauthenticated Pub/Sub spoofing)
-  if (onAdminAction && typeof window !== 'undefined' && 'EventSource' in window) {
+  if (PUBSUB_ENABLED && onAdminAction && typeof window !== 'undefined' && 'EventSource' in window) {
     try {
       const actionsSource = new EventSource(`${PRIMARY_ACTIONS_TOPIC}/sse`);
       actionsSource.onmessage = async (event) => {

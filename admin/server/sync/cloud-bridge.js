@@ -9,6 +9,11 @@ const {
 const storage = require('../storage');
 const { broadcastSSE } = require('../sse');
 const { syncSupabase } = require('./supabase-sync');
+const { sanitizeIncomingReport, sanitizeIncomingFeedback } = require('../security');
+
+// SECURITY: ntfy.sh topics are public. Anyone who knows a topic name can read it and publish to it.
+// The bridge is therefore disabled unless explicitly enabled, and everything it receives is sanitized.
+const NTFY_BRIDGE_ENABLED = process.env.ENABLE_NTFY_BRIDGE === '1';
 
 // Helper to HTTP GET from external URL (Node 18+ has fetch)
 async function fetchCloudData(endpoint) {
@@ -49,6 +54,8 @@ async function syncFromCloud() {
     // 1. Primary Sync from Supabase Cloud Database
     await syncSupabase();
 
+    if (!NTFY_BRIDGE_ENABLED) return;
+
     // 2. Secondary Sync from Ntfy Cloud Topics
     const reportPromises = CLOUD_REPORTS_TOPICS.map(t => fetchCloudData(t).catch(() => []));
     const feedbackPromises = CLOUD_FEEDBACK_TOPICS.map(t => fetchCloudData(t).catch(() => []));
@@ -63,7 +70,7 @@ async function syncFromCloud() {
     let feedbackChanged = false;
 
     // Merge Cloud Reports
-    cloudReports.forEach(cr => {
+    cloudReports.map(sanitizeIncomingReport).filter(Boolean).forEach(cr => {
       if (cr && cr.id) {
         const idx = storage.reportsCache.findIndex(r => r.id === cr.id);
         if (idx === -1) {
@@ -75,7 +82,7 @@ async function syncFromCloud() {
     });
 
     // Merge Cloud Feedback
-    cloudFeedback.forEach(cf => {
+    cloudFeedback.map(sanitizeIncomingFeedback).filter(Boolean).forEach(cf => {
       if (cf && cf.id) {
         const idx = storage.feedbackCache.findIndex(f => f.id === cf.id);
         if (idx === -1) {
@@ -95,6 +102,7 @@ async function syncFromCloud() {
 
 // Publish Admin Action back to Cloud so Citizen Maps update
 async function publishAdminActionToCloud(action) {
+  if (!NTFY_BRIDGE_ENABLED) return;
   try {
     if (typeof fetch === 'function') {
       await fetch(CLOUD_ACTIONS_TOPIC, {

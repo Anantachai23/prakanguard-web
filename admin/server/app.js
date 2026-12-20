@@ -18,6 +18,7 @@ const storage = require('./storage');
 const { sseClients, broadcastSSE, addClient, removeClient } = require('./sse');
 const { activeSessions, cleanAndCountActiveVisitors } = require('./presence');
 const { syncFromCloud } = require('./sync/cloud-bridge');
+const security = require('./security');
 
 const { handleReportsRoute } = require('./routes/reports');
 const { handleFeedbackRoute } = require('./routes/feedback');
@@ -45,6 +46,7 @@ function parseBody(req) {
       body += chunk.toString('utf-8');
       if (body.length > 5 * 1024 * 1024) { // 5MB limit
         reject(new Error('Payload too large'));
+        req.destroy();
       }
     });
     req.on('end', () => {
@@ -79,7 +81,8 @@ function serveStatic(req, res, pathname) {
     normPath === '/package.json' ||
     normPath.endsWith('.sql') ||
     normPath.endsWith('.bat') ||
-    normPath.endsWith('.md')
+    normPath.endsWith('.md') ||
+    normPath.split('/').some((seg) => seg.startsWith('.') && seg.length > 1)
   ) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Access Denied');
@@ -89,7 +92,9 @@ function serveStatic(req, res, pathname) {
   let filePath = path.join(ADMIN_DIR, normPath === '/' ? 'index.html' : normPath);
 
   // Security check: prevent directory traversal
-  if (!filePath.startsWith(ADMIN_DIR)) {
+  const adminRoot = path.resolve(ADMIN_DIR);
+  filePath = path.resolve(filePath);
+  if (filePath !== adminRoot && !filePath.startsWith(adminRoot + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('Access Denied');
     return;
@@ -168,22 +173,39 @@ function createServer() {
 
     // Restricted CORS & Private Network Access (PNA) Headers
     const reqOrigin = req.headers.origin;
-    const allowedOrigin = (reqOrigin && ALLOWED_ORIGINS.has(reqOrigin)) ? reqOrigin : 'http://localhost:4000';
-    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    const originAllowed = Boolean(reqOrigin && ALLOWED_ORIGINS.has(reqOrigin));
+    const allowedOrigin = originAllowed ? reqOrigin : '';
+    if (originAllowed) res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    if (originAllowed) res.setHeader('Access-Control-Allow-Private-Network', 'true');
+
+    // Block DNS rebinding: only loopback (or explicitly allowed) Host headers are served.
+    if (!security.isHostAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Forbidden host');
+      return;
+    }
+
+    const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+    // Cross-site requests from an origin that is not allowed never reach a state-changing route.
+    if (isMutating && reqOrigin && !originAllowed) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Forbidden', message: 'Origin not allowed' }));
+      return;
+    }
 
     if (req.method === 'OPTIONS') {
-      res.setHeader('Access-Control-Allow-Private-Network', 'true');
       res.writeHead(204);
       res.end();
       return;
     }
 
     // Rate Limiting Protection for API routes
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+    // x-forwarded-for is client-controlled, so it is trusted only behind a proxy that the operator declares.
+    const clientIp = (process.env.TRUST_PROXY === '1' && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim())
+      || req.socket.remoteAddress || '127.0.0.1';
     if (pathname.startsWith('/api/') && pathname !== '/api/events' && !checkRateLimit(clientIp)) {
       res.writeHead(429, { 
         'Content-Type': 'application/json; charset=utf-8',
@@ -191,6 +213,23 @@ function createServer() {
       });
       res.end(JSON.stringify({ error: 'Too Many Requests', message: 'Rate limit exceeded. Please wait 60 seconds.' }));
       return;
+    }
+
+    // --- API ACCESS CONTROL ---
+    if (pathname.startsWith('/api/')) {
+      const isPublicTelemetry = pathname === '/api/health'
+        || pathname === '/api/events'
+        || (pathname === '/api/heartbeat' && req.method === 'POST');
+      if (security.tokenConfigured() && !isPublicTelemetry && !security.isTokenValid(req)) {
+        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8', 'WWW-Authenticate': 'Bearer' });
+        res.end(JSON.stringify({ error: 'Unauthorized' }));
+        return;
+      }
+      if (['POST', 'PUT', 'PATCH'].includes(req.method) && !security.isJsonRequest(req)) {
+        res.writeHead(415, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Unsupported Media Type', message: 'Content-Type must be application/json' }));
+        return;
+      }
     }
 
     // --- API ROUTES ---
@@ -201,12 +240,7 @@ function createServer() {
       res.end(JSON.stringify({
         status: 'healthy',
         service: 'PrakanGuard Admin Command Center',
-        uptimeSeconds: Math.round(process.uptime()),
-        timestamp: new Date().toISOString(),
-        activeSSE: sseClients ? sseClients.size : 0,
-        activeVisitors: cleanAndCountActiveVisitors(),
-        storagePoints: storage.officialPointsCache ? storage.officialPointsCache.length : 0,
-        storageReports: storage.reportsCache ? storage.reportsCache.length : 0
+        timestamp: new Date().toISOString()
       }));
       return;
     }
@@ -217,7 +251,7 @@ function createServer() {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',
-        'Access-Control-Allow-Origin': allowedOrigin
+        ...(originAllowed ? { 'Access-Control-Allow-Origin': allowedOrigin } : {})
       });
       res.write('retry: 5000\n\n');
       res.write(`event: connected\ndata: {"message": "Admin SSE stream established", "timestamp": ${Date.now()}}\n\n`);
@@ -283,6 +317,12 @@ function startServer() {
   // 4. Create and Listen HTTP Server (Bound to loopback 127.0.0.1 by default for LAN security)
   const server = createServer();
   const bindHost = process.env.HOST || '127.0.0.1';
+
+  // Fail closed: a server reachable from the network must require a token.
+  if (!security.isLoopbackBind(bindHost) && !security.tokenConfigured()) {
+    console.error('[Admin Server] Refusing to listen on a non-loopback address without ADMIN_API_TOKEN (min 24 characters).');
+    process.exit(1);
+  }
 
   server.listen(PORT, bindHost, () => {
     console.log('========================================================');

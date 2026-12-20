@@ -7,7 +7,7 @@ import {
   DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY
 } from './config.js';
 import {
-  $, $$, h, icon, esc, toast, confirmDialog, openModal,
+  $, $$, h, icon, esc, csvCell, toast, confirmDialog, openModal,
   dateTime, timeOnly, duration, timeAgo, startOfBangkokDay, nf,
   normPage, normDistrict, levelInfo, classifyDevice, deviceLabel, shortId, downloadFile,
   isAudioMuted, setAudioMuted,
@@ -1865,13 +1865,13 @@ export function exportReportsCsv() {
   rows.forEach(r => {
     const { lat, lng, isValid } = getReportCoordinates(r);
     csvLines.push([
-      r.id || '',
-      `"${String(r.name || '').replace(/"/g, '""')}"`,
-      `"${String(r.district || '').replace(/"/g, '""')}"`,
-      `"${String(r.subdistrict || '').replace(/"/g, '""')}"`,
+      csvCell(r.id || ''),
+      csvCell(r.name || ''),
+      csvCell(r.district || ''),
+      csvCell(r.subdistrict || ''),
       r.level || 1,
       r.depth_cm ?? r.depthCm ?? 0,
-      `"${String(r.traffic_status || r.trafficStatus || '').replace(/"/g, '""')}"`,
+      csvCell(r.traffic_status || r.trafficStatus || ''),
       (r.is_approved || r.isApproved) ? 'อนุมัติแล้ว' : 'รออนุมัติ',
       `"${isValid ? `${lat.toFixed(5)} ${lng.toFixed(5)}` : '-'}"`,
       `"${dateTime(r.timestamp || r.created_at)}"`
@@ -2443,12 +2443,12 @@ export function exportStationsCsv() {
   rows.forEach(p => {
     csvLines.push([
       p.id || '',
-      `"${String(p.name || '').replace(/"/g, '""')}"`,
-      `"${String(p.district || '').replace(/"/g, '""')}"`,
-      `"${String(p.subdistrict || '').replace(/"/g, '""')}"`,
+      csvCell(p.name || ''),
+      csvCell(p.district || ''),
+      csvCell(p.subdistrict || ''),
       Number(p.depthCm ?? 0),
       Number(p.level ?? 0),
-      `"${String(p.trafficStatus || '').replace(/"/g, '""')}"`,
+      csvCell(p.trafficStatus || ''),
       p.lat || '', p.lng || ''
     ].join(','));
   });
@@ -2755,12 +2755,12 @@ export function exportFeedbackCsv() {
   rows.forEach(f => {
     csvLines.push([
       f.id || '', (f.isRead || f.is_read) ? 'รับทราบแล้ว' : 'รอตรวจ',
-      `"${String(f.categoryLabel || f.category_label || '').replace(/"/g, '""')}"`,
-      `"${String(f.message || '').replace(/"/g, '""')}"`,
-      `"${String(f.senderName || f.sender_name || '').replace(/"/g, '""')}"`,
-      `"${String(f.contact || '').replace(/"/g, '""')}"`,
+      csvCell(f.categoryLabel || f.category_label || ''),
+      csvCell(f.message || ''),
+      csvCell(f.senderName || f.sender_name || ''),
+      csvCell(f.contact || ''),
       f.rating || 5,
-      `"${String(f.adminNote || f.admin_note || '').replace(/"/g, '""')}"`,
+      csvCell(f.adminNote || f.admin_note || ''),
       `"${dateTime(f.timestamp || f.created_at)}"`
     ].join(','));
   });

@@ -6,7 +6,10 @@
  * and bridges citizen suggestions with ntfy cloud topic & in-memory cache.
  */
 
+// SECURITY: ntfy.sh topics are public (anyone can read and write). They must not carry personal
+// data such as the contact field, and must not be trusted as a source of feedback. Keep disabled.
 const FEEDBACK_TOPIC = 'https://ntfy.sh/prakanguard_spk_feedback_v5';
+const PUBSUB_ENABLED = false;
 
 const INITIAL_CURATED_FEEDBACK = [
   {
@@ -118,7 +121,7 @@ export default async function handler(req, res) {
 
   if (method === 'GET') {
     try {
-      const topicRes = await fetch(`${FEEDBACK_TOPIC}/json?poll=1&since=all`, {
+      const topicRes = !PUBSUB_ENABLED ? null : await fetch(`${FEEDBACK_TOPIC}/json?poll=1&since=all`, {
         cache: 'no-cache',
         signal: AbortSignal.timeout(4000)
       }).catch(() => null);
@@ -184,7 +187,7 @@ export default async function handler(req, res) {
     if (inMemoryFeedback.length > 200) inMemoryFeedback.pop();
 
     try {
-      fetch(FEEDBACK_TOPIC, {
+      if (PUBSUB_ENABLED) fetch(FEEDBACK_TOPIC, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
