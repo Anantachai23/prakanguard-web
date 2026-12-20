@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <title>PrakanGuard Operations | ศูนย์บริหารจัดการและเฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ (Admin Console)</title>
+  <title>ระบบบริหารจัดการ PrakanGuard | ศูนย์บริหารจัดการและเฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ</title>
 
   <!-- Favicon & Fonts -->
   <link rel="icon" type="image/png" href="./assets/img/logo.png">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./assets/vendor/uicons/uicons-rounded.css">
   <link rel="stylesheet" href="./assets/css/admin.css?v=20261218_1">
+  <link rel="stylesheet" href="./assets/css/formal.css?v=20261221_1">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script>
     if (typeof L === 'undefined') {
@@ -95,8 +96,8 @@
   <script>
     (function() {
       try {
-        var t = localStorage.getItem('pg_admin_theme') || localStorage.getItem('prakanguard_theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+        var t = localStorage.getItem('pg_admin_theme') || localStorage.getItem('prakanguard_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
         var s = JSON.parse(sessionStorage.getItem('pg_admin_session_v2') || 'null');
         var TTL = 12 * 60 * 60 * 1000;
         if (s && s.ts && s.username && (s.username === 'admin_prakanguard01' || s.username === 'admin_prakanguard02') && (Date.now() - s.ts < TTL)) {
@@ -119,7 +120,7 @@
         <div class="login-top-meta">
           <div class="login-official-badge">
             <span class="login-official-dot"></span>
-            <span>SAMUT PRAKAN FLOOD OPS</span>
+            <span>ศูนย์เฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ</span>
           </div>
           <button type="button" id="btn-login-theme-toggle" class="icon-btn icon-btn-sm" title="สลับโหมดสว่าง / มืด" aria-label="สลับโหมดสี">
             <i class="fi fi-sr-sun ico" aria-hidden="true"></i>
@@ -128,12 +129,12 @@
 
         <div class="login-official-header">
           <div class="login-brand-logo-wrap">
-            <img src="./assets/img/logo.png" alt="PrakanGuard Operations" class="login-brand-logo" width="56" height="56">
+            <img src="./assets/img/logo.png" alt="ระบบบริหารจัดการ PrakanGuard" class="login-brand-logo" width="56" height="56">
           </div>
           <div class="login-brand-text">
             <div class="login-brand-org">ศูนย์บริหารจัดการและเฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ</div>
-            <h1 class="login-brand-title">PrakanGuard Operations</h1>
-            <div class="login-admin-only-badge">เฉพาะเจ้าหน้าที่ผู้ดูแลระบบ (Authorized Personnel Only)</div>
+            <h1 class="login-brand-title">ระบบบริหารจัดการ PrakanGuard</h1>
+            <div class="login-admin-only-badge">เฉพาะเจ้าหน้าที่ผู้ดูแลระบบ</div>
           </div>
         </div>
 
@@ -141,7 +142,7 @@
 
         <form id="login-form" autocomplete="on" method="post" action="#">
           <div class="floating-input-group">
-            <label class="floating-label" for="login-username">รหัสผู้ใช้งานเจ้าหน้าที่ (Username)</label>
+            <label class="floating-label" for="login-username">รหัสผู้ใช้งานเจ้าหน้าที่</label>
             <div class="floating-input-box">
               <i class="fi fi-rr-user floating-input-icon" aria-hidden="true"></i>
               <input
@@ -158,7 +159,7 @@
           </div>
 
           <div class="floating-input-group">
-            <label class="floating-label" for="login-password">รหัสผ่านยืนยันตัวตน (Password)</label>
+            <label class="floating-label" for="login-password">รหัสผ่านยืนยันตัวตน</label>
             <div class="floating-input-box">
               <i class="fi fi-rr-lock floating-input-icon" aria-hidden="true"></i>
               <input
@@ -178,7 +179,7 @@
           </div>
 
           <button type="submit" id="btn-login-submit" class="split-login-btn">
-            <span>เข้าสู่ระบบศูนย์ปฏิบัติการ</span>
+            <span>เข้าสู่ระบบ</span>
             <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
           </button>
         </form>
@@ -186,7 +187,7 @@
         <div class="login-official-footer">
           <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
           <div>
-            <div>เชื่อมต่อระบบตรวจสอบสิทธิ์แบบ Dual Security (Supabase Auth JWT + PBKDF2)</div>
+            <div>การเข้าสู่ระบบได้รับการตรวจสอบสิทธิ์และบันทึกประวัติทุกครั้ง</div>
             <div class="login-footer-sub">UI Icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon UIcons</a> · <a href="../" class="login-back-link">กลับหน้าแผนที่ประชาชน</a></div>
           </div>
         </div>
@@ -206,7 +207,7 @@
           <img src="./assets/img/logo.png" alt="PrakanGuard" width="40" height="40">
         </div>
         <div class="brand-titles">
-          <span class="brand-title">PrakanGuard Admin</span>
+          <span class="brand-title">PrakanGuard</span>
           <span class="brand-subtitle">ศูนย์ปฏิบัติการข้อมูล จ.สมุทรปราการ</span>
         </div>
         <button type="button" id="btn-sidebar-close" class="icon-btn mobile-sidebar-close-btn" aria-label="ปิดเมนู" title="ปิดเมนู">
@@ -220,7 +221,7 @@
           <img id="sidebar-admin-avatar" src="./assets/img/logo.png" alt="Admin Emblem" width="38" height="38">
         </div>
         <div class="sidebar-officer-info">
-          <div id="sidebar-greeting-title" class="sidebar-officer-role">เจ้าหน้าที่เวรปฏิบัติการ</div>
+          <div id="sidebar-greeting-title" class="sidebar-officer-role">เจ้าหน้าที่ผู้ปฏิบัติงาน</div>
           <div id="sidebar-greeting-name" class="sidebar-officer-name">Admin 01</div>
           <div id="sidebar-auth-mode" class="sidebar-auth-pill">กำลังตรวจสอบสิทธิ์...</div>
         </div>
@@ -231,11 +232,11 @@
       <nav class="sidebar-nav">
         <div class="nav-label">
           <span class="nav-label-dot" style="background: var(--primary);"></span>
-          <span>ศูนย์ปฏิบัติการและข้อมูลน้ำ</span>
+          <span>สถานการณ์และข้อมูลน้ำ</span>
         </div>
         <a class="nav-item active" data-tab="overview">
           <i class="fi fi-rr-dashboard ico" aria-hidden="true"></i>
-          <span>ภาพรวมศูนย์ปฏิบัติการ</span>
+          <span>ภาพรวมสถานการณ์</span>
         </a>
         <a class="nav-item" data-tab="reports">
           <i class="fi fi-rr-house-flood ico" aria-hidden="true"></i>
@@ -244,12 +245,12 @@
         </a>
         <a class="nav-item" data-tab="stations">
           <i class="fi fi-sr-marker ico" aria-hidden="true"></i>
-          <span>สถานีโทรมาตรหลัก</span>
+          <span>สถานีตรวจวัดหลัก</span>
           <span id="badge-stations-count" class="nav-badge">39</span>
         </a>
         <a class="nav-item" data-tab="announcements">
           <i class="fi fi-sr-megaphone ico" aria-hidden="true"></i>
-          <span>ประกาศเตือนภัยพิบัติ</span>
+          <span>ประกาศแจ้งเตือนภัย</span>
           <span id="badge-announcements-count" class="nav-badge">0</span>
         </a>
 
@@ -264,13 +265,13 @@
         </a>
         <a class="nav-item" data-tab="visitors">
           <i class="fi fi-rr-users-alt ico" aria-hidden="true"></i>
-          <span>ผู้ใช้งานออนไลน์สด</span>
+          <span>ผู้ใช้งานระบบขณะนี้</span>
           <span id="badge-visitors-count" class="nav-badge">0</span>
         </a>
 
         <div class="nav-label">
           <span class="nav-label-dot" style="background: var(--warning);"></span>
-          <span>ความปลอดภัยและฐานข้อมูล</span>
+          <span>ความปลอดภัยและข้อมูลระบบ</span>
         </div>
         <a class="nav-item" data-tab="logins">
           <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
@@ -278,12 +279,12 @@
         </a>
         <a class="nav-item" data-tab="trash">
           <i class="fi fi-rr-trash ico" aria-hidden="true"></i>
-          <span>ถังขยะกู้คืนข้อมูล</span>
+          <span>ข้อมูลที่ลบและการกู้คืน</span>
           <span id="badge-trash-count" class="nav-badge">0</span>
         </a>
         <a class="nav-item" data-tab="supabase">
           <i class="fi fi-rr-database ico" aria-hidden="true"></i>
-          <span>ฐานข้อมูลคลาวด์ (DB)</span>
+          <span>ฐานข้อมูลระบบ (DB)</span>
         </a>
 
         <div class="nav-label">
@@ -324,7 +325,7 @@
             <i class="fi fi-rr-menu-burger ico" aria-hidden="true"></i>
           </button>
           <div class="header-title-group">
-            <h1 id="header-view-title">ภาพรวมศูนย์ปฏิบัติการและเฝ้าระวังอุทกภัย</h1>
+            <h1 id="header-view-title">ภาพรวมการเฝ้าระวังอุทกภัย</h1>
             <div class="header-subtitle-row">
               <span>ศูนย์บริหารจัดการข้อมูลอุทกภัย 6 อำเภอ จังหวัดสมุทรปราการ</span>
               <span class="header-sep">·</span>
@@ -373,7 +374,7 @@
           <div class="grid-5">
             <div class="card kpi-card kpi-clickable" data-nav="reports" data-filter="pending">
               <div class="kpi-top">
-                <span class="kpi-label">รอตรวจสอบ (Pending)</span>
+                <span class="kpi-label">รอตรวจสอบ</span>
                 <span class="kpi-status-tag warning">คิวงานด่วน</span>
               </div>
               <div class="kpi-main-row">
@@ -385,7 +386,7 @@
 
             <div class="card kpi-card kpi-clickable" data-nav="reports" data-filter="approved">
               <div class="kpi-top">
-                <span class="kpi-label">จุดน้ำท่วมยืนยันแล้ว (Active)</span>
+                <span class="kpi-label">จุดน้ำท่วมยืนยันแล้ว</span>
                 <span class="kpi-status-tag positive">แสดงผลสด</span>
               </div>
               <div class="kpi-main-row">
@@ -397,7 +398,7 @@
 
             <div class="card kpi-card kpi-clickable" data-nav="reports" data-filter="dry">
               <div class="kpi-top">
-                <span class="kpi-label">ระบายแห้งแล้ว (Resolved)</span>
+                <span class="kpi-label">ระบายแห้งแล้ว</span>
                 <span class="kpi-status-tag neutral">คลี่คลาย</span>
               </div>
               <div class="kpi-main-row">
@@ -461,7 +462,7 @@
               <div>
                 <h3 class="card-title">
                   <i class="fi fi-rr-cloud-rain ico" style="color: var(--accent);" aria-hidden="true"></i>
-                  <span>โทรมาตรสภาพอากาศและระดับน้ำทะเลจริง 6 อำเภอ (Live Telemetry)</span>
+                  <span>โทรมาตรสภาพอากาศและระดับน้ำทะเลจริง 6 อำเภอ</span>
                   <span id="telemetry-source-badge" class="badge badge-primary" style="font-size: 10.5px;">Open-Meteo + กรมอุทกศาสตร์</span>
                 </h3>
                 <p class="card-subtitle">ดึงข้อมูลอากาศจริงจาก WMO/ECMWF Open-Meteo และคำนวณรอบน้ำขึ้น–น้ำลง ป้อมพระจุลจอมเกล้า แบบเรียลไทม์</p>
@@ -496,7 +497,7 @@
               <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
                 <div>
                   <h3 class="card-title">
-                    <span>คิวรายการรายงานและจุดเฝ้าระวังสำคัญ (Operations Queue)</span>
+                    <span>คิวรายการรายงานและจุดเฝ้าระวังสำคัญ</span>
                     <span id="badge-overview-priority" class="badge badge-ok" style="font-size: 11px;">ปกติ</span>
                   </h3>
                   <p class="card-subtitle">ตรวจสอบ อนุมัติ ปรับระดับน้ำ หรือลบรายการได้ทันทีจากหน้าหลัก</p>
@@ -570,7 +571,7 @@
                     <span id="legend-count-l1" class="donut-legend-val">0 จุด</span>
                   </div>
                   <div class="donut-legend-item">
-                    <div class="donut-legend-item-left"><span class="donut-legend-color" style="background: #0284c7;"></span><span>ลูกเห็บ (Hail)</span></div>
+                    <div class="donut-legend-item-left"><span class="donut-legend-color" style="background: #0284c7;"></span><span>ลูกเห็บ</span></div>
                     <span id="legend-count-hail" class="donut-legend-val">0 จุด</span>
                   </div>
                 </div>
@@ -636,7 +637,7 @@
             <div style="display: flex; align-items: center; gap: 10px;">
               <i class="fi fi-sr-marker ico" style="color: var(--primary-text); font-size: 16px;" aria-hidden="true"></i>
               <div>
-                <div style="font-size: 13px; font-weight: 500; color: var(--text-main);">โหมดเลือกพิกัดบนแผนที่ (Map Coordinate Picker)</div>
+                <div style="font-size: 13px; font-weight: 500; color: var(--text-main);">โหมดเลือกพิกัดบนแผนที่</div>
                 <div style="font-size: 11.5px; color: var(--text-secondary);">คลิกจุดที่ต้องการบนแผนที่ด้านล่างเพื่อกรอกพิกัด Lat / Lng ให้อัตโนมัติ</div>
               </div>
             </div>
@@ -650,7 +651,7 @@
                 <span class="status-dot" style="background: var(--primary);"></span>
                 <div style="min-width: 0;">
                   <h3 class="map-header-title">
-                    <span>แผนที่สารสนเทศภูมิศาสตร์แสดงจุดรายงานและสถานีหลัก (GIS Map)</span>
+                    <span>แผนที่สารสนเทศภูมิศาสตร์แสดงจุดรายงานและสถานีหลัก</span>
                     <span id="reports-map-counter" class="badge badge-primary" style="font-size: 11px;">0 จุดพิกัด</span>
                     <span id="reports-map-filter-info" class="badge badge-neutral" style="font-size: 10.5px;">แสดงทั้งหมด</span>
                   </h3>
@@ -692,7 +693,7 @@
           <div class="card">
             <div class="card-header card-header-divided">
               <div>
-                <h3 class="card-title">ตารางบริหารจัดการรายงานน้ำท่วมขัง (Incident Reports)</h3>
+                <h3 class="card-title">ตารางบริหารจัดการรายงานน้ำท่วมขัง</h3>
                 <p class="card-subtitle">เพิ่ม แก้ไขพิกัด–ความลึก อนุมัติขึ้นแผนที่ ถอนอนุมัติ ปิดจุดน้ำแห้ง หรือกู้คืนได้ทุกจุดอย่างอิสระ</p>
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -731,7 +732,7 @@
                   <option value="3">ระดับ 3 : วิกฤต (&gt;50 ซม.)</option>
                   <option value="2">ระดับ 2 : ปานกลาง (21-50 ซม.)</option>
                   <option value="1">ระดับ 1 : เฝ้าระวัง (5-20 ซม.)</option>
-                  <option value="hail">เหตุการณ์ลูกเห็บ (Hail)</option>
+                  <option value="hail">เหตุการณ์ลูกเห็บ</option>
                 </select>
               </div>
 
@@ -832,7 +833,7 @@
           <div class="card">
             <div class="card-header card-header-divided">
               <div>
-                <h3 class="card-title">ศูนย์ควบคุมสถานีตรวจวัดหลัก (Official Hydrological Stations)</h3>
+                <h3 class="card-title">ศูนย์ควบคุมสถานีตรวจวัดหลัก</h3>
                 <p class="card-subtitle">เพิ่มสถานีใหม่ แก้ไขชื่อ–พิกัด–ระดับน้ำ ปรับสถานะน้ำแห้ง/เฝ้าระวัง หรือลบสถานีได้อย่างอิสระ</p>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1013,7 +1014,7 @@
 
           <div class="grid-4" style="margin-bottom: 18px;">
             <div class="card kpi-card">
-              <div class="kpi-top"><span class="kpi-label">เรื่องทั้งหมด</span><span class="kpi-status-tag info">Service Desk</span></div>
+              <div class="kpi-top"><span class="kpi-label">เรื่องทั้งหมด</span><span class="kpi-status-tag info">ทั้งหมด</span></div>
               <div class="kpi-main-row"><span id="fb-stat-total" class="kpi-val">0</span><span class="kpi-unit">รายการ</span></div>
             </div>
             <div class="card kpi-card">
@@ -1033,7 +1034,7 @@
           <div class="card">
             <div class="card-header card-header-divided">
               <div>
-                <h3 class="card-title">ศูนย์รับข้อเสนอแนะและแจ้งปัญหาจากประชาชน (Citizen Service Desk)</h3>
+                <h3 class="card-title">ศูนย์รับข้อเสนอแนะและแจ้งปัญหาจากประชาชน</h3>
                 <p class="card-subtitle">เพิ่มบันทึกเรื่องรับแจ้ง แก้ไขข้อความ/หมวดหมู่/บันทึกเจ้าหน้าที่ รับทราบ หรือย้ายเข้าถังขยะได้อิสระ</p>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1117,7 +1118,7 @@
               <div class="kpi-main-row"><span id="vis-stat-online" class="kpi-val" style="color: var(--success);">0</span><span class="kpi-unit">เซสชัน</span></div>
             </div>
             <div class="card kpi-card">
-              <div class="kpi-top"><span class="kpi-label">ผู้ใช้งานวันนี้ (Unique)</span><span class="kpi-status-tag info">UTC+7</span></div>
+              <div class="kpi-top"><span class="kpi-label">ผู้ใช้งานวันนี้</span><span class="kpi-status-tag info">UTC+7</span></div>
               <div class="kpi-main-row"><span id="vis-stat-today" class="kpi-val">0</span><span class="kpi-unit">อุปกรณ์</span></div>
             </div>
             <div class="card kpi-card">
@@ -1135,7 +1136,7 @@
               <div class="card-header card-header-divided">
                 <div>
                   <h3 class="card-title">
-                    <span>รายการเซสชันผู้เข้าใช้งานสด (Real-time Citizen Traffic)</span>
+                    <span>รายการเซสชันผู้เข้าใช้งานสด</span>
                     <span class="badge badge-ok"><span class="status-dot pulse"></span> ออนไลน์ <span id="visitors-active-count">0</span> เซสชัน</span>
                   </h3>
                   <p class="card-subtitle">แสดงอุปกรณ์และพื้นที่จริงของผู้ใช้งานขณะนี้ (คัดกรองเครื่องแอดมินออกอัตโนมัติ)</p>
@@ -1197,7 +1198,7 @@
           <div class="card">
             <div class="card-header card-header-divided">
               <div>
-                <h3 class="card-title">บันทึกประวัติการเข้าใช้งานระบบของผู้ดูแล (Admin Audit Log)</h3>
+                <h3 class="card-title">บันทึกประวัติการเข้าใช้งานระบบของผู้ดูแล</h3>
                 <p class="card-subtitle">ตรวจสอบสถานะเซสชัน ประวัติการเข้าสู่ระบบ และอุปกรณ์ของเจ้าหน้าที่แอดมิน (สูงสุด 200 รายการล่าสุด)</p>
               </div>
             </div>
@@ -1293,7 +1294,7 @@
             <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
               <div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <h3 class="card-title">สถานะการเชื่อมต่อฐานข้อมูลคลาวด์ (Supabase PostgreSQL)</h3>
+                  <h3 class="card-title">สถานะการเชื่อมต่อฐานข้อมูลระบบ (Supabase PostgreSQL)</h3>
                   <span class="badge badge-ok" id="sp-header-status-badge"><span class="status-dot"></span> กำลังตรวจสอบ...</span>
                   <span class="badge badge-neutral cell-mono" id="sp-header-ping-badge">Latency: <strong id="sp-ping-ms">—</strong> ms</span>
                 </div>
@@ -1346,7 +1347,7 @@
                   <strong class="cell-mono">public.admin_trash</strong>
                   <strong id="sp-count-trash" class="sp-row-count">0 แถว</strong>
                 </div>
-                <div class="sp-card-desc">ตารางถังขยะกู้คืนข้อมูล</div>
+                <div class="sp-card-desc">ตารางข้อมูลที่ลบและการกู้คืน</div>
               </div>
             </div>
           </div>
@@ -1356,7 +1357,7 @@
             <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
               <div>
                 <h3 class="card-title">
-                  <span>ตัวตรวจสอบและจัดการตารางสด (Database Table Inspector)</span>
+                  <span>ตัวตรวจสอบและจัดการตารางสด</span>
                   <span class="badge badge-primary cell-mono" id="sp-current-table-badge">table: reports</span>
                 </h3>
               </div>
@@ -1488,7 +1489,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">สำรอง นำเข้า และจัดการข้อมูลระบบ (Backup &amp; Restore)</h3>
+                  <h3 class="card-title">สำรอง นำเข้า และจัดการข้อมูลระบบ</h3>
                   <p class="card-subtitle">ส่งออกรายงาน CSV/JSON นำเข้าไฟล์สำรอง หรือรีเซ็ตสถานะข้อมูลในเครื่อง</p>
                 </div>
               </div>
@@ -1504,7 +1505,7 @@
                 </div>
 
                 <div class="settings-tool-box">
-                  <h4>2. สำรองและกู้คืนฐานข้อมูลทั้งระบบ (Full Snapshot JSON)</h4>
+                  <h4>2. สำรองและกู้คืนฐานข้อมูลทั้งระบบ</h4>
                   <p>สำรองข้อมูลรายงาน ข้อเสนอแนะ ประกาศ สถานี และถังขยะทั้งหมดเป็นไฟล์เดียว หรือนำเข้าไฟล์ที่สำรองไว้</p>
                   <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                     <button type="button" id="btn-download-backup" class="btn btn-secondary btn-sm">
@@ -1520,7 +1521,7 @@
                 </div>
 
                 <div class="settings-tool-box">
-                  <h4>3. ล้างข้อมูล Override ท้องถิ่น (Local Cache Reset)</h4>
+                  <h4>3. ล้างข้อมูล Override ท้องถิ่น</h4>
                   <p>ใช้เมื่อต้องการล้างค่าการลบ/แก้ไขที่เก็บชั่วคราวในเบราว์เซอร์นี้แล้วดึงค่าตรงจาก Supabase Cloud ใหม่</p>
                   <button type="button" id="btn-clear-local-overrides" class="btn btn-secondary btn-sm">ล้าง Override ท้องถิ่นและซิงก์ใหม่</button>
                 </div>

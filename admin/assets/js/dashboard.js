@@ -142,7 +142,7 @@ const state = {
   lastChartUpdate: 0,
   lastLiveRefresh: 0,
 
-  theme: localStorage.getItem('pg_admin_theme') || localStorage.getItem('prakanguard_theme') || 'dark'
+  theme: localStorage.getItem('pg_admin_theme') || localStorage.getItem('prakanguard_theme') || 'light'
 };
 
 /* =========================================================== Theme & Audio */
@@ -208,15 +208,15 @@ export function switchTab(tabId, playSound = false) {
   });
 
   const titles = {
-    overview: 'ภาพรวมศูนย์ปฏิบัติการและเฝ้าระวังอุทกภัย',
-    reports: 'จัดการรายงานจุดน้ำท่วมขัง (Incident Reports)',
-    stations: 'ควบคุมสถานีโทรมาตรหลัก (39 จุดเฝ้าระวัง)',
+    overview: 'ภาพรวมการเฝ้าระวังอุทกภัย',
+    reports: 'จัดการรายงานจุดน้ำท่วมขัง',
+    stations: 'ควบคุมสถานีตรวจวัดหลัก (39 จุดเฝ้าระวัง)',
     announcements: 'ระบบออกประกาศแจ้งเตือนภัยพิบัติ',
     feedback: 'ข้อเสนอแนะและแจ้งปัญหาจากประชาชน',
-    visitors: 'ผู้ใช้งานออนไลน์สด (Real-time Telemetry)',
+    visitors: 'ผู้ใช้งานระบบขณะนี้',
     logins: 'บันทึกประวัติการเข้าปฏิบัติงานแอดมิน',
-    trash: 'ถังขยะและกู้คืนข้อมูล (Data Recovery)',
-    supabase: 'ศูนย์ควบคุมฐานข้อมูลคลาวด์ Supabase',
+    trash: 'ถังขยะและกู้คืนข้อมูล',
+    supabase: 'ศูนย์ควบคุมฐานข้อมูลระบบ Supabase',
     settings: 'ตั้งค่าความปลอดภัยและสำรองข้อมูล'
   };
   const titleEl = $('#header-view-title');
@@ -272,7 +272,7 @@ function renderLoginWall() {
     const nameEl = $('#sidebar-admin-name');
     if (nameEl) nameEl.textContent = `${user.label} (${user.username})`;
     const greetingTitleEl = $('#sidebar-greeting-title');
-    if (greetingTitleEl) greetingTitleEl.textContent = 'เจ้าหน้าที่เวรปฏิบัติการ';
+    if (greetingTitleEl) greetingTitleEl.textContent = 'เจ้าหน้าที่ผู้ปฏิบัติงาน';
     const greetingEl = $('#sidebar-greeting-name');
     if (greetingEl) greetingEl.textContent = `${user.label || 'Admin 01'}`;
     updateSidebarAuthPill();
@@ -288,7 +288,7 @@ function updateSidebarAuthPill() {
     el.textContent = 'Supabase JWT · Full Sync';
   } else {
     el.className = 'sidebar-auth-pill';
-    el.textContent = 'Local Verified · Public Read';
+    el.textContent = 'ตรวจสอบสิทธิ์ในเครื่อง · อ่านข้อมูลสาธารณะ';
   }
 }
 
@@ -337,7 +337,7 @@ async function handleLoginSubmit(e) {
     }
   } finally {
     submitBtn.disabled = false;
-    submitBtn.innerHTML = `<span>เข้าสู่ระบบศูนย์ปฏิบัติการ</span>${icon('arrowRight', 15)}`;
+    submitBtn.innerHTML = `<span>เข้าสู่ระบบ</span>${icon('arrowRight', 15)}`;
   }
 }
 
@@ -798,7 +798,7 @@ function renderAIAdvisory() {
   if (pending > 0) parts.push(`คิวรายงานรอตรวจสอบ ${pending} รายการ`);
   if (w) parts.push(`อากาศเฉลี่ย ${Number(w.temperature_2m).toFixed(1)}°C โอกาสฝน ${w.precipitation_probability}%`);
   parts.push(`น้ำทะเลป้อมพระจุลฯ ${tide.waterLevelM} ม.รทก.`);
-  parts.push(`ผู้ใช้งานออนไลน์สด ${activeVis} เซสชัน`);
+  parts.push(`ผู้ใช้งานระบบขณะนี้ ${activeVis} เซสชัน`);
 
   aiTextEl.textContent = parts.join(' · ');
 }
@@ -821,7 +821,7 @@ function renderOverviewAutoCleared() {
     ...p,
     isOfficial: true,
     dry_reason: p.dryReason || 'ระดับน้ำลดเหลือ 0 ซม. ผิวจราจรแห้งปกติ',
-    linked_point_name: 'สถานีโทรมาตรหลัก'
+    linked_point_name: 'สถานีตรวจวัดหลัก'
   }));
 
   const autoClearedList = [...autoClearedReports, ...autoClearedOfficial];
@@ -941,7 +941,7 @@ function updateCharts(forceRecreate = false) {
       ? ['#dc2626', '#d97706', '#059669', '#0284c7']
       : [isLight ? '#e2e8f0' : '#1e293b'];
     const sevLabels = hasData
-      ? ['วิกฤต (>50 ซม.)', 'ปานกลาง (21-50 ซม.)', 'เฝ้าระวัง (5-20 ซม.)', 'ลูกเห็บ (Hail)']
+      ? ['วิกฤต (>50 ซม.)', 'ปานกลาง (21-50 ซม.)', 'เฝ้าระวัง (5-20 ซม.)', 'ลูกเห็บ']
       : ['ไม่มีจุดน้ำท่วมขัง (ปกติ)'];
 
     if (state.severityDoughnutChart) {
@@ -1029,7 +1029,7 @@ function updateCharts(forceRecreate = false) {
           labels: hours,
           datasets: [
             {
-              label: 'ผู้ใช้งาน (Sessions)',
+              label: 'ผู้ใช้งาน',
               data: hourlyVisits,
               borderColor: '#3b82f6',
               backgroundColor: g1,
@@ -1040,7 +1040,7 @@ function updateCharts(forceRecreate = false) {
               pointHoverRadius: 5
             },
             {
-              label: 'รายงานสถานการณ์ (Reports)',
+              label: 'รายงานสถานการณ์',
               data: hourlyReports,
               borderColor: '#d97706',
               backgroundColor: g2,
@@ -1451,8 +1451,8 @@ function showCoordinateModal(reportId) {
     subtitle: `${r.name || 'จุดแจ้งเหตุ'} · อ.${r.district || ''}`,
     body: h('div', {},
       h('div', { class: 'coord-modal-grid' },
-        h('div', { class: 'coord-modal-card' }, h('div', { class: 'coord-modal-label' }, 'ละติจูด (Lat)'), h('div', { class: 'coord-modal-val' }, lat.toFixed(6))),
-        h('div', { class: 'coord-modal-card' }, h('div', { class: 'coord-modal-label' }, 'ลองจิจูด (Lng)'), h('div', { class: 'coord-modal-val' }, lng.toFixed(6)))
+        h('div', { class: 'coord-modal-card' }, h('div', { class: 'coord-modal-label' }, 'ละติจูด'), h('div', { class: 'coord-modal-val' }, lat.toFixed(6))),
+        h('div', { class: 'coord-modal-card' }, h('div', { class: 'coord-modal-label' }, 'ลองจิจูด'), h('div', { class: 'coord-modal-val' }, lng.toFixed(6)))
       ),
       h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
         h('a', { href: `https://www.google.com/maps?q=${lat},${lng}`, target: '_blank', rel: 'noopener noreferrer', class: 'btn btn-primary btn-sm', style: { flex: 1, justifyContent: 'center' }, html: `${icon('map', 14)} เปิด Google Maps` }),
@@ -1595,8 +1595,8 @@ export function openCreateAdminReportModal(preset = null) {
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
         h('label', { class: 'form-label' }, 'ประเภทภัยพิบัติ'),
         h('select', { id: 'create-rep-hazard', class: 'form-select' },
-          h('option', { value: 'flood', selected: initData.hazard_type === 'flood' }, 'น้ำท่วมขัง (Flood)'),
-          h('option', { value: 'hail', selected: initData.hazard_type === 'hail' }, 'ลูกเห็บตก (Hail)')
+          h('option', { value: 'flood', selected: initData.hazard_type === 'flood' }, 'น้ำท่วมขัง'),
+          h('option', { value: 'hail', selected: initData.hazard_type === 'hail' }, 'ลูกเห็บตก')
         )
       )
     ),
@@ -1624,11 +1624,11 @@ export function openCreateAdminReportModal(preset = null) {
     ),
     h('div', { class: 'grid-2', style: { marginBottom: 0, alignItems: 'end' } },
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ละติจูด (Lat)'),
+        h('label', { class: 'form-label' }, 'ละติจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'create-rep-lat', class: 'form-input cell-mono', value: initData.lat })
       ),
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ลองจิจูด (Lng)'),
+        h('label', { class: 'form-label' }, 'ลองจิจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'create-rep-lng', class: 'form-input cell-mono', value: initData.lng })
       )
     ),
@@ -1733,8 +1733,8 @@ function openEditReportModal(report, preset = null) {
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
         h('label', { class: 'form-label' }, 'ประเภทเหตุการณ์'),
         h('select', { id: 'edit-rep-hazard', class: 'form-select' },
-          h('option', { value: 'flood', selected: d.hazard_type === 'flood' }, 'น้ำท่วมขัง (Flood)'),
-          h('option', { value: 'hail', selected: d.hazard_type === 'hail' }, 'ลูกเห็บตก (Hail)')
+          h('option', { value: 'flood', selected: d.hazard_type === 'flood' }, 'น้ำท่วมขัง'),
+          h('option', { value: 'hail', selected: d.hazard_type === 'hail' }, 'ลูกเห็บตก')
         )
       )
     ),
@@ -1762,11 +1762,11 @@ function openEditReportModal(report, preset = null) {
     ),
     h('div', { class: 'grid-2', style: { marginBottom: 0 } },
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ละติจูด (Lat)'),
+        h('label', { class: 'form-label' }, 'ละติจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'edit-rep-lat', class: 'form-input cell-mono', value: d.lat })
       ),
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ลองจิจูด (Lng)'),
+        h('label', { class: 'form-label' }, 'ลองจิจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'edit-rep-lng', class: 'form-input cell-mono', value: d.lng })
       )
     ),
@@ -2139,11 +2139,11 @@ function openCreateStationModal(preset = null) {
     ),
     h('div', { class: 'grid-2', style: { marginBottom: 0 } },
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ละติจูด (Lat)'),
+        h('label', { class: 'form-label' }, 'ละติจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'new-st-lat', class: 'form-input cell-mono', value: d.lat })
       ),
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ลองจิจูด (Lng)'),
+        h('label', { class: 'form-label' }, 'ลองจิจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'new-st-lng', class: 'form-input cell-mono', value: d.lng })
       )
     ),
@@ -2261,20 +2261,20 @@ function openEditStationModal(point, preset = null) {
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
         h('label', { class: 'form-label' }, 'แนวโน้มระดับน้ำ'),
         h('select', { id: 'edit-st-trend', class: 'form-select' },
-          h('option', { value: 'rising', selected: d.waterTrend === 'rising' }, 'น้ำเพิ่มสูงขึ้น (Rising)'),
-          h('option', { value: 'stable', selected: d.waterTrend === 'stable' }, 'ระดับน้ำทรงตัว (Stable)'),
-          h('option', { value: 'falling', selected: d.waterTrend === 'falling' }, 'น้ำกำลังลด (Falling)'),
-          h('option', { value: 'dry', selected: d.waterTrend === 'dry' }, 'ระบายแห้งปกติ (Dry)')
+          h('option', { value: 'rising', selected: d.waterTrend === 'rising' }, 'น้ำเพิ่มสูงขึ้น'),
+          h('option', { value: 'stable', selected: d.waterTrend === 'stable' }, 'ระดับน้ำทรงตัว'),
+          h('option', { value: 'falling', selected: d.waterTrend === 'falling' }, 'น้ำกำลังลด'),
+          h('option', { value: 'dry', selected: d.waterTrend === 'dry' }, 'ระบายแห้งปกติ')
         )
       )
     ),
     h('div', { class: 'grid-2', style: { marginBottom: 0 } },
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ละติจูด (Lat)'),
+        h('label', { class: 'form-label' }, 'ละติจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'edit-st-lat', class: 'form-input cell-mono', value: d.lat })
       ),
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'ลองจิจูด (Lng)'),
+        h('label', { class: 'form-label' }, 'ลองจิจูด'),
         h('input', { type: 'number', step: '0.000001', id: 'edit-st-lng', class: 'form-input cell-mono', value: d.lng })
       )
     ),
@@ -2321,7 +2321,7 @@ function openEditStationModal(point, preset = null) {
       )
     ),
     h('div', { class: 'form-group', style: { marginBottom: 0 } },
-      h('label', { class: 'form-label' }, 'คำแนะนำเส้นทาง (Official Guidance)'),
+      h('label', { class: 'form-label' }, 'คำแนะนำเส้นทาง'),
       h('input', { type: 'text', id: 'edit-st-guidance', class: 'form-input', value: d.officialGuidance })
     )
   );
@@ -2672,7 +2672,7 @@ function showFeedbackModal(f) {
         h('textarea', { id: 'fb-edit-message', class: 'form-textarea' }, f.message || '')
       ),
       h('div', { class: 'form-group', style: { marginBottom: 0 } },
-        h('label', { class: 'form-label' }, 'บันทึกการตรวจสอบของเจ้าหน้าที่ (Admin Note)'),
+        h('label', { class: 'form-label' }, 'บันทึกการตรวจสอบของเจ้าหน้าที่'),
         h('input', { type: 'text', id: 'fb-edit-note', class: 'form-input', value: f.adminNote || f.admin_note || '', placeholder: 'ระบุผลการแก้ไขหรือการประสานงานต่อ...' })
       ),
       h('label', { class: 'ann-publish-check' },
