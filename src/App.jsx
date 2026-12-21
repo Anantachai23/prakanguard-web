@@ -469,6 +469,19 @@ export default function App() {
       } else {
         document.documentElement.classList.remove('dark');
       }
+
+      // Keep the browser chrome (mobile address bar and status bar) in step with the navbar colour.
+      const chromeColor = theme === 'dark' ? '#020617' : '#ffffff';
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', chromeColor);
+      document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.style.backgroundColor = chromeColor;
+      if (document.body) document.body.style.backgroundColor = chromeColor;
     }
   }, [theme]);
 
