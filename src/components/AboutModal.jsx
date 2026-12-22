@@ -35,9 +35,9 @@ export default function AboutModal({ isOpen, onClose, theme = 'light' }) {
             <h3 className={`font-semibold mb-1 ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>แหล่งข้อมูล</h3>
             <ul className="list-disc pl-4 space-y-1">
               <li>สภาพอากาศและพยากรณ์ฝน: <a className={link} href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0)</li>
-              <li>แผนที่: ผู้ร่วมจัดทำ <a className={link} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> และ <a className={link} href="https://www.hotosm.org/" target="_blank" rel="noopener noreferrer">Humanitarian OpenStreetMap Team</a></li>
+              <li>แผนที่ถนน: ผู้ร่วมจัดทำ <a className={link} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></li>
+              <li>ภาพดาวเทียม: <a className={link} href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">Sentinel-2 cloudless</a> โดย EOX IT Services GmbH (มีข้อมูลดัดแปลงจาก Copernicus Sentinel, CC BY-NC-SA 4.0 ใช้เพื่อการไม่แสวงหากำไร)</li>
               <li>รายงานน้ำท่วม: จากประชาชนและผู้ดูแลเว็บไซต์ ผ่านการตรวจสอบก่อนแสดงผล</li>
-              <li>กล้อง CCTV: ลิงก์ไปยังเว็บไซต์ของกรมทางหลวง, กทพ. และ ThaiWater เท่านั้น เว็บไซต์นี้ไม่ดึงหรือเก็บภาพจากกล้อง</li>
               <li>ไอคอน: UIcons by Flaticon</li>
             </ul>
           </section>

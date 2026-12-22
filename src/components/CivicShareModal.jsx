@@ -173,7 +173,7 @@ export default function CivicShareModal({
         allActivePoints.slice(0, 4).map(pt => {
           const lvl = resolveLevel(pt);
           const receding = isWaterReceding(pt);
-          const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? '>50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
+          const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
           const tag = lvl === 3 ? '[วิกฤต]' : lvl === 2 ? '[ปานกลาง]' : '[ปกติ]';
           const trend = receding ? ' (น้ำกำลังลดลง)' : '';
           return `• ${pt.name}: ${tag} ${depth}${trend}`;
@@ -275,7 +275,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
 
         // 5. Four Overview Stats Cards
         const statBoxes = [
-          { label: 'จุดวิกฤต (>50 ซม.)', count: stats.severe, color: '#dc2626', bg: 'rgba(220,38,38,0.15)', border: '#ef4444' },
+          { label: 'จุดวิกฤต (มากกว่า 50 ซม.)', count: stats.severe, color: '#dc2626', bg: 'rgba(220,38,38,0.15)', border: '#ef4444' },
           { label: 'จุดปานกลาง (21-50)', count: stats.moderate, color: '#eab308', bg: 'rgba(234,179,8,0.15)', border: '#facc15' },
           { label: 'จุดปกติ / เฝ้าระวัง', count: stats.minor, color: '#10b981', bg: 'rgba(16,185,129,0.15)', border: '#34d399' },
           { label: 'น้ำกำลังลดลง', count: stats.falling, color: '#06b6d4', bg: 'rgba(6,182,212,0.15)', border: '#22d3ee' }
@@ -338,7 +338,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             const py = 485 + idx * 82;
             const lvl = resolveLevel(pt);
             const isReceding = isWaterReceding(pt);
-            const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? '>50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
+            const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
             const badgeColor = lvl === 3 ? '#dc2626' : lvl === 2 ? '#eab308' : '#10b981';
 
             ctx.fillStyle = '#1e293b';
@@ -579,7 +579,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   {allActivePoints.slice(0, 3).map((pt) => {
                     const lvl = resolveLevel(pt);
                     const isReceding = isWaterReceding(pt);
-                    const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? '>50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
+                    const depth = pt.depthCm ? `${pt.depthCm} ซม.` : (lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21-50 ซม.' : '5-20 ซม.');
                     return (
                       <div key={pt.id} className="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2">
                         <div className="min-w-0">

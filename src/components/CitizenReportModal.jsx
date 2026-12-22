@@ -46,7 +46,7 @@ export const OFFICIAL_BENCHMARK_LEVELS = [
     icon: '60 ซม.',
     label: 'ระดับมิดล้อรถยนต์ขึ้นไป',
     defaultCm: 60,
-    range: '> 50 ซม.',
+    range: 'มากกว่า 50 ซม.',
     level: 3,
     color: 'rose',
     desc: 'วิกฤต รถเล็กไม่สามารถสัญจรผ่านได้'
@@ -86,7 +86,7 @@ export const OFFICIAL_SEVERITY_TIERS = [
     level: 3,
     id: 'thigh',
     title: 'ระดับ 3 : วิกฤต',
-    rangeText: '> 50 ซม.',
+    rangeText: 'มากกว่า 50 ซม.',
     defaultCm: 60,
     reference: 'มิดล้อรถยนต์ขึ้นไป',
     traffic: 'รถเล็กไม่สามารถผ่านได้',

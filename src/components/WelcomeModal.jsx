@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CivicCrest, CivicShield, CivicCctv, CivicStationPin, CivicWeather, UiIcon } from './CivicIcons';
+import { CivicCrest, CivicShield, CivicStationPin, CivicWeather, UiIcon } from './CivicIcons';
 import { playSelectSound } from '../services/soundEffects';
 
 /**

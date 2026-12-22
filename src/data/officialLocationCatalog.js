@@ -58,7 +58,7 @@ export const OFFICIAL_LOCATION_CATALOG = [
     lng: 100.6020,
     level: 3,
     depthCm: 55,
-    depthRange: "> 50 ซม.",
+    depthRange: "มากกว่า 50 ซม.",
     cause: "น้ำทะเลหนุนเอ่อล้นคลองตาเจี่ยเข้าท่วมชุมชนและถนนท้ายบ้าน",
     trafficStatus: "วิกฤตช่วงน้ำหนุนสูงสุด รถเล็กควรหลีกเลี่ยงเส้นทาง",
     source: "เทศบาลตำบลท้ายบ้านใหม่ & กองทัพเรือ",
@@ -275,7 +275,7 @@ export const OFFICIAL_LOCATION_CATALOG = [
     lng: 100.5380,
     level: 3,
     depthCm: 58,
-    depthRange: "> 50 ซม.",
+    depthRange: "มากกว่า 50 ซม.",
     cause: "น้ำทะเลหนุนสูงสุดในแม่น้ำเจ้าพระยา เอ่อล้นแนวเขื่อนวัดทรงคนอง",
     trafficStatus: "น้ำท่วมสูงผิวจราจร รถเล็กห้ามผ่าน ใช้สะพานภูมิพลเลี่ยง",
     source: "เทศบาลเมืองพระประแดง & กองทัพเรือ",
@@ -353,7 +353,7 @@ export const OFFICIAL_LOCATION_CATALOG = [
     lng: 100.5810,
     level: 3,
     depthCm: 60,
-    depthRange: "> 50 ซม.",
+    depthRange: "มากกว่า 50 ซม.",
     cause: "อิทธิพลน้ำทะเลหนุนสูงสุดปากอ่าวไทย เอ่อล้นถนนเลียบป่าชายเลน",
     trafficStatus: "น้ำท่วมสูง รถเก๋งห้ามผ่าน ควรใช้รถกระบะยกสูงหรือรถบรรทุก",
     source: "กองเรือทุ่นระเบิด กองเรือยุทธการ & สภ.พระสมุทรเจดีย์",
@@ -372,7 +372,7 @@ export const OFFICIAL_LOCATION_CATALOG = [
     lng: 100.5550,
     level: 3,
     depthCm: 65,
-    depthRange: "> 50 ซม.",
+    depthRange: "มากกว่า 50 ซม.",
     cause: "น้ำทะเลหนุนเอ่อล้นคลองสรรพสามิตท่วมคอสะพานและถนนเลียบคลอง",
     trafficStatus: "วิกฤตช่วงน้ำขึ้นเต็มที่ ปิดการสัญจรรถเล็กชั่วคราว",
     source: "อบต.นาเกลือ & ศูนย์บรรเทาสาธารณภัย กองทัพเรือ",
@@ -395,7 +395,7 @@ export function formatPointForTracking(raw) {
 
   const detectedDistrict = detectDistrictForCoordinates(numLat, numLng) || raw.district || "เมืองสมุทรปราการ";
 
-  const depthRange = level === 3 ? "> 50 ซม." : (level === 2 ? "21 - 50 ซม." : (depth > 0 ? "5 - 20 ซม." : "0 ซม. (แห้งปกติ)"));
+  const depthRange = level === 3 ? "มากกว่า 50 ซม." : (level === 2 ? "21 - 50 ซม." : (depth > 0 ? "5 - 20 ซม." : "0 ซม. (แห้งปกติ)"));
   const statusLabel = depth === 0 
     ? "สัญจรปกติ (น้ำแห้งแล้ว)" 
     : (raw.statusLabel || (level === 3 ? "จุดเสี่ยงวิกฤต" : level === 2 ? "จุดเฝ้าระวังพิเศษ" : "จุดเฝ้าระวังน้ำขัง"));

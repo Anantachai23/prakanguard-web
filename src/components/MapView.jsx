@@ -54,7 +54,7 @@ function createOfficialFloodPin({ level, depthCm, hasPhoto, isSelected, isFallin
   // Colors strictly conforming to standard:
   // Level 1: Green #16a34a (5-20 cm)
   // Level 2: Amber/Yellow #eab308 (21-50 cm)
-  // Level 3: Red #dc2626 (>50 cm)
+  // Level 3: Red #dc2626 (มากกว่า 50 cm)
   let primaryColor = '#16a34a';
   let gradientStart = '#22c55e';
   let gradientEnd = '#15803d';
@@ -300,7 +300,7 @@ export default function MapView({
   const isMapMovingRef = useRef(false);
   const lastMapMoveEndTimeRef = useRef(0);
 
-  // Map Tile Style: 'osm-standard' | 'osm-hot'
+  // Map Tile Style: 'osm-standard' | 'satellite'
   const [mapStyle, setMapStyle] = useState('osm-standard');
 
   // Inject CSS animations for pin pulsing once
@@ -412,23 +412,22 @@ export default function MapView({
     }
   }, []);
 
-  // Tile providers. Only services that need no API key and allow public, attributed use:
-  //  - OpenStreetMap standard tiles (https://operations.osmfoundation.org/policies/tiles/)
-  //  - Humanitarian OpenStreetMap Team style, hosted by OpenStreetMap France
-  // CARTO basemaps now require an API key and are not used.
+  // Tile providers. Only services that need no API key and allow public, attributed,
+  // non-commercial use:
+  //  - Roads: OpenStreetMap standard tiles (https://operations.osmfoundation.org/policies/tiles/)
+  //  - Satellite: EOX Sentinel-2 cloudless, CC BY-NC-SA 4.0 (https://cloudless.eox.at)
   const getTileConfig = (style) => {
-    if (style === 'osm-hot') {
+    if (style === 'satellite') {
       return {
-        url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+        url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',
         options: {
-          subdomains: 'abc',
+          maxNativeZoom: 14,
           maxZoom: 19,
-          keepBuffer: 8,
+          keepBuffer: 4,
           updateWhenZooming: false,
           updateWhenIdle: true,
-          crossOrigin: true,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> | <a href="https://www.hotosm.org/" target="_blank" rel="noopener noreferrer">HOT</a> | OSM France',
-          className: 'pg-osm-tiles'
+          attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)',
+          className: 'pg-satellite-tiles'
         }
       };
     }
@@ -439,7 +438,6 @@ export default function MapView({
         keepBuffer: 8,
         updateWhenZooming: false,
         updateWhenIdle: true,
-        crossOrigin: true,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
         className: 'pg-roadmap-tiles'
       }
@@ -671,7 +669,7 @@ export default function MapView({
     }
   }, [selectedDistrict]);
 
-  // Switch Tile Layer Smoothly (ONLY when mapStyle changes between 'osm-standard' <-> 'osm-hot')
+  // Switch Tile Layer Smoothly (ONLY when mapStyle changes between 'osm-standard' <-> 'satellite')
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -1117,9 +1115,11 @@ export default function MapView({
 
   return (
     <div className={`relative w-full h-full min-h-[500px] overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-100'} ${
-      isDark
-        ? 'pg-dark-tiles-mode'
-        : 'pg-light-tiles-mode'
+      mapStyle === 'satellite'
+        ? 'pg-satellite-mode'
+        : isDark
+          ? 'pg-dark-tiles-mode'
+          : 'pg-light-tiles-mode'
     }`}>
       
       {/* Leaflet Map Canvas - stable className ensures React never strips Leaflet core classes */}
@@ -1138,12 +1138,12 @@ export default function MapView({
         }`}>
           {[
             { style: 'osm-standard', Icon: CivicRouteCorridor, label: 'ถนน' },
-            { style: 'osm-hot', Icon: CivicRadar, label: 'แผนที่ HOT' },
+            { style: 'satellite', Icon: CivicRadar, label: 'ดาวเทียม' },
           ].map(({ style, Icon, label }) => (
             <button
               key={style}
               onClick={() => {
-                playToggleSound(style === 'osm-hot');
+                playToggleSound(style === 'satellite');
                 setMapStyle(style);
               }}
               className={`px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs active:scale-95 ${

@@ -11,7 +11,6 @@ import {
 } from '../services/soundEffects';
 import {
   UiIcon,
-  CivicCctv,
   CivicReportCamera,
   CivicFeedback,
   CivicWeather,
@@ -27,7 +26,6 @@ export default function MobileBottomNav({
   onOpenAiForecast,
   onOpenCitizenReport,
   onOpenPublicUpdates,
-  onOpenCctv,
   onOpenAnnouncement,
   hasAnnouncement = false,
   onOpenFeedback,
@@ -352,22 +350,6 @@ export default function MobileBottomNav({
               <span className="text-[8.5px] font-black mt-0.5 leading-none tracking-tight">แจ้งท่วม</span>
             </button>
           </div>
-
-          {/* 4. กล้อง CCTV 24 ชม. */}
-          <button
-            type="button"
-            onClick={() => {
-              playModalOpenSound();
-              if (onOpenCctv) onOpenCctv();
-            }}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full transition-all active:scale-95 cursor-pointer py-0.5 ${
-              isDark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-950'
-            }`}
-            title="กล้อง CCTV 24 ชม."
-          >
-            <CivicCctv className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span className="text-[9.5px] font-medium leading-none">กล้อง CCTV</span>
-          </button>
 
           {/* 5. เมนู */}
           <button

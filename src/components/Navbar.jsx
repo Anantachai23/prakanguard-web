@@ -36,7 +36,6 @@ export default function Navbar({
   onOpenFeedback,
   onOpenAdmin,
   onOpenPublicUpdates,
-  onOpenCctv,
   onOpenAnnouncement,
   hasAnnouncement = false,
   onOpenShare,
@@ -205,7 +204,7 @@ export default function Navbar({
                   ? 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 font-bold shadow-xs border border-slate-200/80 dark:border-slate-700'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60 font-medium'
               }`}
-              title="กรองแสดงเฉพาะจุดน้ำท่วมวิกฤต (>50 ซม.)"
+              title="กรองแสดงเฉพาะจุดน้ำท่วมวิกฤต (มากกว่า 50 ซม.)"
             >
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
               <span>วิกฤต</span>

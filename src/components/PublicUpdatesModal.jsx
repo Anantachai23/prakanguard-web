@@ -123,7 +123,7 @@ export default function PublicUpdatesModal({
       subdistrict: found?.subdistrict || item.subdistrict || '',
       depthCm: Number(found?.depthCm !== undefined ? found.depthCm : item.depthCm) || 0,
       level: Number(item.depthCm) > 50 ? 3 : (Number(item.depthCm) > 20 ? 2 : 1),
-      depthRange: Number(item.depthCm) > 50 ? '> 50 ซม.' : (Number(item.depthCm) > 20 ? '21 - 50 ซม.' : (Number(item.depthCm) > 0 ? '5 - 20 ซม.' : '0 ซม.')),
+      depthRange: Number(item.depthCm) > 50 ? 'มากกว่า 50 ซม.' : (Number(item.depthCm) > 20 ? '21 - 50 ซม.' : (Number(item.depthCm) > 0 ? '5 - 20 ซม.' : '0 ซม.')),
       statusLabel: item.statusLabel,
       lat: found?.lat || item.lat || item.rawPoint?.lat,
       lng: found?.lng || item.lng || item.rawPoint?.lng

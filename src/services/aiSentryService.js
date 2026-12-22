@@ -205,7 +205,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
 
     const currentLevel = shouldBeActive ? getFloodLevel(calculatedDepthCm) : 0;
     const currentDepthRange = shouldBeActive 
-      ? (currentLevel === 3 ? '> 50 ซม.' : currentLevel === 2 ? '21 - 50 ซม.' : '5 - 20 ซม.')
+      ? (currentLevel === 3 ? 'มากกว่า 50 ซม.' : currentLevel === 2 ? '21 - 50 ซม.' : '5 - 20 ซม.')
       : '0 ซม. (แห้งปกติ)';
 
     if (!shouldBeActive) {

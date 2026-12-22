@@ -11,14 +11,12 @@ import CitizenReportModal from './components/CitizenReportModal';
 import FeedbackModal from './components/FeedbackModal';
 import PublicUpdatesModal from './components/PublicUpdatesModal';
 import RainForecast24hCard from './components/RainForecast24hCard';
-import CctvModal from './components/CctvModal';
 import MobileBottomNav from './components/MobileBottomNav';
 import CivicShareModal from './components/CivicShareModal';
 import OfflineEmergencyModal from './components/OfflineEmergencyModal';
 import AutoMarquee from './components/AutoMarquee';
 import ChatBot from './components/ChatBot';
 import WaterCursor from './components/WaterCursor';
-import { CCTV_CAMERAS } from './data/cctvCameras';
 import { findDetourForPoint } from './data/detourGuides';
 import { INITIAL_FLOOD_POINTS, INITIAL_CITIZEN_REPORTS, DISTRICTS, matchesLocationSearch, scoreLocationSearch, POPULAR_SEARCH_SUGGESTIONS, findCorridorForPoint, MAJOR_FLOOD_CORRIDORS } from './data/samutPrakanPoints';
 import { INITIAL_CITIZEN_FEEDBACK } from './data/citizenFeedback.js';
@@ -99,7 +97,6 @@ import {
   CivicStationPin,
   CivicRadar,
   CivicReportCamera,
-  CivicCctv,
   CivicRouteCorridor,
   CivicStandards,
   CivicShield,
@@ -228,7 +225,7 @@ export default function App() {
                 ...merged,
                 district: merged.district || detectedDist,
                 level: lvl,
-                depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+                depthRange: lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
               };
             });
 
@@ -242,7 +239,7 @@ export default function App() {
                 ...ip,
                 district: detectedDist || ip.district,
                 level: lvl,
-                depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+                depthRange: lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
               });
             }
           });
@@ -270,7 +267,7 @@ export default function App() {
           ...p,
           district: detectedDist || p.district,
           level: lvl,
-          depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+          depthRange: lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
         };
       });
     return defaultPoints;
@@ -743,9 +740,17 @@ export default function App() {
   const [isOfficialModalOpen, setIsOfficialModalOpen] = useState(false);
   const [isStandardsModalOpen, setIsStandardsModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [isForecastCardCollapsed, setIsForecastCardCollapsed] = useState(() => {
+    try { return localStorage.getItem('prakanguard_forecast_card_collapsed') === '1'; } catch (_) { return false; }
+  });
+  const toggleForecastCard = () => {
+    setIsForecastCardCollapsed(prev => {
+      const next = !prev;
+      try { localStorage.setItem('prakanguard_forecast_card_collapsed', next ? '1' : '0'); } catch (_) {}
+      return next;
+    });
+  };
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
-  const [isCctvModalOpen, setIsCctvModalOpen] = useState(false);
-  const [selectedCctvCameraId, setSelectedCctvCameraId] = useState(null);
 
   // Favorites State (จุดโปรดของฉัน ⭐)
   const [favoritePointIds, setFavoritePointIds] = useState(() => {
@@ -814,10 +819,6 @@ export default function App() {
     }
   }, [deferredPrompt]);
 
-  const handleOpenCctv = (cameraId = null) => {
-    setSelectedCctvCameraId(cameraId);
-    setIsCctvModalOpen(true);
-  };
 
   // Citizen Reports State (บันทึกเฉพาะรายงานจริงจากประชาชนเท่านั้น ไม่สร้างข้อมูลจำลอง)
   const [citizenReports, setCitizenReports] = useState(() => {
@@ -2066,7 +2067,7 @@ export default function App() {
           const dCm = Number(updatedFields.depthCm ?? 0);
           const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
           merged.level = lvl;
-          merged.depthRange = lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
+          merged.depthRange = lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
         }
         return merged;
       });
@@ -2299,7 +2300,7 @@ export default function App() {
           const dCm = Number(updatedFields.depthCm ?? 0);
           const lvl = dCm > 0 ? getFloodLevel(dCm) : 0;
           merged.level = lvl;
-          merged.depthRange = lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
+          merged.depthRange = lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)');
           merged.isActive = dCm > 0;
           merged.isResolved = dCm === 0;
           merged.manualAdminActive = dCm > 0;
@@ -2363,7 +2364,7 @@ export default function App() {
       return {
         ...p,
         level: lvl,
-        depthRange: lvl === 3 ? '> 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
+        depthRange: lvl === 3 ? 'มากกว่า 50 ซม.' : lvl === 2 ? '21 - 50 ซม.' : (dCm > 0 ? '5 - 20 ซม.' : '0 ซม. (แห้งปกติ)')
       };
     });
     setPoints(defaultPoints);
@@ -2856,7 +2857,6 @@ export default function App() {
         onOpenCitizenReport={() => setIsCitizenReportModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
         onOpenPublicUpdates={() => setIsPublicUpdatesModalOpen(true)}
-        onOpenCctv={() => handleOpenCctv()}
         onOpenAnnouncement={() => setIsAnnouncementModalOpen(true)}
         hasAnnouncement={Boolean(latestAnnouncement)}
         onOpenShare={() => setIsShareModalOpen(true)}
@@ -2922,21 +2922,6 @@ export default function App() {
               title="พยากรณ์เวลาฝนตกวันนี้"
             >
               <CloudRain className="w-5 h-5" />
-            </button>
-
-            {/* 3. กล้องวงจรปิดสด CCTV 24 ชม. */}
-            <button
-              type="button"
-              onClick={() => {
-                playModalOpenSound();
-                handleOpenCctv();
-              }}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
-                isDark ? 'text-slate-400 hover:bg-slate-800 hover:text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-              title="กล้องวงจรปิดสด CCTV 24 ชม."
-            >
-              <CivicCctv className="w-5 h-5" />
             </button>
 
             {/* 4. แจ้งจุดน้ำท่วม (ปุ่มเด่นพิเศษสำหรับประชาชน) */}
@@ -3512,7 +3497,7 @@ export default function App() {
                       const isReceding = isWaterReceding(pt);
                       const hasPtPhoto = Boolean(pt.photoUrl || pt.photo_url || pt.photo || pt.image || pt.imageUrl);
                       const isSelected = selectedPoint ? selectedPoint.id === pt.id : idx === 0;
-                      const depthText = pt.depthCm ? `${pt.depthCm} ซม.` : (pt.depthRange || `${lvl === 3 ? '>50' : lvl === 2 ? '21-50' : '5-20'} ซม.`);
+                      const depthText = pt.depthCm ? `${pt.depthCm} ซม.` : (pt.depthRange || `${lvl === 3 ? 'มากกว่า 50' : lvl === 2 ? '21-50' : '5-20'} ซม.`);
                       const barPercent = Math.min(100, Math.max(18, pt.depthCm ? Math.round((pt.depthCm / 65) * 100) : (lvl === 3 ? 90 : lvl === 2 ? 55 : 28)));
                       const isFavorite = favoritePointIds.includes(pt.id);
 
@@ -3767,7 +3752,6 @@ export default function App() {
               isTopPanelCollapsed={isTopPanelCollapsed}
               isSidebarOpen={isSidebarOpen}
               refreshCountdown={refreshCountdown}
-              onOpenCctv={handleOpenCctv}
               isLocatingGps={isLocatingGps}
             />
           </div>
@@ -3957,11 +3941,20 @@ export default function App() {
                   }`}
                 >
                   {/* Top Row: Title + Pill Status + Live Tide + Action Button */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className={`flex flex-wrap items-center justify-between gap-2 ${isForecastCardCollapsed ? '' : 'pb-2.5 border-b border-slate-200/80 dark:border-slate-800'}`}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13.5px] font-extrabold tracking-tight text-slate-900 dark:text-white">
-                        พยากรณ์ฝน & สถานะน้ำสมุทรปราการ
-                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); toggleForecastCard(); }}
+                        aria-expanded={!isForecastCardCollapsed}
+                        aria-label={isForecastCardCollapsed ? 'ขยายการ์ดพยากรณ์' : 'พับการ์ดพยากรณ์'}
+                        className="flex items-center gap-1.5 cursor-pointer text-left"
+                      >
+                        <svg viewBox="0 0 24 24" className={`w-4 h-4 shrink-0 text-slate-500 transition-transform ${isForecastCardCollapsed ? '-rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                        <span className="text-[13.5px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+                          พยากรณ์ฝน & สถานะน้ำสมุทรปราการ
+                        </span>
+                      </button>
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
                           todayProb >= 60
@@ -3994,6 +3987,7 @@ export default function App() {
                   </div>
 
                   {/* Bottom 4-Column Data Grid */}
+                  {!isForecastCardCollapsed && (
                   <div className="grid grid-cols-4 gap-3 pt-2.5">
                     <div>
                       <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -4046,11 +4040,12 @@ export default function App() {
                         </span>
                         <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                          &gt;50
+                          มากกว่า 50
                         </span>
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
             );
@@ -4116,7 +4111,7 @@ export default function App() {
                         }`} />
                         <span>
                           {Number(selectedPoint.depthCm || 0) <= 0 ? "ปกติ / น้ำแห้ง (0 ซม.)" :
-                           getFloodLevel(selectedPoint.depthCm) === 3 ? "ระดับวิกฤต (>50 ซม.)" :
+                           getFloodLevel(selectedPoint.depthCm) === 3 ? "ระดับวิกฤต (มากกว่า 50 ซม.)" :
                            getFloodLevel(selectedPoint.depthCm) === 2 ? "ระดับปานกลาง (21-50 ซม.)" : "ระดับปกติ (5-20 ซม.)"}
                         </span>
                       </>
@@ -4739,7 +4734,7 @@ export default function App() {
                       const isReceding = isWaterReceding(pt);
                       const hasPtPhoto = Boolean(pt.photoUrl || pt.photo_url || pt.photo || pt.image || pt.imageUrl);
                       const isSelected = selectedPoint ? selectedPoint.id === pt.id : idx === 0;
-                      const depthText = pt.depthCm ? `${pt.depthCm} ซม.` : (pt.depthRange || `${lvl === 3 ? '>50' : lvl === 2 ? '21-50' : '5-20'} ซม.`);
+                      const depthText = pt.depthCm ? `${pt.depthCm} ซม.` : (pt.depthRange || `${lvl === 3 ? 'มากกว่า 50' : lvl === 2 ? '21-50' : '5-20'} ซม.`);
                       const barPercent = Math.min(100, Math.max(18, pt.depthCm ? Math.round((pt.depthCm / 65) * 100) : (lvl === 3 ? 90 : lvl === 2 ? 55 : 28)));
                       const isFavorite = favoritePointIds.includes(pt.id);
 
@@ -5106,17 +5101,6 @@ export default function App() {
         theme={theme}
       />
 
-      <CctvModal
-        isOpen={isCctvModalOpen}
-        onClose={() => setIsCctvModalOpen(false)}
-        initialCameraId={selectedCctvCameraId}
-        weather={weather}
-        points={points}
-        citizenReports={citizenReports}
-        onSelectCoordinates={handleFlyToCoords}
-        theme={theme}
-      />
-
       {/* CIVIC SHARE CARD MODAL */}
       <CivicShareModal
         isOpen={isShareModalOpen}
@@ -5162,7 +5146,6 @@ export default function App() {
         onOpenAiForecast={() => setIsOfficialModalOpen(true)}
         onOpenCitizenReport={() => setIsCitizenReportModalOpen(true)}
         onOpenPublicUpdates={() => setIsPublicUpdatesModalOpen(true)}
-        onOpenCctv={() => handleOpenCctv()}
         onOpenAnnouncement={() => setIsAnnouncementModalOpen(true)}
         hasAnnouncement={Boolean(latestAnnouncement)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
