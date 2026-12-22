@@ -438,7 +438,7 @@ export default function MapView({
         options: {
           maxNativeZoom: 14,
           maxZoom: 19,
-          keepBuffer: 4,
+          keepBuffer: 2,
           updateWhenZooming: false,
           updateWhenIdle: true,
           attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)',
@@ -735,6 +735,17 @@ export default function MapView({
         setTileNotice('');
       });
       layer.on('tileerror', (e) => {
+        // Retry a failed tile a few times so a transient error does not leave a blank square on the map.
+        const tile = e && e.tile;
+        if (tile && (tile._pgRetry || 0) < 3) {
+          tile._pgRetry = (tile._pgRetry || 0) + 1;
+          const base = tile._pgBase || tile.src.split('#')[0].replace(/([?&])pgr=\d+&?/, '$1').replace(/[?&]$/, '');
+          tile._pgBase = base;
+          setTimeout(() => {
+            if (tile.isConnected !== false) tile.src = `${base}${base.includes('?') ? '&' : '?'}pgr=${tile._pgRetry}`;
+          }, 700 * tile._pgRetry);
+          return;
+        }
         failed += 1;
         if (loaded > 0 || failed < 6) return;
         if (layerStyle === 'osm-standard' && !usedFallback) {
