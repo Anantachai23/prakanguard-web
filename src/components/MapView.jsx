@@ -727,7 +727,7 @@ export default function MapView({
       const config = getTileConfig(layerStyle);
       const layer = createTileLayer(config).addTo(map);
       // Satellite imagery has no detail past zoom 14, so cap zoom to keep the view from turning into blocks.
-      const cap = layerStyle === 'satellite' ? 16 : 19;
+      const cap = layerStyle === 'satellite' ? 15 : 19;
       map.setMaxZoom(cap);
       if (map.getZoom() > cap) map.setZoom(cap);
       layer.on('tileload', () => {
