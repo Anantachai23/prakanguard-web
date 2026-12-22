@@ -303,7 +303,6 @@ export default function MapView({
   // Map Tile Style: 'osm-standard' | 'satellite'
   const [mapStyle, setMapStyle] = useState('satellite');
   const [tileNotice, setTileNotice] = useState('');
-  const streetOverlayRef = useRef(null);
 
   // Inject CSS animations for pin pulsing once
   useEffect(() => {
@@ -419,9 +418,6 @@ export default function MapView({
           padding: 3px 8px 3px 26px !important; border-radius: 8px; line-height: 1.35; color: #334155;
         }
         .pg-attr.pg-attr-open::before { inset: auto; left: 6px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; }
-        .pg-dark-sat .pg-street-overlay {
-          filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
-        }
         .pg-satellite-mode .leaflet-tile-pane,
         .pg-light-tiles-mode .leaflet-tile-pane {
           filter: none !important;
@@ -727,24 +723,13 @@ export default function MapView({
     let loaded = 0;
     let failed = 0;
     let usedFallback = false;
-    if (streetOverlayRef.current) {
-      map.removeLayer(streetOverlayRef.current);
-      streetOverlayRef.current = null;
-    }
     const attach = (layerStyle) => {
       const config = getTileConfig(layerStyle);
       const layer = createTileLayer(config).addTo(map);
-      if (layerStyle === 'satellite') {
-        // Satellite source resolution ends at zoom 14; show the street map beyond that so it stays sharp.
-        streetOverlayRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          minZoom: 15,
-          maxZoom: 19,
-          updateWhenZooming: false,
-          updateWhenIdle: true,
-          className: 'pg-street-overlay',
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
-        }).addTo(map);
-      }
+      // Satellite imagery has no detail past zoom 14, so cap zoom to keep the view from turning into blocks.
+      const cap = layerStyle === 'satellite' ? 16 : 19;
+      map.setMaxZoom(cap);
+      if (map.getZoom() > cap) map.setZoom(cap);
       layer.on('tileload', () => {
         loaded += 1;
         setTileNotice('');
@@ -1202,7 +1187,7 @@ export default function MapView({
   return (
     <div className={`relative w-full h-full min-h-[500px] overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-100'} ${
       mapStyle === 'satellite'
-        ? `pg-satellite-mode ${isDark ? 'pg-dark-sat' : ''}`
+        ? 'pg-satellite-mode'
         : isDark
           ? 'pg-dark-tiles-mode'
           : 'pg-light-tiles-mode'
