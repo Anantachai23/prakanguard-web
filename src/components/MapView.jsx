@@ -98,7 +98,7 @@ function createOfficialFloodPin({ level, depthCm, hasPhoto, isSelected, isFallin
   // สัญลักษณ์รูปกล้องสำหรับจุดที่มีรูปภาพจากประชาชนรายงานหรือเจ้าหน้าที่
   const photoBadgeHtml = hasPhoto
     ? `
-      <div class="pg-pin-photo-tag" style="position:absolute;top:-6px;right:-7px;background:#1d4ed8;color:#ffffff;width:${isMobile ? 17 : 20}px;height:${isMobile ? 17 : 20}px;border-radius:50%;border:1.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:25;pointer-events:none;" title="มีรูปภาพสถานที่จริง">
+      <div class="pg-pin-photo-tag" style="position:absolute;top:-6px;right:-7px;background:#1d4ed8;color:#ffffff;width:${isMobile ? 17 : 20}px;height:${isMobile ? 17 : 20}px;border-radius:50%;border:1.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:25;pointer-events:none;" title="มีรูปภาพสถานที่">
         <svg width="${isMobile ? 9 : 11}" height="${isMobile ? 9 : 11}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/></svg>
       </div>
     `
@@ -300,8 +300,8 @@ export default function MapView({
   const isMapMovingRef = useRef(false);
   const lastMapMoveEndTimeRef = useRef(0);
 
-  // Map Tile Style: 'google-roadmap' | 'google-satellite' | 'google-terrain'
-  const [mapStyle, setMapStyle] = useState('google-roadmap');
+  // Map Tile Style: 'carto-voyager' | 'osm-standard'
+  const [mapStyle, setMapStyle] = useState('carto-voyager');
 
   // Inject CSS animations for pin pulsing once
   useEffect(() => {
@@ -412,36 +412,34 @@ export default function MapView({
     }
   }, []);
 
-  // Robust Tile Config Helper with Fallbacks
+  // Tile providers. Only services whose terms allow public, attributed use are listed here.
+  //  - CARTO basemaps: free for non-commercial use with attribution (https://carto.com/attributions)
+  //  - OpenStreetMap standard tiles: light use with attribution (https://operations.osmfoundation.org/policies/tiles/)
   const getTileConfig = (style) => {
-    if (style === 'google-satellite') {
+    if (style === 'osm-standard') {
       return {
-        url: 'https://mt{s}.google.com/vt/lyrs=y&hl=th&x={x}&y={y}&z={z}',
-        fallbackUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         options: {
-          subdomains: ['0', '1', '2', '3'],
-          maxZoom: 20,
-          keepBuffer: 12,
+          maxZoom: 19,
+          keepBuffer: 8,
           updateWhenZooming: false,
-          updateWhenIdle: false,
+          updateWhenIdle: true,
           crossOrigin: true,
-          attribution: '&copy; ภาพถ่ายดาวเทียม Google / Esri',
-          className: 'pg-satellite-tiles'
+          attribution: '&copy; ผู้ร่วมจัดทำ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+          className: 'pg-osm-tiles'
         }
       };
     }
-    // Default: Google Roadmap (ถนน) — เมื่อเป็นธีมสีดำ จะถูกปรับฟิลเตอร์ที่ tilePane อัตโนมัติ โดยไม่ต้องโหลดภาพใหม่
     return {
-      url: 'https://mt{s}.google.com/vt/lyrs=m&hl=th&x={x}&y={y}&z={z}',
-      fallbackUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
       options: {
-        subdomains: ['0', '1', '2', '3'],
+        subdomains: 'abcd',
         maxZoom: 20,
-        keepBuffer: 12,
+        keepBuffer: 8,
         updateWhenZooming: false,
-        updateWhenIdle: false,
+        updateWhenIdle: true,
         crossOrigin: true,
-        attribution: '&copy; Google Maps / Esri',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
         className: 'pg-roadmap-tiles'
       }
     };
@@ -449,18 +447,6 @@ export default function MapView({
 
   const createTileLayer = (config) => {
     const layer = L.tileLayer(config.url, config.options);
-    if (config.fallbackUrl) {
-      layer.on('tileerror', (e) => {
-        if (e.tile && !e.tile._hasFallenBack) {
-          e.tile._hasFallenBack = true;
-          const { x, y, z } = e.coords;
-          e.tile.src = config.fallbackUrl
-            .replace('{z}', z)
-            .replace('{x}', x)
-            .replace('{y}', y);
-        }
-      });
-    }
     return layer;
   };
 
@@ -516,7 +502,7 @@ export default function MapView({
     }
 
     // Initial Tile Layer
-    const config = getTileConfig('google-roadmap');
+    const config = getTileConfig('carto-voyager');
     tileLayerRef.current = createTileLayer(config).addTo(map);
     const initialTilePane = map.getPane('tilePane');
     if (initialTilePane) {
@@ -595,7 +581,7 @@ export default function MapView({
     if (!map) return;
 
     const maskFillColor = '#020617';
-    const maskFillOpacity = (isDark || mapStyle === 'google-satellite') ? 0.90 : 0.84;
+    const maskFillOpacity = isDark ? 0.90 : 0.84;
 
     if (!maskLayerRef.current) {
       const outerWorldLatLong = [
@@ -684,7 +670,7 @@ export default function MapView({
     }
   }, [selectedDistrict]);
 
-  // Switch Tile Layer Smoothly (ONLY when mapStyle changes between 'google-roadmap' <-> 'google-satellite')
+  // Switch Tile Layer Smoothly (ONLY when mapStyle changes between 'carto-voyager' <-> 'osm-standard')
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -698,7 +684,7 @@ export default function MapView({
 
     const tilePane = map.getPane('tilePane');
     if (tilePane) {
-      if (mapStyle !== 'google-satellite' && isDark) {
+      if (isDark) {
         tilePane.style.setProperty('filter', DARK_ROADMAP_FILTER, 'important');
       } else {
         tilePane.style.setProperty('filter', 'none', 'important');
@@ -714,7 +700,7 @@ export default function MapView({
   // Instant, Zero-Reload Theme Transition for Map Tiles & Background (0ms, ไม่มีการ re-fetch ภาพแผนที่)
   useEffect(() => {
     if (mapContainerRef.current) {
-      mapContainerRef.current.style.backgroundColor = (isDark || mapStyle === 'google-satellite') ? '#0b132b' : '#e6ecf2';
+      mapContainerRef.current.style.backgroundColor = isDark ? '#0b132b' : '#e6ecf2';
       if (!mapContainerRef.current.classList.contains('leaflet-container')) {
         mapContainerRef.current.classList.add('leaflet-container');
       }
@@ -723,7 +709,7 @@ export default function MapView({
     if (map) {
       const tilePane = map.getPane('tilePane');
       if (tilePane) {
-        if (mapStyle !== 'google-satellite' && isDark) {
+        if (isDark) {
           tilePane.style.setProperty('filter', DARK_ROADMAP_FILTER, 'important');
         } else {
           tilePane.style.setProperty('filter', 'none', 'important');
@@ -1130,11 +1116,9 @@ export default function MapView({
 
   return (
     <div className={`relative w-full h-full min-h-[500px] overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-100'} ${
-      mapStyle === 'google-satellite' 
-        ? 'pg-satellite-mode' 
-        : isDark 
-          ? 'pg-dark-tiles-mode' 
-          : 'pg-light-tiles-mode'
+      isDark
+        ? 'pg-dark-tiles-mode'
+        : 'pg-light-tiles-mode'
     }`}>
       
       {/* Leaflet Map Canvas - stable className ensures React never strips Leaflet core classes */}
@@ -1152,13 +1136,13 @@ export default function MapView({
           isDark ? 'bg-slate-900/95 border-slate-700/80 text-slate-100' : 'bg-white/95 border-slate-200 text-slate-800'
         }`}>
           {[
-            { style: 'google-roadmap',   Icon: CivicRouteCorridor, label: 'ถนน' },
-            { style: 'google-satellite', Icon: CivicRadar,         label: 'ดาวเทียม' },
+            { style: 'carto-voyager',   Icon: CivicRouteCorridor, label: 'ถนน' },
+            { style: 'osm-standard', Icon: CivicRadar,         label: 'แผนที่ OSM' },
           ].map(({ style, Icon, label }) => (
             <button
               key={style}
               onClick={() => {
-                playToggleSound(style === 'google-satellite');
+                playToggleSound(style === 'osm-standard');
                 setMapStyle(style);
               }}
               className={`px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs active:scale-95 ${

@@ -1,0 +1,44 @@
+/* Public site: formal visual layer.
+   Reduces rounding, shadow and gradient emphasis so the interface reads as an
+   information service rather than a consumer app. Pills (rounded-full) are kept
+   for status badges and map pins. */
+
+:root {
+  --pg-navy: #0b1b34;
+  --pg-navy-2: #14305a;
+  --pg-line: #d8dee8;
+  --pg-radius: 8px;
+  --pg-radius-lg: 12px;
+}
+
+body { letter-spacing: 0; }
+h1, h2, h3 { letter-spacing: -0.005em; }
+
+/* Corner radii */
+.rounded-3xl { border-radius: var(--pg-radius-lg) !important; }
+.rounded-2xl { border-radius: var(--pg-radius-lg) !important; }
+.rounded-xl  { border-radius: var(--pg-radius) !important; }
+
+/* Shadows: keep a single quiet elevation */
+.shadow-2xl, .shadow-xl, .shadow-lg {
+  box-shadow: 0 8px 24px -8px rgba(11, 27, 52, 0.28), 0 1px 2px rgba(11, 27, 52, 0.08) !important;
+}
+.shadow-md, .shadow-sm, .shadow-xs { box-shadow: 0 1px 2px rgba(11, 27, 52, 0.10) !important; }
+
+/* Primary actions: solid navy instead of bright blue gradients */
+.bg-blue-600 { background-color: var(--pg-navy-2) !important; }
+.hover\:bg-blue-700:hover { background-color: var(--pg-navy) !important; }
+
+/* Buttons that were pill shaped become compact rectangles; badges stay round */
+button.rounded-full:not(.w-7):not(.w-8):not(.w-9):not(.w-10):not(.w-11):not(.w-12):not(.w-14),
+a.rounded-full:not(.w-7):not(.w-8):not(.w-9):not(.w-10) {
+  border-radius: var(--pg-radius) !important;
+}
+
+/* Light theme separators */
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-slate-200\/80,
+html:not(.dark) .border-slate-200\/90 { border-color: var(--pg-line) !important; }
+
+/* Focus visibility for keyboard users */
+:focus-visible { outline: 2px solid var(--pg-navy-2); outline-offset: 2px; }

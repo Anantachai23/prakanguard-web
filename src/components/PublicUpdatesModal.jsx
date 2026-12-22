@@ -85,7 +85,7 @@ export default function PublicUpdatesModal({
         String(p.district || '').replace(/^อ\./, '').includes(name)
       );
       if (distPoints.length === 0) {
-        return { name, desc: 'ผิวทางแห้ง สัญจรปกติ', count: 0, maxDepth: 0 };
+        return { name, desc: 'ไม่มีรายงานน้ำท่วมขัง', count: 0, maxDepth: 0 };
       }
       const maxDepth = Math.max(...distPoints.map((p) => Number(p.depthCm) || 0));
       return {
@@ -216,13 +216,13 @@ export default function PublicUpdatesModal({
               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${activeFloodList.length === 0 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`} />
               <span className="text-xs font-bold">
                 {activeFloodList.length === 0
-                  ? 'สถานการณ์ปกติ • ทุกเส้นทางหลักสัญจรได้ตามปกติ ผิวทางแห้ง'
+                  ? 'ไม่มีรายงานน้ำท่วมขังในระบบ'
                   : `พบจุดมีน้ำท่วมขัง / เฝ้าระวังทั้งหมด ${activeFloodList.length} จุด`}
               </span>
             </div>
             <p className={`text-[11.5px] leading-relaxed pl-4.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
               {activeFloodList.length === 0
-                ? 'ขณะนี้ยังไม่มีรายงานน้ำท่วมขังบนถนนสายหลักในทั้ง 6 อำเภอ จ.สมุทรปราการ ระบบตรวจวัดติดตามข้อมูลแบบเรียลไทม์ 24 ชม.'
+                ? 'ขณะนี้ยังไม่มีรายงานน้ำท่วมขังบนถนนสายหลักในทั้ง 6 อำเภอ จ.สมุทรปราการ ระบบตรวจวัดติดตามข้อมูลล่าสุด 24 ชม.'
                 : 'โปรดตรวจสอบรายละเอียดจุดที่มีน้ำท่วมขังด้านล่างหรือบนแผนที่ ก่อนออกเดินทาง'}
             </p>
           </div>

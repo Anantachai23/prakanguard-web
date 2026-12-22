@@ -43,9 +43,9 @@ function getNearbyRoadStatus(camera, points = [], citizenReports = []) {
 }
 
 /* --------------------------------------------------------------------------
- * CameraFeed – renders live snapshot when directCameraUrl is present,
- * otherwise displays an authentic live District Hydro-Traffic Telemetry HUD
- * backed by real Open-Meteo district weather & nearby station flood status.
+ * CameraFeed – shows an image only when an agency-published directCameraUrl exists
+ * (currently none). Otherwise shows a summary of Open-Meteo district weather and
+ * flood reports already in the system. It is not a camera image.
  * ------------------------------------------------------------------------ */
 function CameraFeed({ camera, clock, resetKey = 0, large = false, weather = null, nearbyFlood = null }) {
   const baseUrl = camera.directCameraUrl || null;
@@ -104,7 +104,7 @@ function CameraFeed({ camera, clock, resetKey = 0, large = false, weather = null
       {status === 'loading' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
           <div className="w-5 h-5 rounded-full border-2 border-white/15 border-t-sky-400 animate-spin" />
-          {large && <span className="text-[11px] tracking-wide">กำลังเชื่อมต่อสัญญาณภาพ...</span>}
+          {large && <span className="text-[11px] tracking-wide">กำลังโหลดภาพ...</span>}
         </div>
       )}
 
@@ -117,7 +117,7 @@ function CameraFeed({ camera, clock, resetKey = 0, large = false, weather = null
             </span>
             <span className={`inline-flex items-center gap-1.5 font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 ${osdText}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>TELEMETRY LIVE</span>
+              <span>ข้อมูลประกอบ ไม่ใช่ภาพกล้อง</span>
             </span>
           </div>
 
@@ -129,12 +129,12 @@ function CameraFeed({ camera, clock, resetKey = 0, large = false, weather = null
                   nearbyFlood ? 'text-amber-300' : 'text-emerald-300'
                 }`}>
                   {nearbyFlood
-                    ? `มีรายงานน้ำขัง ~${nearbyFlood.depthCm} ซม.`
-                    : 'ผิวจราจรแห้ง • สัญจรปกติ'}
+                    ? `มีรายงานน้ำขัง ~${nearbyFlood.depthCm} ซม. ในระบบ`
+                    : 'ไม่มีรายงานน้ำท่วมในระบบบริเวณนี้'}
                 </span>
               </div>
               <p className={`text-slate-400 truncate ${large ? 'text-xs' : 'text-[10px]'}`}>
-                {isRaining ? `มีฝน ${precipDisplay} มม.` : 'ไม่มีฝนตกในบริเวณจุดติดตั้ง'} · อ.{camera.district}
+                {isRaining ? `ฝน ${precipDisplay} มม. (Open-Meteo)` : 'ไม่มีฝนตามข้อมูล Open-Meteo'} · อ.{camera.district}
               </p>
             </div>
 
@@ -314,7 +314,7 @@ export default function CctvModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="ศูนย์เฝ้าระวัง CCTV และสภาพจราจรสด"
+        aria-label="จุดกล้อง CCTV จากหน่วยงานเจ้าของ"
       >
         <div className="h-1 w-full bg-blue-600 shrink-0" />
 
@@ -344,12 +344,12 @@ export default function CctvModal({
             )}
             <div className="min-w-0">
               <h2 className="text-[13.5px] sm:text-[15px] font-bold tracking-tight truncate leading-tight">
-                {focusedCamera ? focusedCamera.shortName || focusedCamera.name : 'จุดตรวจการณ์ CCTV & สภาพจราจรสด'}
+                {focusedCamera ? focusedCamera.shortName || focusedCamera.name : 'จุดกล้อง CCTV (ลิงก์หน่วยงานเจ้าของ)'}
               </h2>
               <p className={`text-[10.5px] sm:text-xs truncate mt-0.5 ${mutedText}`}>
                 {focusedCamera
                   ? `${AGENCY_LABELS[focusedCamera.agency] || focusedCamera.agency} · อ.${focusedCamera.district}`
-                  : `${CCTV_CAMERAS.length} จุดสายหลัก จ.สมุทรปราการ · เชื่อมต่อโทรมาตรสภาพอากาศจริง`}
+                  : `${CCTV_CAMERAS.length} จุดสายหลัก จ.สมุทรปราการ · ลิงก์ไปยังเว็บหน่วยงานเจ้าของกล้อง`}
               </p>
             </div>
           </div>
@@ -432,7 +432,7 @@ export default function CctvModal({
                       className="flex-1 h-9 px-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       <UiIcon name="traffic-light" className="w-3.5 h-3.5" />
-                      <span>ดูจราจรสด Google Traffic</span>
+                      <span>ดูสภาพจราจรบน Google Maps</span>
                       <UiIcon name="arrow-up-right-from-square" className="w-3 h-3" />
                     </a>
                     <a
@@ -443,7 +443,7 @@ export default function CctvModal({
                         isDark ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <span>พอร์ทัล {focusedCamera.agency}</span>
+                      <span>เว็บไซต์ {focusedCamera.agency} (ดูภาพกล้อง)</span>
                       <UiIcon name="arrow-up-right-from-square" className="w-3 h-3" />
                     </a>
                   </div>
@@ -637,8 +637,8 @@ export default function CctvModal({
             <div className={`px-3.5 py-2.5 sm:px-5 border-t shrink-0 text-[10.5px] sm:text-[11px] flex items-center justify-between gap-2 ${
               isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200/80 text-slate-500'
             }`}>
-              <span>แสดง {filteredCameras.length} จาก {CCTV_CAMERAS.length} จุดตรวจการณ์</span>
-              <span className="truncate">ข้อมูลสด: Open-Meteo · กรมทางหลวง (HDMS) · EXAT · ThaiWater</span>
+              <span>แสดง {filteredCameras.length} จาก {CCTV_CAMERAS.length} จุดกล้อง</span>
+              <span className="truncate">สภาพอากาศ: Open-Meteo · ภาพกล้อง: เว็บไซต์หน่วยงานเจ้าของ · พิกัดโดยประมาณ</span>
             </div>
           </>
         )}

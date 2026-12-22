@@ -356,7 +356,7 @@ export default function CitizenReportModal({
                 รายงานจุดน้ำท่วมขัง
               </h3>
               <p className={`text-[11px] leading-tight mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                ศูนย์ข้อมูลอุทกภัย จังหวัดสมุทรปราการ
+                PrakanGuard สมุทรปราการ
               </p>
             </div>
           </div>
@@ -627,12 +627,12 @@ export default function CitizenReportModal({
               </div>
             </div>
 
-            {/* 4. แนบรูปถ่ายจุดน้ำท่วมจริง (เด่นเป็นพิเศษสำหรับประชาชน - ไม่บังคับ) */}
+            {/* 4. แนบรูปถ่ายจุดน้ำท่วม (เด่นเป็นพิเศษสำหรับประชาชน - ไม่บังคับ) */}
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between">
                 <label className={`text-xs font-bold flex items-center gap-1.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                   <CivicReportCamera className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                  <span>4. แนบรูปถ่ายจุดน้ำท่วมจริง</span>
+                  <span>4. แนบรูปถ่ายจุดน้ำท่วม</span>
                   <span className="text-[10.5px] text-slate-500 dark:text-slate-400 font-semibold">(ไม่บังคับ)</span>
                 </label>
                 <span className="text-[10px] font-bold text-sky-600 dark:text-cyan-400">
@@ -698,7 +698,7 @@ export default function CitizenReportModal({
                     แตะเพื่อถ่ายรูป หรือเลือกรูปภาพจากมือถือ
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block max-w-xs">
-                    รองรับภาพถ่ายจริง (JPG, PNG) ระบบช่วยบีบอัดภาพให้อัตโนมัติ • ไม่บังคับแนบรูป
+                    รองรับภาพถ่าย (JPG, PNG) ระบบช่วยบีบอัดภาพให้อัตโนมัติ • ไม่บังคับแนบรูป
                   </span>
                 </button>
               )}

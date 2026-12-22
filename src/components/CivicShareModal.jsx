@@ -133,7 +133,7 @@ export default function CivicShareModal({
       if (distPoints.length === 0) {
         return {
           name: `อ.${dist.name}`,
-          status: 'ผิวทางแห้ง สัญจรปกติ',
+          status: 'ไม่มีรายงานน้ำท่วมขังในระบบ',
           level: 0,
           pointsCount: 0
         };
@@ -179,7 +179,7 @@ export default function CivicShareModal({
           return `• ${pt.name}: ${tag} ${depth}${trend}`;
         }).join('\n') + '\n';
     } else {
-      pointLines = '\n• ทุกเส้นทางสายหลักในจังหวัดผิวทางแห้ง สัญจรได้ปกติ ไม่มีน้ำท่วมขัง\n';
+      pointLines = '\n• ขณะนี้ไม่มีรายงานน้ำท่วมขังในระบบ\n';
     }
 
     return `PrakanGuard • สรุปสถานการณ์น้ำ จ.สมุทรปราการ
@@ -263,7 +263,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
         // 4. Header: Logo & Title
         ctx.fillStyle = '#38bdf8';
         ctx.font = `bold 24px ${fontSans}`;
-        ctx.fillText('ศูนย์ประสานงานสารสนเทศน้ำท่วม จ.สมุทรปราการ • PRAKANGUARD', 75, 95);
+        ctx.fillText('เว็บประเมินสถานการณ์เบื้องต้น จ.สมุทรปราการ • PRAKANGUARD', 75, 95);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = `bold 44px ${fontSans}`;
@@ -330,7 +330,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
 
           ctx.fillStyle = '#10b981';
           ctx.font = `bold 22px ${fontSans}`;
-          ctx.fillText('✅ ทุกเส้นทางสายหลักในจังหวัดสมุทรปราการ ผิวทางแห้งสนิท สัญจรได้คล่องตัวทุกเส้นทาง', 105, 542);
+          ctx.fillText('✅ ขณะนี้ไม่มีรายงานน้ำท่วมขังในระบบ จ.สมุทรปราการ', 105, 542);
         } else {
           // Render top 3 active points with details
           const displaySlice = allActivePoints.slice(0, 3);
@@ -572,7 +572,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
               {allActivePoints.length === 0 ? (
                 <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-400 text-[11px] flex items-center gap-1.5">
                   <UiIcon name="check" size={13} className="shrink-0" />
-                  <span>ผิวทางแห้งสนิท สัญจรได้ปกติทุกเส้นทาง</span>
+                  <span>ไม่มีรายงานน้ำท่วมขังในระบบ</span>
                 </div>
               ) : (
                 <div className="space-y-1">

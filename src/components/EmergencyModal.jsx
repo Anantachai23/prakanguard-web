@@ -41,7 +41,7 @@ export default function EmergencyModal({ isOpen, onClose, theme = 'light' }) {
                 หมายเลขสายด่วนฉุกเฉิน 24 ชั่วโมง
               </h3>
               <p className={`text-[11px] leading-tight mt-0.5 truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                ศูนย์ประสานงานช่วยเหลืออุทกภัย จ.สมุทรปราการ
+                PrakanGuard สมุทรปราการ
               </p>
             </div>
           </div>

@@ -1,6 +1,6 @@
 // PrakanGuard 24/7 Autonomous Hydro-Meteorological Telemetry & Dynamic Flood Lifecycle Engine
 // ระบบเฝ้าระวังและอัปเดตจุดเสี่ยงน้ำท่วมและสภาพอากาศ จ.สมุทรปราการ ตลอด 24 ชั่วโมง อัตโนมัติ ทุกสถานที่ใน 6 อำเภอ
-// อ้างอิงแหล่งข้อมูลโทรมาตรทางการ:
+// อ้างอิงแหล่งข้อมูลข้อมูลอ้างอิงในระบบ:
 // 1. กรมอุตุนิยมวิทยา (TMD) - เรดาร์ตรวจอากาศสุวรรณภูมิ & ปริมาณน้ำฝน Open-Meteo ECMWF
 // 2. กรมอุทกศาสตร์ กองทัพเรือ - สถานีตรวจวัดน้ำขึ้น-น้ำลง ป้อมพระจุลจอมเกล้า (ปากอ่าวไทย)
 // 3. กรมป้องกันและบรรเทาสาธารณภัย (สนง.ปภ. จังหวัดสมุทรปราการ สายด่วน 1784)
@@ -11,45 +11,19 @@ import { getFloodLevel } from '../data/floodStandards.js';
 import { MAJOR_FLOOD_CORRIDORS } from '../data/samutPrakanPoints.js';
 
 /**
- * คำนวณกราฟคาบน้ำขึ้น-น้ำลงดาราศาสตร์ (Astronomical Tide Calculation)
- * สถานีป้อมพระจุลจอมเกล้า กรมอุทกศาสตร์ กองทัพเรือ (ปากแม่น้ำเจ้าพระยา ละติจูด 13.5412°N, ลองจิจูด 100.5845°E)
- * คลื่นน้ำขึ้น-น้ำลงกึ่งวัน (Semi-diurnal tide) ของอ่าวไทยตอนบน
+ * ระดับน้ำทะเลหนุน: ยังไม่มีแหล่งข้อมูลตรวจวัดที่ได้รับอนุญาตเชื่อมต่อ
+ * เดิมฟังก์ชันนี้คำนวณระดับน้ำจากสูตรสมมติ ซึ่งไม่ใช่ค่าตรวจวัดจริง จึงยกเลิกเพื่อไม่ให้แสดงข้อมูลที่ไม่มีที่มา
+ * คืนค่าสถานะ "ไม่มีข้อมูล" เสมอ เพื่อไม่ให้ตรรกะประเมินจุดเสี่ยงอ้างอิงน้ำทะเลหนุนที่ไม่ได้ตรวจวัด
+ * ตารางน้ำขึ้น-น้ำลงทางการ: https://hydro.navy.mi.th (กรมอุทกศาสตร์ กองทัพเรือ)
  */
-export function getFortChulaTidePhase(date = new Date()) {
-  const hour = date.getHours();
-  const minute = date.getMinutes();
-  const timeDecimal = hour + minute / 60;
-
-  // คลื่นน้ำขึ้นน้ำลงอ่าวไทย ป้อมพระจุลฯ ยอดน้ำขึ้นรอบเช้า (~08:30) และรอบหัวค่ำ (~20:00)
-  // ระดับน้ำทะเลปานกลาง (MSL) ~1.30 ม. ช่วงน้ำเกิด (Spring Tide) สูงสุดได้ถึง 1.85 - 2.15 ม.รทก.
-  const angle = ((timeDecimal - 8.5) / 12.4) * 2 * Math.PI;
-  const tideVariation = Math.cos(angle) * 0.65;
-  const waterLevelM = Number((1.35 + tideVariation).toFixed(2));
-
-  const isHighTide = waterLevelM >= 1.70;
-  const isSpringTidePeak = waterLevelM >= 1.90;
-
-  let phase = 'น้ำทะเลระดับปกติ (Normal Tide)';
-  let desc = `ระดับน้ำทะเลในแม่น้ำเจ้าพระยา ${waterLevelM} ม.รทก. ต่ำกว่าแนวคันกั้นน้ำ ระบายน้ำได้ปกติ`;
-
-  if (isSpringTidePeak) {
-    phase = 'น้ำทะเลหนุนสูงวิกฤต (Peak High Tide)';
-    desc = `ระดับน้ำขึ้นแตะ ${waterLevelM} ม.รทก. เอ่อล้นแนวเขื่อนและจุดต่ำริมแม่น้ำเจ้าพระยาและชายฝั่งอ่าวไทย`;
-  } else if (isHighTide) {
-    phase = 'น้ำทะเลหนุนสูง (High Tide)';
-    desc = `ระดับน้ำหนุน ${waterLevelM} ม.รทก. เฝ้าระวังน้ำดันกลับขึ้นท่อระบายน้ำผิวจราจร 2 เลนซ้าย`;
-  } else if (waterLevelM < 1.0) {
-    phase = 'น้ำทะเลลงต่ำสุด (Ebb / Low Tide)';
-    desc = `ระดับน้ำลดลงเหลือ ${waterLevelM} ม.รทก. ประตูระบายน้ำเปิดระบายน้ำออกสู่อ่าวไทยเต็มกำลัง`;
-  }
-
+export function getFortChulaTidePhase() {
   return {
-    isHighTide,
-    isSpringTidePeak,
-    phase,
-    waterLevelM,
-    desc,
-    station: 'สถานีตรวจวัดอุทกศาสตร์ป้อมพระจุลจอมเกล้า (กองทัพเรือ)'
+    isHighTide: false,
+    isSpringTidePeak: false,
+    phase: 'ไม่มีข้อมูล',
+    waterLevelM: null,
+    desc: 'ไม่มีข้อมูลระดับน้ำทะเลหนุน โปรดดูตารางน้ำขึ้น-น้ำลงที่เว็บไซต์กรมอุทกศาสตร์ กองทัพเรือ',
+    station: null
   };
 }
 
@@ -284,7 +258,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
     }
   });
 
-  // 2. ประเมินและวิเคราะห์รายงานประชาชน (Citizen Reports) แบบเรียลไทม์ 24 ชม.
+  // 2. ประเมินและวิเคราะห์รายงานประชาชน (Citizen Reports) ล่าสุด 24 ชม.
   // เชื่อมโยงข้อมูลกับจุดเฝ้าระวังทางการ (Official Points Telemetry) และสภาพอากาศ
   const updatedReports = citizenReports.map(report => {
     if (!report || !report.isApproved) return report;
@@ -398,7 +372,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
           resolvedAtDetailed: report.resolvedAtDetailed || nowDetailed,
           clearedAt: report.clearedAt || nowTime,
           clearedAtDetailed: report.clearedAtDetailed || nowDetailed,
-          clearedBy: `ระบบโทรมาตร AI เชื่อมโยงข้อมูลจุดเฝ้าระวังทางการ (${linkedOfficialPoint.name})`,
+          clearedBy: `ระบบประเมินอัตโนมัติ (อิงเกณฑ์สภาพอากาศ) ร่วมกับจุดเฝ้าระวัง (${linkedOfficialPoint.name})`,
           statusLabel: 'สัญจรปกติ (น้ำแห้งแล้ว)',
           trafficStatus: 'ผิวจราจรแห้งสนิท น้ำระบายหมดแล้ว สัญจรได้ปกติทุกช่องทาง',
           lastCheckedTime: nowTime
@@ -456,7 +430,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
           reason: dryReason,
           time: nowTime,
           timeDetailed: nowDetailed,
-          agency: 'เครือข่ายประชาชนสมุทรปราการ (ระบบ AI Telemetry ประเมินน้ำแห้ง)'
+          agency: 'เครือข่ายประชาชนสมุทรปราการ (ระบบประเมินน้ำแห้งอัตโนมัติ)'
         });
       }
 
@@ -474,10 +448,10 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         resolvedAtDetailed: report.resolvedAtDetailed || nowDetailed,
         clearedAt: report.clearedAt || nowTime,
         clearedAtDetailed: report.clearedAtDetailed || nowDetailed,
-        clearedBy: 'ระบบ AI Telemetry ประเมินน้ำแห้งอัตโนมัติ',
+        clearedBy: 'ระบบประเมินน้ำแห้งอัตโนมัติ',
         statusLabel: 'ระบายแห้งแล้ว (สัญจรปกติ)',
         trafficStatus: 'ผิวจราจรแห้งสนิท น้ำระบายหมดแล้ว สัญจรได้ปกติทุกช่องทาง',
-        verifiedSource: 'เครือข่ายประชาชนร่วมกับระบบโทรมาตรยืนยันน้ำแห้ง',
+        verifiedSource: 'เครือข่ายประชาชนร่วมกับระบบประเมินอัตโนมัติ',
         lastCheckedTime: nowTime
       };
     }
@@ -506,7 +480,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         level: 1,
         trafficStatus: 'ระดับน้ำกำลังลดลงเรื่อยๆ การระบายน้ำคลี่คลาย ใกล้คืนผิวจราจรปกติ',
         lastCheckedTime: nowTime,
-        verifiedSource: 'เครือข่ายประชาชน (ระบบ AI ตรวจพบน้ำกำลังลด)'
+        verifiedSource: 'เครือข่ายประชาชน (ระบบประเมินอัตโนมัติ พบน้ำกำลังลด)'
       };
     }
 
@@ -604,7 +578,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
       type: 'falling',
       title: `ตรวจพบระดับน้ำกำลังลดลง (${newlyFallingPoints.length} จุด)`,
       detail: `การระบายน้ำคลี่คลาย ระดับน้ำลดลงอย่างต่อเนื่องที่: ${newlyFallingPoints.map(p => p.name).join(', ')}`,
-      agency: 'กรมชลประทาน และเครือข่ายโทรมาตรสมุทรปราการ',
+      agency: 'ข้อมูลอ้างอิงในระบบ',
       points: newlyFallingPoints
     };
   }

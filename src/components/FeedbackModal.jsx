@@ -311,7 +311,7 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
             <>
               <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                 <CivicShield className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>ส่งตรงถึงศูนย์ข้อมูล</span>
+                <span>ส่งถึงผู้พัฒนาเว็บไซต์</span>
               </span>
               <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                 <button

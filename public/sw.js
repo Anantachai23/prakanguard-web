@@ -1,5 +1,5 @@
 // PrakanGuard Service Worker — Offline Resilience & Asset Caching
-const CACHE_NAME = 'prakanguard-cache-v7';
+const CACHE_NAME = 'prakanguard-cache-v8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

@@ -79,7 +79,7 @@ export default function MobileBottomNav({
               <div className="flex items-center gap-2">
                 <span className="w-8 h-1 bg-slate-300 dark:bg-slate-700 rounded-full inline-block"></span>
                 <span className="text-[11.5px] font-medium text-slate-700 dark:text-slate-200 tracking-wide">
-                  ศูนย์เมนูช่วยเหลือ &amp; ข้อมูลทางการ
+                  เมนูช่วยเหลือและข้อมูลอ้างอิง
                 </span>
               </div>
               <button
@@ -370,7 +370,7 @@ export default function MobileBottomNav({
                 ? (isDark ? 'text-blue-400 font-bold' : 'text-blue-700 font-bold')
                 : (isDark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-950')
             }`}
-            title="เมนูบริการทางการ"
+            title="เมนูบริการและข้อมูลอ้างอิง"
           >
             <UiIcon name="apps" className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
             <span className="text-[9.5px] font-medium leading-none">เมนู</span>

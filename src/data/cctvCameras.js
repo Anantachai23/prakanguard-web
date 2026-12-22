@@ -1,7 +1,8 @@
 // =========================================================================================
-// PRAKANGUARD — OFFICIAL 24-HOUR CCTV CAMERAS CATALOG ACROSS SAMUT PRAKAN
-// ข้อมูลจุดติดตั้งกล้องวงจรปิด CCTV ตรวจสอบการจราจรและระดับน้ำทั่วสมุทรปราการจากแหล่งข้อมูลจริง
-// แหล่งข้อมูลจริง: กรมทางหลวง (DOH), การทางพิเศษแห่งประเทศไทย (EXAT), กรมชลประทาน (RID / ThaiWater)
+// PRAKANGUARD — CCTV REFERENCE POINTS (LINK-ONLY)
+// รายการจุดอ้างอิงตำแหน่งกล้องวงจรปิดของหน่วยงานในจังหวัดสมุทรปราการ
+// เว็บไซต์นี้ไม่ได้ดึง ไม่ได้ฝัง และไม่ได้คัดลอกภาพจากกล้อง ผู้ใช้ต้องเปิดดูที่เว็บไซต์ทางการของหน่วยงานเจ้าของกล้อง
+// พิกัดเป็นค่าโดยประมาณ หน่วยงานอ้างอิง: กรมทางหลวง (DOH), การทางพิเศษแห่งประเทศไทย (EXAT), ThaiWater
 // =========================================================================================
 
 export const CCTV_CAMERAS = [
@@ -20,11 +21,10 @@ export const CCTV_CAMERAS = [
     agencyFull: "สำนักอำนวยความปลอดภัย กรมทางหลวง",
     type: "traffic",
     direction: "มุ่งหน้าปากน้ำ - บางปู (เชื่อมต่อ กทม. แบริ่ง)",
-    description: "ตรวจสอบสภาพการจราจรและระดับน้ำท่วมผิวทางแยกสำโรง เชื่อมต่อ ถ.สุขุมวิท และสะพานข้ามคลองสำโรง",
+    description: "จุดสำคัญด้านการจราจรและน้ำท่วมผิวทาง บริเวณแยกสำโรง เชื่อมต่อ ถ.สุขุมวิท และสะพานข้ามคลองสำโรง",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-sp-srithepha",
@@ -41,8 +41,7 @@ export const CCTV_CAMERAS = [
     description: "จุดตัดสำคัญศรีนครินทร์-เทพารักษ์ เฝ้าระวังผิวทางระบายน้ำและอุโมงค์ทางลอด",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-sp-kanjana-paknam",
@@ -59,8 +58,7 @@ export const CCTV_CAMERAS = [
     description: "จุดเชื่อมต่อโครงข่ายทางด่วนสายใต้ข้ามแม่น้ำเจ้าพระยาและทางลงตัวเมืองสมุทรปราการ",
     directCameraUrl: null,
     streamUrl: "https://www.exat.co.th",
-    sourcePlatform: "การทางพิเศษแห่งประเทศไทย (EXAT Traffic Portal)",
-    resolution: "1080p HD"
+    sourcePlatform: "การทางพิเศษแห่งประเทศไทย (EXAT Traffic Portal)"
   },
   {
     id: "cctv-sp-electrical",
@@ -77,8 +75,7 @@ export const CCTV_CAMERAS = [
     description: "จุดรวมเส้นทางสัญจรจาก ถ.ศรีนครินทร์ เข้าสู่ถนนสายลวดและสุขุมวิทสายเก่า",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (แขวงทางหลวงสมุทรปราการ)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (แขวงทางหลวงสมุทรปราการ)"
   },
   {
     id: "cctv-sp-praeksa",
@@ -95,8 +92,7 @@ export const CCTV_CAMERAS = [
     description: "จุดสำคัญแนวระบายน้ำคลองชลประทานและเส้นทางสัญจรเข้าสู่นิคมอุตสาหกรรมบางปู",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-sp-rid-samrong",
@@ -113,8 +109,7 @@ export const CCTV_CAMERAS = [
     description: "สถานีสูบน้ำโทรมาตรเฝ้าระวังระดับน้ำคลองสำโรงและควบคุมการระบายน้ำออกสู่ทะเล",
     directCameraUrl: null,
     streamUrl: "https://www.thaiwater.net",
-    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)",
-    resolution: "1080p HD"
+    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)"
   },
 
   // -------------------------------------------------------------
@@ -135,8 +130,7 @@ export const CCTV_CAMERAS = [
     description: "จุดรับน้ำและสัญจรหลักของ อ.บางพลี เชื่อมต่อสะพานกลับรถและทางด่วนบูรพาวิถี",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-bp-kingkaew-km12",
@@ -153,8 +147,7 @@ export const CCTV_CAMERAS = [
     description: "จุดวิกฤติติดตามน้ำท่วมขังผิวจราจรคู่ขนานและทางลาดเข้า-ออกมอเตอร์เวย์",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-bp-suvarnabhumi-km15",
@@ -171,8 +164,7 @@ export const CCTV_CAMERAS = [
     description: "เส้นทางเข้าสู่สนามบินสุวรรณภูมิด้านทิศใต้ ตรวจสอบความคล่องตัวของผิวทางสัญจร",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-bp-theparak-km8",
@@ -189,8 +181,7 @@ export const CCTV_CAMERAS = [
     description: "จุดตัดยุทธศาสตร์สัญจรรองรับการจราจรจากนิคมบางปูและชุมชนบางพลีใหญ่",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (แขวงทางหลวงสมุทรปราการ)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (แขวงทางหลวงสมุทรปราการ)"
   },
   {
     id: "cctv-bp-rid-suvarnabhumi",
@@ -207,8 +198,7 @@ export const CCTV_CAMERAS = [
     description: "ระบบระบายน้ำสายหลักตามแนวพระราชดำริ เฝ้าระวังอัตราการสูบระบายน้ำฝั่งตะวันออก",
     directCameraUrl: null,
     streamUrl: "https://www.thaiwater.net",
-    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)",
-    resolution: "1080p HD"
+    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)"
   },
 
   // -------------------------------------------------------------
@@ -229,8 +219,7 @@ export const CCTV_CAMERAS = [
     description: "สะพานขึงข้ามแม่น้ำเจ้าพระยาจุดสำคัญของประเทศ ติดตามกระแสลม สภาพฝน และการจราจร",
     directCameraUrl: null,
     streamUrl: "https://www.exat.co.th",
-    sourcePlatform: "การทางพิเศษแห่งประเทศไทย (EXAT Traffic Portal)",
-    resolution: "1080p HD"
+    sourcePlatform: "การทางพิเศษแห่งประเทศไทย (EXAT Traffic Portal)"
   },
   {
     id: "cctv-pp-rid-latpho",
@@ -247,8 +236,7 @@ export const CCTV_CAMERAS = [
     description: "โครงการพระราชดำริ ประตูระบายน้ำหลักช่วยย่นระยะเวลาการไหลของน้ำเจ้าพระยาลงสู่ทะเล",
     directCameraUrl: null,
     streamUrl: "https://www.thaiwater.net",
-    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)",
-    resolution: "1080p HD"
+    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)"
   },
   {
     id: "cctv-pp-kanjana-bridge",
@@ -265,8 +253,7 @@ export const CCTV_CAMERAS = [
     description: "สะพานขึงขนาด 14 ช่องจราจรข้ามแม่น้ำเจ้าพระยาด้านใต้ เฝ้าระวังลมแรงและทัศนวิสัยฝนตก",
     directCameraUrl: null,
     streamUrl: "https://www.exat.co.th",
-    sourcePlatform: "การทางพิเศษแห่งประเทศไทย (EXAT Traffic Portal)",
-    resolution: "1080p HD"
+    sourcePlatform: "การทางพิเศษแห่งประเทศไทย (EXAT Traffic Portal)"
   },
   {
     id: "cctv-pp-puchao",
@@ -283,8 +270,7 @@ export const CCTV_CAMERAS = [
     description: "เส้นทางเข้าสู่โรงงานอุตสาหกรรมพระประแดงและท่าน้ำข้ามฟากพระประแดง",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
 
   // -------------------------------------------------------------
@@ -305,8 +291,7 @@ export const CCTV_CAMERAS = [
     description: "จุดศูนย์กลางชุมชนขนาดใหญ่เมืองใหม่บางพลี-บางเสาธง และเส้นทางคู่ขนานระบายน้ำ",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-bst-rid-chaiyanuchit",
@@ -323,8 +308,7 @@ export const CCTV_CAMERAS = [
     description: "คลองระบายน้ำยุทธศาสตร์ฝั่งตะวันออก เชื่อมโยงลุ่มน้ำเจ้าพระยาและแม่น้ำบางปะกง",
     directCameraUrl: null,
     streamUrl: "https://www.thaiwater.net",
-    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)",
-    resolution: "1080p HD"
+    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)"
   },
 
   // -------------------------------------------------------------
@@ -345,8 +329,7 @@ export const CCTV_CAMERAS = [
     description: "ทางแยกหลักสู่อำเภอบางบ่อและนิคมอุตสาหกรรมบางพลี ตรวจสอบระดับน้ำผิวถนนคู่ขนาน",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   },
   {
     id: "cctv-bb-rid-klongdan",
@@ -363,8 +346,7 @@ export const CCTV_CAMERAS = [
     description: "สถานีสูบน้ำขนาดใหญ่ป้องกันน้ำท่วมและน้ำทะเลหนุนสูงในพื้นที่ทุ่งลุ่มต่ำบางบ่อ",
     directCameraUrl: null,
     streamUrl: "https://www.thaiwater.net",
-    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)",
-    resolution: "1080p HD"
+    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)"
   },
 
   // -------------------------------------------------------------
@@ -385,8 +367,7 @@ export const CCTV_CAMERAS = [
     description: "จุดตรวจวัดระดับน้ำทะเลหนุนและระดับน้ำท่วมล้นตลิ่งริมแม่น้ำเจ้าพระยาปากอ่าว",
     directCameraUrl: null,
     streamUrl: "https://www.thaiwater.net",
-    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)",
-    resolution: "1080p HD"
+    sourcePlatform: "คลังข้อมูลน้ำแห่งชาติ (ThaiWater / กรมชลประทาน)"
   },
   {
     id: "cctv-psc-suksawat-km22",
@@ -403,8 +384,7 @@ export const CCTV_CAMERAS = [
     description: "เส้นทางเลียบชายฝั่งปากอ่าวไทย เฝ้าระวังน้ำทะเลหนุนสูงเอ่อท่วมผิวการจราจร",
     directCameraUrl: null,
     streamUrl: "https://hdms.doh.go.th/dashboard",
-    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)",
-    resolution: "1080p HD"
+    sourcePlatform: "กรมทางหลวง (Thailand Highway Traffic)"
   }
 ];
 

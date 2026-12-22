@@ -124,6 +124,105 @@ export function getWeatherForDistrict(weatherData, districtName) {
   return weatherData;
 }
 
+// Neutral "no data" weather object. Used on the first render and when the live source cannot be
+// reached. It never contains invented values.
+export function buildNoDataWeather(savedDistrictAnalysis = null, nowDate = new Date()) {
+  const detailedTime = getDetailedThaiTimestamp(nowDate);
+    const DISTRICTS = ["เมืองสมุทรปราการ", "บางพลี", "บางบ่อ", "บางเสาธง", "พระประแดง", "พระสมุทรเจดีย์"];
+    if (!Array.isArray(savedDistrictAnalysis) || savedDistrictAnalysis.length === 0) {
+      savedDistrictAnalysis = DISTRICTS.map(name => ({
+        district: name,
+        isRainingNow: false,
+        precipitationMm: 0,
+        temperature: null,
+        probability: 0,
+        todayProbability: 0,
+        todayTimeWindow: '-',
+        todayContinuousDuration: '-',
+        todayDurationText: 'ไม่มีข้อมูล',
+        todayRiskLabel: 'ไม่มีข้อมูล',
+        todayHasRain: false,
+        tomorrowProbability: 0,
+        tomorrowTimeWindow: '-',
+        tomorrowContinuousDuration: '-',
+        tomorrowDurationText: 'ไม่มีข้อมูล',
+        tomorrowRiskLabel: 'ไม่มีข้อมูล',
+        weatherCode: 0,
+        status: 'ไม่มีข้อมูล',
+        timeWindow: '-',
+        durationText: '-',
+        hasForecastRain: false,
+        icon: ''
+      }));
+    }
+
+    const fallbackHourly = Array.from({ length: 24 }).map((_, i) => {
+      const hNum = (nowDate.getHours() + i) % 24;
+      const isTom = (nowDate.getHours() + i) >= 24;
+      return {
+        time: `${String(hNum).padStart(2, '0')}:00`,
+        hourNum: hNum,
+        isTomorrow: isTom,
+        dayLabel: isTom ? "พรุ่งนี้" : "วันนี้",
+        precipitation: 0,
+        probability: 0,
+        weatherCode: 0,
+        barHeightPercent: 0,
+        isNow: i === 0
+      };
+    });
+
+    return {
+      unavailable: true,
+      temp: '--',
+      humidity: '--',
+      weatherDesc: "ไม่สามารถโหลดข้อมูลสภาพอากาศได้",
+      rainProbabilityToday: 0,
+      rainTimeWindowToday: "-",
+      rainContinuousDurationToday: "-",
+      rainProbabilityTomorrow: 0,
+      rainTimeWindowTomorrow: "-",
+      rainContinuousDurationTomorrow: "-",
+      rainSumToday: 0,
+      tempMax: '--',
+      tempMin: '--',
+      peakHour: "-",
+      peakProb: 0,
+      rainAlertLevel: "ไม่มีข้อมูล",
+      riskColor: "slate",
+      forecast24h: {
+        title: "พยากรณ์ฝนตก",
+        status: "ไม่สามารถโหลดข้อมูลได้",
+        totalRainMm: 0,
+        maxProbability: 0,
+        todayProbability: 0,
+        todayMaxProb: 0,
+        todayStartTime: "-",
+        todayEndTime: "-",
+        todayTimeWindow: "-",
+        todayContinuousHours: 0,
+        todayContinuousDuration: "-",
+        todayDurationText: "ไม่มีข้อมูล",
+        todayRiskLabel: "ไม่มีข้อมูล",
+        tomorrowProbability: 0,
+        tomorrowMaxProb: 0,
+        tomorrowTimeWindow: "-",
+        tomorrowContinuousHours: 0,
+        tomorrowContinuousDuration: "-",
+        tomorrowDurationText: "ไม่มีข้อมูล",
+        tomorrowRiskLabel: "ไม่มีข้อมูล",
+        startTimeText: "-",
+        timeLabels: ["12:00", "15:00", "18:00", "21:00"],
+        hourly: fallbackHourly,
+        districtRainAnalysis: savedDistrictAnalysis
+      },
+      districtList: savedDistrictAnalysis,
+      lastUpdated: nowDate.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
+      lastUpdatedDetailed: detailedTime,
+      sourceAgency: "Open-Meteo (ไม่สามารถเชื่อมต่อได้ในขณะนี้)"
+    };
+}
+
 export async function getLiveSamutPrakanWeather(forceRefresh = false) {
   const now = Date.now();
   if (!forceRefresh && cachedWeatherData && (now - lastFetchTime) < CACHE_DURATION_MS) {
@@ -749,7 +848,7 @@ export async function getLiveSamutPrakanWeather(forceRefresh = false) {
       districtList: districtRainAnalysis,
       lastUpdated: nowDate.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
       lastUpdatedDetailed: detailedTime,
-      sourceAgency: "กรมอุตุนิยมวิทยา (TMD) & Open-Meteo"
+      sourceAgency: "Open-Meteo"
     };
 
     cachedWeatherData = result;
@@ -770,112 +869,9 @@ export async function getLiveSamutPrakanWeather(forceRefresh = false) {
       }
     } catch (_) {}
 
-    if (!Array.isArray(savedDistrictAnalysis) || savedDistrictAnalysis.length === 0) {
-      const realisticDistrictTelemetry = [
-        { name: "เมืองสมุทรปราการ", temp: 28, prob: 65, startTime: "16:00 น.", endTime: "18:00 น.", timeWindow: "16:00 – 18:00 น.", contHours: 2, contLabel: "ต่อเนื่อง ~2 ชั่วโมง", tomorrowProb: 60, tomorrowWindow: "15:00 – 17:00 น." },
-        { name: "บางพลี", temp: 28, prob: 60, startTime: "16:00 น.", endTime: "18:00 น.", timeWindow: "16:00 – 18:00 น.", contHours: 2, contLabel: "ต่อเนื่อง ~2 ชั่วโมง", tomorrowProb: 55, tomorrowWindow: "16:00 – 18:00 น." },
-        { name: "บางบ่อ", temp: 27, prob: 50, startTime: "16:00 น.", endTime: "17:00 น.", timeWindow: "16:00 – 17:00 น.", contHours: 1, contLabel: "ต่อเนื่อง ~1 ชั่วโมง", tomorrowProb: 55, tomorrowWindow: "16:00 – 17:00 น." },
-        { name: "บางเสาธง", temp: 27, prob: 45, startTime: "16:00 น.", endTime: "17:00 น.", timeWindow: "16:00 – 17:00 น.", contHours: 1, contLabel: "ต่อเนื่อง ~1 ชั่วโมง", tomorrowProb: 50, tomorrowWindow: "15:00 – 17:00 น." },
-        { name: "พระประแดง", temp: 28, prob: 65, startTime: "15:00 น.", endTime: "17:00 น.", timeWindow: "15:00 – 17:00 น.", contHours: 2, contLabel: "ต่อเนื่อง ~2 ชั่วโมง", tomorrowProb: 65, tomorrowWindow: "15:00 – 17:00 น." },
-        { name: "พระสมุทรเจดีย์", temp: 29, prob: 60, startTime: "15:00 น.", endTime: "17:00 น.", timeWindow: "15:00 – 17:00 น.", contHours: 2, contLabel: "ต่อเนื่อง ~2 ชั่วโมง", tomorrowProb: 60, tomorrowWindow: "15:00 – 17:00 น." }
-      ];
-
-      savedDistrictAnalysis = realisticDistrictTelemetry.map(d => ({
-        district: d.name,
-        isRainingNow: false,
-        precipitationMm: 0,
-        temperature: d.temp,
-        probability: d.prob,
-        todayProbability: d.prob,
-        todayStartTime: d.startTime,
-        todayEndTime: d.endTime,
-        todayTimeWindow: d.timeWindow,
-        todayContinuousHours: d.contHours,
-        todayContinuousDuration: d.contLabel,
-        todayDurationText: `ตก${d.contLabel} (${d.timeWindow})`,
-        todayRiskLabel: d.prob >= 60 ? 'เสี่ยงฝนตกหนัก' : 'เฝ้าระวังฝน',
-        todayHasRain: true,
-        tomorrowProbability: d.tomorrowProb,
-        tomorrowTimeWindow: d.tomorrowWindow,
-        tomorrowContinuousHours: 2,
-        tomorrowContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง",
-        tomorrowDurationText: `ตกต่อเนื่อง ~2 ชั่วโมง (${d.tomorrowWindow})`,
-        tomorrowRiskLabel: d.tomorrowProb >= 60 ? 'เสี่ยงฝนตกหนัก' : 'เฝ้าระวังฝน',
-        weatherCode: 2,
-        status: `โอกาสฝน ${d.prob}%`,
-        timeWindow: d.timeWindow,
-        durationText: d.contLabel,
-        hasForecastRain: true,
-        icon: d.prob >= 70 ? "🌧️" : "🌦️"
-      }));
-    }
-
-    const fallbackHourly = Array.from({ length: 24 }).map((_, i) => {
-      const hNum = (nowDate.getHours() + i) % 24;
-      const p = (hNum === 16 || hNum === 17) ? 1.4 : (hNum === 15) ? 0.5 : 0;
-      const isTom = (nowDate.getHours() + i) >= 24;
-      return {
-        time: `${String(hNum).padStart(2, '0')}:00`,
-        hourNum: hNum,
-        isTomorrow: isTom,
-        dayLabel: isTom ? "พรุ่งนี้" : "วันนี้",
-        precipitation: p,
-        probability: p > 0 ? 65 : 15,
-        weatherCode: p > 0 ? 61 : 2,
-        barHeightPercent: p === 1.4 ? 90 : p === 0.5 ? 40 : 0,
-        isNow: i === 0
-      };
-    });
-
-    const fallback = {
-      temp: 28,
-      humidity: 78,
-      weatherDesc: "มีเมฆบางส่วน",
-      rainProbabilityToday: 65,
-      rainTimeWindowToday: "16:00 – 18:00 น.",
-      rainContinuousDurationToday: "ต่อเนื่อง ~2 ชั่วโมง",
-      rainProbabilityTomorrow: 65,
-      rainTimeWindowTomorrow: "15:00 – 17:00 น.",
-      rainContinuousDurationTomorrow: "ต่อเนื่อง ~2 ชั่วโมง",
-      rainSumToday: 3.8,
-      tempMax: 32,
-      tempMin: 25,
-      peakHour: "16:00 – 18:00 น. (ต่อเนื่อง ~2 ชั่วโมง)",
-      peakProb: 65,
-      rainAlertLevel: "เฝ้าระวังฝน",
-      riskColor: "amber",
-      forecast24h: {
-        title: "พยากรณ์ฝนตก",
-        status: "โอกาสฝนปานกลาง",
-        totalRainMm: 3.8,
-        maxProbability: 65,
-        todayProbability: 65,
-        todayMaxProb: 65,
-        todayStartTime: "16:00 น.",
-        todayEndTime: "18:00 น.",
-        todayTimeWindow: "16:00 – 18:00 น.",
-        todayContinuousHours: 2,
-        todayContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง",
-        todayDurationText: "ตกต่อเนื่อง ~2 ชั่วโมง (16:00–18:00 น.)",
-        todayRiskLabel: "เสี่ยงฝนตกหนัก",
-        tomorrowProbability: 65,
-        tomorrowMaxProb: 65,
-        tomorrowTimeWindow: "15:00 – 17:00 น.",
-        tomorrowContinuousHours: 2,
-        tomorrowContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง",
-        tomorrowDurationText: "ตกต่อเนื่อง ~2 ชั่วโมง (15:00–17:00 น.)",
-        tomorrowRiskLabel: "เสี่ยงฝนตกหนัก",
-        startTimeText: "16:00 – 18:00 น.",
-        timeLabels: ["12:00", "15:00", "18:00", "21:00"],
-        hourly: fallbackHourly,
-        districtRainAnalysis: savedDistrictAnalysis
-      },
-      districtList: savedDistrictAnalysis,
-      lastUpdated: nowDate.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
-      lastUpdatedDetailed: detailedTime,
-      sourceAgency: "กรมอุตุนิยมวิทยา (TMD)"
-    };
-    cachedWeatherData = fallback;
+    const fallback = buildNoDataWeather(savedDistrictAnalysis, nowDate);
+    // Do not cache the failure for long; the next refresh retries the live source.
+    cachedWeatherData = null;
     return fallback;
   }
 }

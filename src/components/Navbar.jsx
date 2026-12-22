@@ -352,7 +352,7 @@ export default function Navbar({
                     if (onOpenAiForecast) onOpenAiForecast();
                   }}
                   className="h-full px-2.5 flex items-center gap-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 transition-colors cursor-pointer text-slate-700 dark:text-slate-200"
-                  title={`สภาพอากาศจริง จ.สมุทรปราการ: ${weather.weatherDesc || 'มีเมฆบางส่วน'} • ${weather.temp}°C (แตะดูพยากรณ์อากาศ 24 ชม.)`}
+                  title={`สภาพอากาศ จ.สมุทรปราการ: ${weather.weatherDesc || 'มีเมฆบางส่วน'} • ${weather.temp}°C (แตะดูพยากรณ์อากาศ 24 ชม.)`}
                 >
                   <CivicWeather className="w-3.5 h-3.5 text-blue-500 dark:text-cyan-400 shrink-0" />
                   <span className="font-mono font-bold text-xs">
@@ -469,7 +469,7 @@ export default function Navbar({
                   ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white border-slate-300 dark:border-slate-700'
                   : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
-              title="บริการและข้อมูลทางการ"
+              title="บริการและข้อมูลอ้างอิง"
             >
               <UiIcon name="apps" className="w-3.5 h-3.5 text-slate-400" />
               <span>บริการ</span>

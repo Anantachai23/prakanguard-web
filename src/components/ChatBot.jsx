@@ -760,7 +760,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
     {
       id: 'welcome',
       sender: 'bot',
-      text: `สวัสดีครับ ยินดีต้อนรับสู่ **ศูนย์บริการข้อมูลสารสนเทศอุทกภัย PrakanGuard** จังหวัดสมุทรปราการ
+      text: `สวัสดีครับ ยินดีต้อนรับสู่ **PrakanGuard** จังหวัดสมุทรปราการ
 
 พิมพ์สอบถามข้อมูลสถานการณ์น้ำและการเดินทางได้ทันที เช่น:
 • **"จุดไหนน้ำท่วมบ้าง"** (ตรวจสอบระดับน้ำล่าสุด)
@@ -1339,9 +1339,9 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
       (q.includes("prakanbot") && (q.includes("คือ") || q.includes("ทำไม") || q.includes("ทำอะไร")));
 
     if (isIdentityQuery) {
-      return `🏛️ **ศูนย์บริการข้อมูลสารสนเทศอุทกภัย PrakanGuard จังหวัดสมุทรปราการ ยินดีให้บริการครับ**\n\n` +
+      return `🏛️ **PrakanGuard จังหวัดสมุทรปราการ ยินดีให้บริการครับ**\n\n` +
         `ศูนย์ข้อมูลฯ ทำหน้าที่รวบรวมและรายงานข้อมูลสาธารณภัย สภาพน้ำท่วม และการสัญจรแก่ประชาชนตลอด 24 ชั่วโมง โดยมีบริการหลักดังนี้ครับ:\n\n` +
-        `• 🌊 **รายงานสถานการณ์น้ำท่วมสด:** ตรวจสอบพิกัดน้ำท่วมขังผิวจราจร 6 อำเภอแบบเรียลไทม์\n` +
+        `• 🌊 **รายงานสถานการณ์น้ำท่วม:** ตรวจสอบพิกัดน้ำท่วมขังผิวจราจร 6 อำเภอล่าสุด\n` +
         `• 🌧️ **พยากรณ์ฝนและเรดาร์:** คาดการณ์กลุ่มฝน ปริมาณน้ำฝนสะสม และช่วงเวลาเสี่ยงฝนตกหนักรายพื้นที่\n` +
         `• 🚗 **ประเมินความปลอดภัยยานพาหนะ:** แนะนำเกณฑ์ระดับน้ำที่รถเก๋ง มอเตอร์ไซค์ และรถกระบะสัญจรได้\n` +
         `• 📞 **ศูนย์รวมสายด่วนฉุกเฉิน:** รวบรวมหมายเลขติดต่อ ปภ. 1784, กู้ชีพ 1669, กฟน. 1130 และศูนย์บัญชาการท้องถิ่น\n\n` +
@@ -1359,8 +1359,8 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
       q.includes("ใครดูแล");
 
     if (isDeveloperQuery) {
-      return `🏛️ **ศูนย์ข้อมูลสารสนเทศอุทกภัย PrakanGuard จังหวัดสมุทรปราการ**\n\n` +
-        `ระบบ **PrakanGuard** พัฒนาขึ้นโดยความร่วมมือระหว่างทีมวิศวกรรมระบบสารสนเทศสาธารณภัย ร่วมกับภาคประชาสังคมและศูนย์ข้อมูลอุทกภัย จ.สมุทรปราการ เชื่อมโยงข้อมูลโทรมาตรแบบเรียลไทม์ เพื่อเป็นระบบแจ้งเตือนอุทกภัยและประสานงานความช่วยเหลือแก่ประชาชนอย่างแม่นยำและเป็นทางการครับ`;
+      return `🏛️ **PrakanGuard จังหวัดสมุทรปราการ**\n\n` +
+        `ระบบ **PrakanGuard** พัฒนาโดยอาสาสมัครชาวสมุทรปราการ เป็นเว็บไซต์ประเมินและติดตามสถานการณ์น้ำท่วมเบื้องต้นสำหรับประชาชนสมุทรปราการ จัดทำโดยอาสาสมัคร ไม่ใช่หน่วยงานของรัฐ ใช้ข้อมูลสภาพอากาศจาก Open-Meteo และรายงานจากประชาชน หากต้องการข้อมูลทางการโปรดติดตามกรมอุตุนิยมวิทยา และ ปภ. ครับ`;
     }
 
     // 0.2 การทักทายอย่างเป็นทางการ (Official Courteous Greetings)
@@ -1381,7 +1381,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
       q.includes("ยินดีที่ได้รู้จัก");
 
     if (isGreetingQuery) {
-      return `สวัสดีครับ ยินดีต้อนรับสู่ศูนย์บริการข้อมูลสารสนเทศอุทกภัย **PrakanGuard** จังหวัดสมุทรปราการ\n\n` +
+      return `สวัสดีครับ ยินดีต้อนรับสู่**PrakanGuard** จังหวัดสมุทรปราการ\n\n` +
         `กระผมพร้อมให้บริการข้อมูลสถานการณ์น้ำ เส้นทางสัญจร และการพยากรณ์สภาพอากาศตลอด 24 ชั่วโมง ท่านต้องการตรวจสอบข้อมูลในพื้นที่ใด สามารถพิมพ์สอบถามได้ทันทีครับ`;
     }
 
@@ -1449,8 +1449,8 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
       return `📢 **แนวทางการร่วมรายงานสถานการณ์น้ำท่วม (ระบบ PrakanGuard):**\n\n` +
         `1. แตะที่ปุ่ม **"แจ้ง"** (ไอคอนกล้องถ่ายรูป/รายงาน) บนแถบเครื่องมือหลัก\n` +
         `2. ระบุพิกัดตำแหน่งถนนหรือซอยที่พบน้ำท่วมขัง (หรือแตะปักหมุดบนแผนที่)\n` +
-        `3. กรอกระดับความลึกโดยประมาณ (ซม.) สภาพการจราจร และแนบภาพถ่ายจุดเกิดเหตุจริง\n` +
-        `4. กดยืนยันการส่งรายงาน ข้อมูลจะส่งตรงสู่ศูนย์ประสานงานเพื่อตรวจสอบและขึ้นแสดงบนแผนที่สาธารณะทันทีครับ`;
+        `3. กรอกระดับความลึกโดยประมาณ (ซม.) สภาพการจราจร และแนบภาพถ่ายจุดเกิดเหตุ\n` +
+        `4. กดยืนยันการส่งรายงาน ข้อมูลจะถูกส่งให้ผู้ดูแลเว็บไซต์ตรวจสอบก่อนแสดงบนแผนที่ครับ`;
     }
 
     // 0.5 การดูกล้องวงจรปิดจราจรสด (CCTV)
@@ -1550,7 +1550,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
 
       return `🌊 **จุดน้ำท่วมสดบนผิวจราจร (${activeFloods.length} จุด):**\n\n` +
         `${listText}\n\n` +
-        `💡 *แตะหมุดบนแผนที่เพื่อดูพิกัด GPS และภาพถ่ายจริง*`;
+        `💡 *แตะหมุดบนแผนที่เพื่อดูพิกัด GPS และภาพถ่าย*`;
     }
 
     // B. คำถามเกี่ยวกับสายด่วนและเบอร์โทรฉุกเฉิน (Official Emergency Hotlines)
@@ -1644,11 +1644,11 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
       q.includes("เกี่ยวกับ");
 
     if (isSystemInfoQuery) {
-      return `🏛️ **ศูนย์ข้อมูลสารสนเทศอุทกภัย PrakanGuard จังหวัดสมุทรปราการ:**\n\n` +
+      return `🏛️ **PrakanGuard จังหวัดสมุทรปราการ:**\n\n` +
         `• ⏱️ **อัปเดตข้อมูลสดทุก 15 วินาที:** เชื่อมโยงข้อมูลเรดาร์ เซนเซอร์โทรมาตร และรายงานเหตุจากประชาชน\n` +
         `• 🎯 **แผนที่ติดตามระดับน้ำ:** แสดงจุดเฝ้าระวัง 3 ระดับสี 🟢 ปกติ (5-20 ซม.) 🟡 ปานกลาง (21-50 ซม.) 🔴 วิกฤต (>50 ซม.)\n` +
         `• 🧹 **ระบบตัดจุดน้ำแห้งอัตโนมัติ:** เมื่อจุดใดน้ำแห้งสนิทแล้ว จะนำออกจากแผนที่ทันที\n` +
-        `• 📸 **ภาพถ่ายสถานการณ์จริง:** ตรวจสอบรูปภาพจากจุดที่มีประชาชนรายงานเข้ามา\n` +
+        `• 📸 **ภาพถ่ายสถานการณ์:** ตรวจสอบรูปภาพจากจุดที่มีประชาชนรายงานเข้ามา\n` +
         `• 💬 **บริการข้อมูลตลอด 24 ชั่วโมง:** สอบถามเส้นทาง สภาพอากาศ เบอร์โทรฉุกเฉิน และเกณฑ์สัญจรลุยน้ำได้ทันทีครับ`;
     }
 
@@ -2148,7 +2148,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
 
     // 29. การตอบสนองข้อซักถามทั่วไป / นอกขอบเขตอย่างเป็นทางการ (Official Dignified Fallback)
     return `ข้อซักถามของท่าน: *"${queryText}"*\n\n` +
-      `กระผมขอเรียนชี้แจงว่า ในฐานะผู้ช่วยปัญญาประดิษฐ์ทางการของ **ศูนย์เฝ้าระวังอุทกภัยและสาธารณภัย PrakanGuard (จังหวัดสมุทรปราการ)** ฐานข้อมูลของกระผมได้รับการออกแบบเพื่อบริการข้อมูลสาธารณะในด้าน:\n\n` +
+      `กระผมขอเรียนชี้แจงว่า ในฐานะผู้ช่วยตอบคำถามของเว็บไซต์ **PrakanGuard (จังหวัดสมุทรปราการ)** ฐานข้อมูลของกระผมได้รับการออกแบบเพื่อบริการข้อมูลสาธารณะในด้าน:\n\n` +
       `• 🌊 **สถานการณ์น้ำท่วมและเส้นทางสัญจรผิวจราจร** 6 อำเภอในจังหวัดสมุทรปราการ\n` +
       `• 🌧️ **การพยากรณ์ฝน เรดาร์ตรวจอากาศ และอิทธิพลน้ำทะเลหนุน**\n` +
       `• 🚗 **เกณฑ์ความปลอดภัยของยานพาหนะเมื่อต้องสัญจรผ่านจุดน้ำท่วมขัง**\n` +
@@ -2215,7 +2215,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
     }, 280);
   };
 
-  const WELCOME_TEXT = `สวัสดีครับ ยินดีต้อนรับสู่ **ศูนย์บริการข้อมูลสารสนเทศอุทกภัย PrakanGuard** จังหวัดสมุทรปราการ
+  const WELCOME_TEXT = `สวัสดีครับ ยินดีต้อนรับสู่ **PrakanGuard** จังหวัดสมุทรปราการ
 
 พิมพ์สอบถามข้อมูลสถานการณ์น้ำและการเดินทางได้ทันที เช่น:
 • **"จุดไหนน้ำท่วมบ้าง"** (ตรวจสอบระดับน้ำล่าสุด)
@@ -2385,7 +2385,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
             touchAction: 'none'
           } : undefined}
           role="button"
-          aria-label="เปิดศูนย์สอบถามข้อมูลน้ำท่วม"
+          aria-label="เปิดผู้ช่วยสอบถามข้อมูลน้ำท่วม"
           className={`fixed bottom-[calc(5.8rem+env(safe-area-inset-bottom,0px))] right-2.5 sm:bottom-6 sm:right-6 z-40 items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full border shadow-lg cursor-pointer select-none transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-xl backdrop-blur-md ${
             isPointSelected ? 'hidden' : 'flex'
           } ${
@@ -2393,7 +2393,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
               ? 'bg-slate-900/95 border-slate-750 text-slate-100 shadow-black/40 hover:border-slate-600 ring-1 ring-white/5'
               : 'bg-white/95 border-slate-200/90 text-slate-900 shadow-slate-900/10 hover:border-slate-300 ring-1 ring-black/5'
           }`}
-          title="ศูนย์สอบถามข้อมูลน้ำท่วมและเส้นทาง จ.สมุทรปราการ"
+          title="ผู้ช่วยสอบถามข้อมูลน้ำท่วมและเส้นทาง จ.สมุทรปราการ"
         >
           <div className="relative shrink-0 pointer-events-none">
             <AiOfficialEmblem size={28} />
@@ -2402,7 +2402,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
           <div className="text-left leading-tight pointer-events-none">
             <span className="block text-[12.5px] sm:text-[13px] font-bold tracking-tight">สอบถามน้ำท่วม</span>
             <span className={`hidden sm:block text-[10px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              ศูนย์ข้อมูล จ.สมุทรปราการ
+              ผู้ช่วย PrakanGuard
             </span>
           </div>
         </div>
@@ -2553,7 +2553,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
               <div className="min-w-0 leading-tight">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <h4 className="text-[13.5px] sm:text-[14px] font-bold tracking-tight text-slate-900 dark:text-white">
-                    ศูนย์สอบถามข้อมูลน้ำท่วม
+                    ผู้ช่วยสอบถามข้อมูลน้ำท่วม
                   </h4>
                   <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/60">
                     สมุทรปราการ
@@ -2799,7 +2799,7 @@ export default function ChatBot({ points = INITIAL_FLOOD_POINTS, onSelectPoint, 
             {/* Official Attribution Footnote */}
             <div className="mt-1.5 text-center">
               <span className={`text-[9.5px] font-medium tracking-tight ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                ศูนย์ข้อมูลอุทกภัยและเรดาร์ จ.สมุทรปราการ • ข้อมูลโทรมาตร 6 อำเภอ
+                PrakanGuard • ข้อมูลสภาพอากาศ 6 อำเภอ
               </span>
             </div>
           </form>

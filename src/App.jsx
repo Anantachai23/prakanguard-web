@@ -25,8 +25,8 @@ import { SAMUT_PRAKAN_DISTRICTS_DATA } from './data/samutPrakanDistricts';
 import { getFloodLevel, FLOOD_STANDARDS } from './data/floodStandards';
 import { detectDistrictForCoordinates, isPointInSamutPrakan, detectSubdistrictForLocation, realignPointLocation } from './data/samutPrakanBoundary';
 import { getOfficialAdvisorySummary } from './services/aiPredictor';
-import { getLiveSamutPrakanWeather } from './services/weatherService';
-import { runOfficial24HourSync, getFloodStatusSignature, getFortChulaTidePhase } from './services/aiSentryService';
+import { getLiveSamutPrakanWeather, buildNoDataWeather } from './services/weatherService';
+import { runOfficial24HourSync, getFloodStatusSignature } from './services/aiSentryService';
 import { 
   loadDailyUpdatesFromStorage, 
   mergeDailyUpdateEvent, 
@@ -421,7 +421,7 @@ export default function App() {
             statusLabel: 'เริ่มท่วมแล้ว',
             depthCm: p.depthCm || 20,
             itemTime: formatBangkokTime(),
-            source: 'Traffy Fondue Open API (ข้อมูลจริง)',
+            source: 'Traffy Fondue Open API',
             lat: p.lat,
             lng: p.lng,
             rawPoint: p
@@ -695,62 +695,7 @@ export default function App() {
       }
     } catch (_) {}
 
-    return {
-      temp: 29,
-      feelsLike: 32,
-      weatherDesc: 'มีเมฆบางส่วน',
-      rainProbabilityToday: 25,
-      rainTimeWindowToday: 'ไม่มีฝนตก',
-      rainContinuousDurationToday: 'ไม่มีฝนต่อเนื่อง',
-      rainProbabilityTomorrow: 55,
-      rainTimeWindowTomorrow: '15:00 – 18:00 น.',
-      rainContinuousDurationTomorrow: 'ต่อเนื่อง ~3 ชั่วโมง',
-      rainSumToday: 0,
-      peakHour: 'ไม่มีฝนตก',
-      forecast24h: {
-        title: "พยากรณ์ฝนรายวัน",
-        status: "สภาพอากาศปกติ",
-        temp: 29,
-        feelsLike: 32,
-        totalRainMm: 0,
-        maxProbability: 55,
-        todayProbability: 25,
-        todayMaxProb: 25,
-        todayTimeWindow: "ไม่มีฝนตก",
-        todayContinuousDuration: "ไม่มีฝนต่อเนื่อง",
-        todayRainyHoursCount: 0,
-        tomorrowProbability: 55,
-        tomorrowMaxProb: 55,
-        tomorrowTimeWindow: "15:00 – 18:00 น.",
-        tomorrowContinuousDuration: "ต่อเนื่อง ~3 ชั่วโมง",
-        startTimeText: "ไม่มีฝนตก",
-        isRainingNow: false,
-        timeLabels: ["12:00", "15:00", "18:00", "21:00", "00:00", "03:00", "06:00", "09:00"],
-        hourly: Array.from({ length: 24 }).map((_, i) => ({
-          time: `${String(i).padStart(2, '0')}:00`,
-          dayLabel: "วันนี้",
-          precipitation: 0,
-          probability: 20,
-          barHeightPercent: 15
-        })),
-        districtRainAnalysis: [
-          { district: "เมืองสมุทรปราการ", probability: 25, todayProbability: 25, todayTimeWindow: "ไม่มีฝนตก", todayContinuousDuration: "ไม่มีฝนต่อเนื่อง", tomorrowProbability: 60, tomorrowTimeWindow: "15:00 – 18:00 น.", tomorrowContinuousDuration: "ต่อเนื่อง ~3 ชั่วโมง", temperature: 29, status: "สภาพอากาศปกติ", timeWindow: "ไม่มีฝนตก", durationText: "ไม่มีฝนต่อเนื่อง", hasForecastRain: false, icon: "" },
-          { district: "บางพลี", probability: 25, todayProbability: 25, todayTimeWindow: "ไม่มีฝนตก", todayContinuousDuration: "ไม่มีฝนต่อเนื่อง", tomorrowProbability: 55, tomorrowTimeWindow: "15:00 – 18:00 น.", tomorrowContinuousDuration: "ต่อเนื่อง ~3 ชั่วโมง", temperature: 29, status: "สภาพอากาศปกติ", timeWindow: "ไม่มีฝนตก", durationText: "ไม่มีฝนต่อเนื่อง", hasForecastRain: false, icon: "" },
-          { district: "บางบ่อ", probability: 20, todayProbability: 20, todayTimeWindow: "ไม่มีฝนตก", todayContinuousDuration: "ไม่มีฝนต่อเนื่อง", tomorrowProbability: 50, tomorrowTimeWindow: "16:00 – 18:00 น.", tomorrowContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง", temperature: 28, status: "สภาพอากาศปกติ", timeWindow: "ไม่มีฝนตก", durationText: "ไม่มีฝนต่อเนื่อง", hasForecastRain: false, icon: "" },
-          { district: "บางเสาธง", probability: 20, todayProbability: 20, todayTimeWindow: "ไม่มีฝนตก", todayContinuousDuration: "ไม่มีฝนต่อเนื่อง", tomorrowProbability: 50, tomorrowTimeWindow: "15:00 – 17:00 น.", tomorrowContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง", temperature: 28, status: "สภาพอากาศปกติ", timeWindow: "ไม่มีฝนตก", durationText: "ไม่มีฝนต่อเนื่อง", hasForecastRain: false, icon: "" },
-          { district: "พระประแดง", probability: 25, todayProbability: 25, todayTimeWindow: "ไม่มีฝนตก", todayContinuousDuration: "ไม่มีฝนต่อเนื่อง", tomorrowProbability: 60, tomorrowTimeWindow: "15:00 – 18:00 น.", tomorrowContinuousDuration: "ต่อเนื่อง ~3 ชั่วโมง", temperature: 29, status: "สภาพอากาศปกติ", timeWindow: "ไม่มีฝนตก", durationText: "ไม่มีฝนต่อเนื่อง", hasForecastRain: false, icon: "" },
-          { district: "พระสมุทรเจดีย์", probability: 20, todayProbability: 20, todayTimeWindow: "ไม่มีฝนตก", todayContinuousDuration: "ไม่มีฝนต่อเนื่อง", tomorrowProbability: 50, tomorrowTimeWindow: "15:00 – 17:00 น.", tomorrowContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง", temperature: 29, status: "สภาพอากาศปกติ", timeWindow: "ไม่มีฝนตก", durationText: "ไม่มีฝนต่อเนื่อง", hasForecastRain: false, icon: "" }
-        ],
-        meteorologicalInsight: {
-          activeCount: 0,
-          activeNames: "",
-          incomingCount: 0,
-          incomingNames: "",
-          isRainingNow: false,
-          expectedStartTime: "ไม่มีฝนตก"
-        }
-      }
-    };
+    return buildNoDataWeather();
   });
 
   // Continuous 24/7 Live Weather & Temperature Telemetry (Auto-refreshed every 45 seconds)
@@ -1375,7 +1320,7 @@ export default function App() {
               statusLabel: 'แห้งแล้ว',
               depthCm: 0,
               itemTime: formatBangkokTime(),
-              source: p.agency || 'โทรมาตรทางการ',
+              source: p.agency || 'ข้อมูลอ้างอิงในระบบ',
               lat: p.lat,
               lng: p.lng,
               rawPoint: p
@@ -1394,7 +1339,7 @@ export default function App() {
               statusLabel: 'เริ่มท่วมแล้ว',
               depthCm: p.depthCm || 15,
               itemTime: formatBangkokTime(),
-              source: p.agency || 'โทรมาตรทางการ',
+              source: p.agency || 'ข้อมูลอ้างอิงในระบบ',
               lat: p.lat,
               lng: p.lng,
               rawPoint: p
@@ -1518,7 +1463,7 @@ export default function App() {
                   statusLabel: 'แห้งแล้ว',
                   depthCm: 0,
                   itemTime: formatBangkokTime(),
-                  source: p.agency || 'โทรมาตรทางการ',
+                  source: p.agency || 'ข้อมูลอ้างอิงในระบบ',
                   lat: p.lat,
                   lng: p.lng,
                   rawPoint: p
@@ -1537,7 +1482,7 @@ export default function App() {
                   statusLabel: 'เริ่มท่วมแล้ว',
                   depthCm: p.depthCm || 15,
                   itemTime: formatBangkokTime(),
-                  source: p.agency || 'โทรมาตรทางการ',
+                  source: p.agency || 'ข้อมูลอ้างอิงในระบบ',
                   lat: p.lat,
                   lng: p.lng,
                   rawPoint: p
@@ -3390,7 +3335,7 @@ export default function App() {
                         ? 'bg-amber-500 text-white'
                         : 'bg-emerald-600 text-white'
                     }`}>
-                      {todayRainProb}%
+                      {weather?.unavailable ? "ไม่มีข้อมูล" : `${todayRainProb}%`}
                     </span>
                   </button>
                 </div>
@@ -3507,7 +3452,7 @@ export default function App() {
                           <span className={`text-xs font-medium truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
                             พยากรณ์ฝนวันนี้: โอกาส <span className={`font-mono ${
                               todayRainProb >= 60 ? 'text-rose-600 dark:text-rose-400' : todayRainProb >= 35 ? 'text-amber-500 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
-                            }`}>{todayRainProb}%</span>
+                            }`}>{weather?.unavailable ? 'ไม่มีข้อมูล' : `${todayRainProb}%`}</span>
                           </span>
                         </div>
                         <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-medium shrink-0 shadow-xs transition-all ${
@@ -3548,9 +3493,9 @@ export default function App() {
                         <div className="w-8 h-8 mx-auto rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
                           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                         </div>
-                        <p className="text-xs font-bold">สถานการณ์ปกติ • ผิวทางแห้ง</p>
+                        <p className="text-xs font-bold">ไม่มีรายงานน้ำท่วมขัง</p>
                         <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                          ไม่มีจุดน้ำท่วมขังบนถนนสายหลักใน 6 อำเภอ หากพบปัญหาน้ำรอระบายสามารถแจ้งเหตุได้ทันที
+                          ขณะนี้ไม่มีรายงานจุดน้ำท่วมขังในระบบ 6 อำเภอ หากพบน้ำท่วมขังสามารถแจ้งเหตุได้
                         </p>
                       </div>
                     ) : (
@@ -3592,7 +3537,7 @@ export default function App() {
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {hasPtPhoto && (
                                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-cyan-300">
-                                    มีภาพจริง
+                                    มีภาพถ่าย
                                   </span>
                                 )}
                                 <button
@@ -3997,7 +3942,6 @@ export default function App() {
             const todayWindow = weather?.forecast24h?.todayTimeWindow || weather?.rainTimeWindowToday || 'ไม่มีฝนตก';
             const todayDuration = weather?.forecast24h?.todayContinuousDuration || weather?.rainContinuousDurationToday || 'ไม่มีฝนต่อเนื่อง';
             const tomorrowWindow = weather?.forecast24h?.tomorrowTimeWindow || weather?.rainTimeWindowTomorrow || 'ไม่มีฝนตก';
-            const liveTide = getFortChulaTidePhase();
 
             return (
               <div className="hidden md:flex absolute bottom-4 left-4 right-20 max-w-3xl z-40 pointer-events-auto select-none">
@@ -4023,19 +3967,7 @@ export default function App() {
                             : 'bg-emerald-600 text-white'
                         }`}
                       >
-                        วันนี้โอกาสตก {todayProb}%
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums ${
-                          liveTide.isSpringTidePeak
-                            ? 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-                            : liveTide.isHighTide
-                            ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
-                            : 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/25'
-                        }`}
-                        title={liveTide.desc}
-                      >
-                        น้ำทะเลป้อมพระจุลฯ {liveTide.waterLevelM} ม.รทก.
+                        {weather?.unavailable ? 'ไม่มีข้อมูลพยากรณ์' : `วันนี้โอกาสตก ${todayProb}%`}
                       </span>
                     </div>
 
@@ -4279,7 +4211,7 @@ export default function App() {
                       />
                       <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-slate-950/80 text-white text-[10px] font-semibold border border-white/15 flex items-center gap-1 shadow-xs backdrop-blur-xs">
                         <CivicReportCamera className="w-3 h-3 shrink-0" />
-                        <span>{selectedPoint.isCitizen || selectedPoint.source === 'รายงานจากประชาชนในพื้นที่' ? 'ภาพถ่ายรายงานจากประชาชน' : 'ภาพถ่ายหน้างานจริง'}</span>
+                        <span>{selectedPoint.isCitizen || selectedPoint.source === 'รายงานจากประชาชนในพื้นที่' ? 'ภาพถ่ายรายงานจากประชาชน' : 'ภาพถ่ายหน้างาน'}</span>
                       </div>
                       <div className="absolute bottom-2 right-2 px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold shadow-xs active:scale-95 transition-all">
                         ดูภาพขยาย
@@ -4775,7 +4707,7 @@ export default function App() {
                       <div className="w-8 h-8 mx-auto rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                       </div>
-                      <p className="text-xs font-bold">สถานการณ์ปกติ • ผิวทางแห้ง</p>
+                      <p className="text-xs font-bold">ไม่มีรายงานน้ำท่วมขัง</p>
                       <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                         ไม่มีจุดน้ำท่วมขังบนถนนสายหลักใน 6 อำเภอ
                       </p>
@@ -4830,7 +4762,7 @@ export default function App() {
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {hasPtPhoto && (
                                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-cyan-300">
-                                    มีภาพจริง
+                                    มีภาพถ่าย
                                   </span>
                                 )}
                                 <button
@@ -5063,7 +4995,7 @@ export default function App() {
                     ประกาศแจ้งเตือนสถานการณ์น้ำ
                   </h3>
                   <span className="text-[10.5px] sm:text-[11px] text-slate-400 block">
-                    ศูนย์ข้อมูลอุทกภัยจังหวัดสมุทรปราการ
+                    PrakanGuard สมุทรปราการ
                   </span>
                 </div>
               </div>
