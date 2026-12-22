@@ -92,3 +92,8 @@
   #login-wall * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   #login-wall .lg-spinner { animation-duration: 1.2s !important; }
 }
+#login-wall .lg-logo {
+  display: block; width: 88px; height: 88px; margin: 0 auto 18px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, .25), 0 10px 30px rgba(37, 99, 235, .28);
+  animation: lg-rise .7s cubic-bezier(.2, .8, .2, 1) .12s both;
+}
