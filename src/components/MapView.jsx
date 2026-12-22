@@ -303,6 +303,7 @@ export default function MapView({
   // Map Tile Style: 'osm-standard' | 'satellite'
   const [mapStyle, setMapStyle] = useState('satellite');
   const [tileNotice, setTileNotice] = useState('');
+  const streetOverlayRef = useRef(null);
 
   // Inject CSS animations for pin pulsing once
   useEffect(() => {
@@ -404,6 +405,23 @@ export default function MapView({
         .pg-dark-tiles-mode .leaflet-tile-pane {
           filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%) !important;
         }
+        .pg-attr {
+          font-size: 0 !important; width: 22px; height: 22px; padding: 0 !important; margin: 0 0 8px 8px !important;
+          border-radius: 11px; overflow: hidden; position: relative; cursor: pointer;
+          background: rgba(255,255,255,0.88) !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .pg-attr::before {
+          content: 'i'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+          font: italic 700 13px Georgia, serif; color: #334155;
+        }
+        .pg-attr.pg-attr-open {
+          font-size: 10px !important; width: auto; height: auto; max-width: min(78vw, 420px);
+          padding: 3px 8px 3px 26px !important; border-radius: 8px; line-height: 1.35; color: #334155;
+        }
+        .pg-attr.pg-attr-open::before { inset: auto; left: 6px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; }
+        .pg-dark-sat .pg-street-overlay {
+          filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
         .pg-satellite-mode .leaflet-tile-pane,
         .pg-light-tiles-mode .leaflet-tile-pane {
           filter: none !important;
@@ -489,6 +507,7 @@ export default function MapView({
       maxBounds: SAMUT_PRAKAN_BOUNDS_RESTRICT,
       maxBoundsViscosity: 1.0,
       zoomControl: false,
+      attributionControl: false,
       preferCanvas: true,
       zoomAnimation: true,
       fadeAnimation: true,
@@ -506,6 +525,17 @@ export default function MapView({
 
     if (typeof window !== 'undefined' && window.innerWidth >= 640) {
       L.control.zoom({ position: 'bottomright' }).addTo(map);
+    }
+    {
+      // Compact attribution: data credits stay available behind a small info button.
+      const attrCtl = L.control.attribution({ prefix: false, position: 'bottomleft' }).addTo(map);
+      const attrEl = attrCtl.getContainer();
+      attrEl.classList.add('pg-attr');
+      attrEl.setAttribute('role', 'button');
+      attrEl.setAttribute('tabindex', '0');
+      attrEl.setAttribute('aria-label', 'แหล่งที่มาของแผนที่');
+      L.DomEvent.disableClickPropagation(attrEl);
+      attrEl.addEventListener('click', () => attrEl.classList.toggle('pg-attr-open'));
     }
 
     // Dedicated Pane for Outside-Province Blur & Dimming Mask
@@ -697,9 +727,24 @@ export default function MapView({
     let loaded = 0;
     let failed = 0;
     let usedFallback = false;
+    if (streetOverlayRef.current) {
+      map.removeLayer(streetOverlayRef.current);
+      streetOverlayRef.current = null;
+    }
     const attach = (layerStyle) => {
       const config = getTileConfig(layerStyle);
       const layer = createTileLayer(config).addTo(map);
+      if (layerStyle === 'satellite') {
+        // Satellite source resolution ends at zoom 14; show the street map beyond that so it stays sharp.
+        streetOverlayRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          minZoom: 15,
+          maxZoom: 19,
+          updateWhenZooming: false,
+          updateWhenIdle: true,
+          className: 'pg-street-overlay',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+        }).addTo(map);
+      }
       layer.on('tileload', () => {
         loaded += 1;
         setTileNotice('');
@@ -1157,7 +1202,7 @@ export default function MapView({
   return (
     <div className={`relative w-full h-full min-h-[500px] overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-100'} ${
       mapStyle === 'satellite'
-        ? 'pg-satellite-mode'
+        ? `pg-satellite-mode ${isDark ? 'pg-dark-sat' : ''}`
         : isDark
           ? 'pg-dark-tiles-mode'
           : 'pg-light-tiles-mode'
