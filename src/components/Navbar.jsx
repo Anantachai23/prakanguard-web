@@ -30,6 +30,7 @@ export default function Navbar({
   onOpenEmergency, 
   onOpenAiForecast,
   onOpenStandards,
+  onOpenAbout,
   onOpenWelcome,
   onOpenCitizenReport,
   onOpenFeedback,
@@ -252,10 +253,10 @@ export default function Navbar({
         {/* ========================================================= */}
         {/* 3. RIGHT AREA: UTILITIES & ACTIONS                        */}
         {/* ========================================================= */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto pg-hscroll">
           
           {/* --- MOBILE ONLY (< 768px): Clean, Uncluttered, No Duplicate Report Button --- */}
-          <div className="flex md:hidden items-center gap-1.5 shrink-0">
+          <div className="flex md:hidden items-center gap-1.5 shrink-0 ml-auto">
             {/* Mobile Telemetry Sync */}
             {onRefreshData && (
               <button
@@ -339,7 +340,7 @@ export default function Navbar({
           </div>
 
           {/* --- TABLET & DESKTOP (>= 768px) --- */}
-          <div className="hidden md:flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-2 shrink-0 ml-auto">
             
             {/* 1. Unified Telemetry Status Capsule (Weather · Clock · Sync) */}
             <div className="flex items-center h-[34px] rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-x divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-200 overflow-hidden shadow-2xs">
@@ -611,6 +612,22 @@ export default function Navbar({
               >
                 <CivicStandards className="w-4 h-4 text-amber-500 shrink-0" />
                 <span>เกณฑ์ระดับน้ำ &amp; ยานพาหนะ</span>
+              </button>
+
+              {/* About / sources */}
+              <button
+                type="button"
+                onClick={() => {
+                  playModalOpenSound();
+                  setIsMenuOpen(false);
+                  if (onOpenAbout) onOpenAbout();
+                }}
+                className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
+                  isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
+                }`}
+              >
+                <CivicShield className="w-4 h-4 text-slate-500 shrink-0" />
+                <span>ข้อมูลและแหล่งที่มา</span>
               </button>
 
               {/* Emergency Hotline 1784 */}

@@ -33,6 +33,7 @@ export default function MobileBottomNav({
   onOpenFeedback,
   onOpenEmergency,
   onOpenStandards,
+  onOpenAbout,
   onOpenShare,
   onOpenOfflineEmergency,
   onInstallPwa,
@@ -171,6 +172,16 @@ export default function MobileBottomNav({
                   <span className="text-[11px] font-semibold block text-slate-900 dark:text-white truncate">อัปเดตสถานการณ์น้ำ</span>
                   <span className="text-[9.5px] text-slate-500 dark:text-slate-400 block truncate">สรุปข้อมูลสด & บันทึกการเปลี่ยนแปลง</span>
                 </div>
+              </button>
+
+              {/* About / sources */}
+              <button
+                type="button"
+                onClick={() => handleMenuAction(onOpenAbout, playModalOpenSound)}
+                className="col-span-2 p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-between transition-colors text-left cursor-pointer"
+              >
+                <span className="text-[11px] font-semibold text-slate-900 dark:text-white">ข้อมูลและแหล่งที่มา</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">ข้อจำกัดการใช้งาน</span>
               </button>
 
               {/* 4. เกณฑ์ระดับน้ำ & ยานพาหนะ */}

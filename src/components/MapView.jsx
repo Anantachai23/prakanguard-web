@@ -300,8 +300,8 @@ export default function MapView({
   const isMapMovingRef = useRef(false);
   const lastMapMoveEndTimeRef = useRef(0);
 
-  // Map Tile Style: 'carto-voyager' | 'osm-standard'
-  const [mapStyle, setMapStyle] = useState('carto-voyager');
+  // Map Tile Style: 'osm-standard' | 'osm-hot'
+  const [mapStyle, setMapStyle] = useState('osm-standard');
 
   // Inject CSS animations for pin pulsing once
   useEffect(() => {
@@ -412,34 +412,35 @@ export default function MapView({
     }
   }, []);
 
-  // Tile providers. Only services whose terms allow public, attributed use are listed here.
-  //  - CARTO basemaps: free for non-commercial use with attribution (https://carto.com/attributions)
-  //  - OpenStreetMap standard tiles: light use with attribution (https://operations.osmfoundation.org/policies/tiles/)
+  // Tile providers. Only services that need no API key and allow public, attributed use:
+  //  - OpenStreetMap standard tiles (https://operations.osmfoundation.org/policies/tiles/)
+  //  - Humanitarian OpenStreetMap Team style, hosted by OpenStreetMap France
+  // CARTO basemaps now require an API key and are not used.
   const getTileConfig = (style) => {
-    if (style === 'osm-standard') {
+    if (style === 'osm-hot') {
       return {
-        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
         options: {
+          subdomains: 'abc',
           maxZoom: 19,
           keepBuffer: 8,
           updateWhenZooming: false,
           updateWhenIdle: true,
           crossOrigin: true,
-          attribution: '&copy; ผู้ร่วมจัดทำ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> | <a href="https://www.hotosm.org/" target="_blank" rel="noopener noreferrer">HOT</a> | OSM France',
           className: 'pg-osm-tiles'
         }
       };
     }
     return {
-      url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       options: {
-        subdomains: 'abcd',
-        maxZoom: 20,
+        maxZoom: 19,
         keepBuffer: 8,
         updateWhenZooming: false,
         updateWhenIdle: true,
         crossOrigin: true,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
         className: 'pg-roadmap-tiles'
       }
     };
@@ -502,7 +503,7 @@ export default function MapView({
     }
 
     // Initial Tile Layer
-    const config = getTileConfig('carto-voyager');
+    const config = getTileConfig('osm-standard');
     tileLayerRef.current = createTileLayer(config).addTo(map);
     const initialTilePane = map.getPane('tilePane');
     if (initialTilePane) {
@@ -670,7 +671,7 @@ export default function MapView({
     }
   }, [selectedDistrict]);
 
-  // Switch Tile Layer Smoothly (ONLY when mapStyle changes between 'carto-voyager' <-> 'osm-standard')
+  // Switch Tile Layer Smoothly (ONLY when mapStyle changes between 'osm-standard' <-> 'osm-hot')
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -1136,13 +1137,13 @@ export default function MapView({
           isDark ? 'bg-slate-900/95 border-slate-700/80 text-slate-100' : 'bg-white/95 border-slate-200 text-slate-800'
         }`}>
           {[
-            { style: 'carto-voyager',   Icon: CivicRouteCorridor, label: 'ถนน' },
-            { style: 'osm-standard', Icon: CivicRadar,         label: 'แผนที่ OSM' },
+            { style: 'osm-standard', Icon: CivicRouteCorridor, label: 'ถนน' },
+            { style: 'osm-hot', Icon: CivicRadar, label: 'แผนที่ HOT' },
           ].map(({ style, Icon, label }) => (
             <button
               key={style}
               onClick={() => {
-                playToggleSound(style === 'osm-standard');
+                playToggleSound(style === 'osm-hot');
                 setMapStyle(style);
               }}
               className={`px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs active:scale-95 ${

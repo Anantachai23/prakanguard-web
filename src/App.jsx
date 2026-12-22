@@ -6,6 +6,7 @@ import AiForecastModal from './components/AiForecastModal';
 import FloodStandardsModal from './components/FloodStandardsModal';
 import EmergencyModal from './components/EmergencyModal';
 import WelcomeModal from './components/WelcomeModal';
+import AboutModal from './components/AboutModal';
 import CitizenReportModal from './components/CitizenReportModal';
 import FeedbackModal from './components/FeedbackModal';
 import PublicUpdatesModal from './components/PublicUpdatesModal';
@@ -741,6 +742,7 @@ export default function App() {
   // Modals state
   const [isOfficialModalOpen, setIsOfficialModalOpen] = useState(false);
   const [isStandardsModalOpen, setIsStandardsModalOpen] = useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [isCctvModalOpen, setIsCctvModalOpen] = useState(false);
   const [selectedCctvCameraId, setSelectedCctvCameraId] = useState(null);
@@ -2849,6 +2851,7 @@ export default function App() {
         onOpenEmergency={() => setIsEmergencyModalOpen(true)}
         onOpenAiForecast={() => setIsOfficialModalOpen(true)}
         onOpenStandards={() => setIsStandardsModalOpen(true)}
+        onOpenAbout={() => setIsAboutModalOpen(true)}
         onOpenWelcome={() => setIsWelcomeModalOpen(true)}
         onOpenCitizenReport={() => setIsCitizenReportModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -3756,6 +3759,7 @@ export default function App() {
               onLocateMe={handleLocateMe}
               locationAccuracy={locationAccuracy}
               onOpenStandards={() => setIsStandardsModalOpen(true)}
+        onOpenAbout={() => setIsAboutModalOpen(true)}
               isPickingLocation={isPickingLocationOnMap}
               onMapLocationPicked={handleMapLocationPicked}
               flyToLocation={flyToLocation}
@@ -5088,6 +5092,8 @@ export default function App() {
         theme={theme}
       />
 
+      <AboutModal isOpen={isAboutModalOpen} onClose={() => setIsAboutModalOpen(false)} theme={theme} />
+
       <FloodStandardsModal 
         isOpen={isStandardsModalOpen} 
         onClose={() => setIsStandardsModalOpen(false)}
@@ -5162,6 +5168,7 @@ export default function App() {
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
         onOpenEmergency={() => setIsEmergencyModalOpen(true)}
         onOpenStandards={() => setIsStandardsModalOpen(true)}
+        onOpenAbout={() => setIsAboutModalOpen(true)}
         onOpenShare={() => setIsShareModalOpen(true)}
         onOpenOfflineEmergency={() => setIsOfflineModalOpen(true)}
         onInstallPwa={handleInstallPwa}

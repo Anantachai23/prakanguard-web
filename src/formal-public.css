@@ -42,3 +42,7 @@ html:not(.dark) .border-slate-200\/90 { border-color: var(--pg-line) !important;
 
 /* Focus visibility for keyboard users */
 :focus-visible { outline: 2px solid var(--pg-navy-2); outline-offset: 2px; }
+
+/* Horizontally scrollable bars (top navigation on narrow screens) */
+.pg-hscroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.pg-hscroll::-webkit-scrollbar { display: none; }
