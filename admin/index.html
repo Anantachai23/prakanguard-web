@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./assets/vendor/uicons/uicons-rounded.css">
   <link rel="stylesheet" href="./assets/css/admin.css?v=20261218_1">
   <link rel="stylesheet" href="./assets/css/formal.css?v=20261221_1">
+  <link rel="stylesheet" href="./assets/css/login.css?v=20261223_1">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script>
     if (typeof L === 'undefined') {
@@ -113,86 +114,25 @@
        1. OFFICIAL INSTITUTIONAL LOGIN WALL
        ========================================================================= -->
   <div id="login-wall">
-    <div class="login-wrapper">
-      <div class="login-card-clean">
-        <div class="login-top-accent"></div>
-
-        <div class="login-top-meta">
-          <div class="login-official-badge">
-            <span class="login-official-dot"></span>
-            <span>ศูนย์เฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ</span>
-          </div>
-          <button type="button" id="btn-login-theme-toggle" class="icon-btn icon-btn-sm" title="สลับโหมดสว่าง / มืด" aria-label="สลับโหมดสี">
-            <i class="fi fi-sr-sun ico" aria-hidden="true"></i>
-          </button>
+    <main class="lg-card" id="login-card">
+      <h1 class="lg-title">ADMIN ONLY</h1>
+      <form id="login-form" autocomplete="on" method="post" action="#" novalidate>
+        <div class="lg-field">
+          <input type="text" id="login-username" name="username" class="lg-input" placeholder="Username" aria-label="Username"
+            autocomplete="username" autocapitalize="none" spellcheck="false" required>
         </div>
-
-        <div class="login-official-header">
-          <div class="login-brand-logo-wrap">
-            <img src="./assets/img/logo.png" alt="ระบบบริหารจัดการ PrakanGuard" class="login-brand-logo" width="56" height="56">
-          </div>
-          <div class="login-brand-text">
-            <div class="login-brand-org">ศูนย์บริหารจัดการและเฝ้าระวังอุทกภัย จังหวัดสมุทรปราการ</div>
-            <h1 class="login-brand-title">ระบบบริหารจัดการ PrakanGuard</h1>
-            <div class="login-admin-only-badge">เฉพาะเจ้าหน้าที่ผู้ดูแลระบบ</div>
-          </div>
+        <div class="lg-field">
+          <input type="password" id="login-password" name="password" class="lg-input" placeholder="Password" aria-label="Password"
+            autocomplete="current-password" required>
         </div>
-
-        <div id="login-error" class="login-error" role="alert" style="display: none;"></div>
-
-        <form id="login-form" autocomplete="on" method="post" action="#">
-          <div class="floating-input-group">
-            <label class="floating-label" for="login-username">รหัสผู้ใช้งานเจ้าหน้าที่</label>
-            <div class="floating-input-box">
-              <i class="fi fi-rr-user floating-input-icon" aria-hidden="true"></i>
-              <input
-                type="text"
-                id="login-username"
-                name="username"
-                class="floating-input-field"
-                placeholder="รหัสผู้ใช้งาน"
-                autocomplete="username"
-                required
-                value=""
-              >
-            </div>
-          </div>
-
-          <div class="floating-input-group">
-            <label class="floating-label" for="login-password">รหัสผ่านยืนยันตัวตน</label>
-            <div class="floating-input-box">
-              <i class="fi fi-rr-lock floating-input-icon" aria-hidden="true"></i>
-              <input
-                type="password"
-                id="login-password"
-                name="password"
-                class="floating-input-field"
-                placeholder="กรอกรหัสผ่านเจ้าหน้าที่"
-                autocomplete="current-password"
-                required
-                value=""
-              >
-              <button type="button" id="btn-toggle-login-pass" class="toggle-pass-btn" title="แสดง / ซ่อนรหัสผ่าน" aria-label="แสดงหรือซ่อนรหัสผ่าน">
-                <i class="fi fi-rr-eye" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" id="btn-login-submit" class="split-login-btn">
-            <span>เข้าสู่ระบบ</span>
-            <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
-          </button>
-        </form>
-
-        <div class="login-official-footer">
-          <i class="fi fi-rr-shield-check ico" aria-hidden="true"></i>
-          <div>
-            <div>การเข้าสู่ระบบได้รับการตรวจสอบสิทธิ์และบันทึกประวัติทุกครั้ง</div>
-            <div class="login-footer-sub">UI Icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon UIcons</a> · <a href="../" class="login-back-link">กลับหน้าแผนที่ประชาชน</a></div>
-          </div>
-        </div>
-      </div>
-    </div>
+        <button type="submit" id="btn-login-submit" class="lg-btn">
+          <span class="lg-btn-label">เข้าสู่ระบบ</span>
+          <span class="lg-spinner" aria-hidden="true"></span>
+          <svg class="lg-check" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+      </form>
+      <p id="login-error" class="lg-error" role="alert" style="display: none;"></p>
+    </main>
   </div>
 
   <!-- =========================================================================
@@ -1579,7 +1519,7 @@
 
   <!-- Entry Script -->
   <script type="module">
-    import { initDashboard } from './assets/js/dashboard.js?v=20261218_1';
+    import { initDashboard } from './assets/js/dashboard.js?v=20261223_1';
     import { initWaterCursor } from './assets/js/waterCursor.js?v=20261218_1';
     initDashboard();
     initWaterCursor();

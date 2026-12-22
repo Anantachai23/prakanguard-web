@@ -157,7 +157,7 @@ export function applyTheme(theme) {
 
   const icHtml = icon(safeTheme === 'dark' ? 'sun' : 'moon', 17);
   const titleStr = safeTheme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด';
-  ['#btn-theme-toggle', '#btn-login-theme-toggle'].forEach(sel => {
+  ['#btn-theme-toggle'].forEach(sel => {
     const btn = $(sel);
     if (btn) {
       btn.innerHTML = icHtml;
@@ -265,6 +265,8 @@ function renderLoginWall() {
     if (uIn) uIn.value = '';
     if (pIn) pIn.value = '';
     $('#login-error')?.style.setProperty('display', 'none');
+    resetLoginButton();
+    $('#login-card')?.classList.remove('is-leaving', 'is-shake');
   } else {
     document.documentElement.classList.add('admin-authenticated');
     if (wall) wall.style.setProperty('display', 'none', 'important');
@@ -292,52 +294,88 @@ function updateSidebarAuthPill() {
   }
 }
 
+function addLoginRipple(e) {
+  const btn = e.currentTarget;
+  if (btn.disabled) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const dot = document.createElement('span');
+  dot.className = 'lg-ripple';
+  dot.style.width = dot.style.height = `${size}px`;
+  dot.style.left = `${e.clientX - rect.left - size / 2}px`;
+  dot.style.top = `${e.clientY - rect.top - size / 2}px`;
+  dot.addEventListener('animationend', () => dot.remove());
+  btn.appendChild(dot);
+}
+
+function resetLoginButton() {
+  const btn = $('#btn-login-submit');
+  if (!btn) return;
+  btn.disabled = false;
+  btn.classList.remove('is-loading', 'is-success');
+  btn.removeAttribute('aria-busy');
+}
+
+function showLoginError(message) {
+  const errEl = $('#login-error');
+  if (errEl) {
+    errEl.textContent = message;
+    errEl.style.display = 'block';
+  }
+  const card = $('#login-card');
+  if (card) {
+    card.classList.remove('is-shake');
+    void card.offsetWidth; // restart the animation on repeated errors
+    card.classList.add('is-shake');
+  }
+}
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 async function handleLoginSubmit(e) {
   e.preventDefault();
   const uIn = $('#login-username');
   const pIn = $('#login-password');
-  const errEl = $('#login-error');
   const submitBtn = $('#btn-login-submit');
+  if (submitBtn.disabled) return;
 
   const u = uIn ? uIn.value.trim() : '';
   const p = pIn ? pIn.value : '';
 
   if (!u || !p) {
-    if (errEl) {
-      errEl.textContent = 'กรุณากรอกรหัสผู้ใช้งานและรหัสผ่าน';
-      errEl.style.display = 'block';
-    }
+    showLoginError('กรุณากรอก Username และ Password');
+    (u ? pIn : uIn)?.focus();
     return;
   }
 
+  $('#login-error')?.style.setProperty('display', 'none');
   submitBtn.disabled = true;
-  submitBtn.innerHTML = `<span>กำลังตรวจสอบสิทธิ์...</span>`;
+  submitBtn.classList.add('is-loading');
+  submitBtn.setAttribute('aria-busy', 'true');
 
   try {
     const res = await login(u, p);
     if (res.ok) {
+      submitBtn.classList.replace('is-loading', 'is-success');
+      await wait(650);
+      $('#login-card')?.classList.add('is-leaving');
+      await wait(300);
       toast(`เข้าสู่ระบบสำเร็จ: ${res.admin.label}`, 'success');
       renderLoginWall();
       await refreshAllData(true);
     } else {
-      if (errEl) {
-        if (res.reason === 'locked') {
-          errEl.textContent = `ลองผิดหลายครั้งเกินกำหนด กรุณารออีก ${res.remainingSeconds || 60} วินาที`;
-        } else {
-          errEl.textContent = 'รหัสผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
-        }
-        errEl.style.display = 'block';
+      resetLoginButton();
+      showLoginError(res.reason === 'locked'
+        ? `ลองผิดหลายครั้งเกินกำหนด กรุณารออีก ${res.remainingSeconds || 60} วินาที`
+        : 'Username หรือ Password ไม่ถูกต้อง');
+      if (pIn) {
+        pIn.value = '';
+        pIn.focus();
       }
-      if (pIn) pIn.value = '';
     }
   } catch {
-    if (errEl) {
-      errEl.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง';
-      errEl.style.display = 'block';
-    }
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = `<span>เข้าสู่ระบบ</span>${icon('arrowRight', 15)}`;
+    resetLoginButton();
+    showLoginError('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
   }
 }
 
@@ -3386,17 +3424,9 @@ export function initDashboard() {
 
   // Login Form & Theme Controls
   $('#login-form')?.addEventListener('submit', handleLoginSubmit);
-  $('#btn-toggle-login-pass')?.addEventListener('click', e => {
-    e.preventDefault();
-    const pIn = $('#login-password');
-    if (!pIn) return;
-    const isPass = pIn.type === 'password';
-    pIn.type = isPass ? 'text' : 'password';
-    $('#btn-toggle-login-pass').innerHTML = icon(isPass ? 'eyeOff' : 'eye', 17);
-  });
-  $('#btn-login-theme-toggle')?.addEventListener('click', () => {
-    playThemeSound();
-    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  $('#btn-login-submit')?.addEventListener('pointerdown', addLoginRipple);
+  $('#login-card')?.addEventListener('animationend', e => {
+    if (e.animationName === 'lg-shake') e.currentTarget.classList.remove('is-shake');
   });
 
   $('#btn-header-quick-add')?.addEventListener('click', () => { playNavClickSound(); openCreateAdminReportModal(); });
