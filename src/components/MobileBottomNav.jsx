@@ -31,7 +31,6 @@ export default function MobileBottomNav({
   onOpenFeedback,
   onOpenEmergency,
   onOpenStandards,
-  onOpenAbout,
   onOpenShare,
   onOpenOfflineEmergency,
   onInstallPwa,
@@ -172,16 +171,6 @@ export default function MobileBottomNav({
                 </div>
               </button>
 
-              {/* About / sources */}
-              <button
-                type="button"
-                onClick={() => handleMenuAction(onOpenAbout, playModalOpenSound)}
-                className="col-span-2 p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-between transition-colors text-left cursor-pointer"
-              >
-                <span className="text-[11px] font-semibold text-slate-900 dark:text-white">ข้อมูลและแหล่งที่มา</span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">ข้อจำกัดการใช้งาน</span>
-              </button>
-
               {/* 4. เกณฑ์ระดับน้ำ & ยานพาหนะ */}
               <button
                 type="button"
@@ -202,7 +191,7 @@ export default function MobileBottomNav({
                 </span>
               </button>
 
-              {/* 5. แชร์สรุปสถานการณ์ (LINE / โซเชียล) */}
+              {/* 5. แชร์สรุปสถานการณ์ */}
               {onOpenShare && (
                 <button
                   type="button"
@@ -214,7 +203,7 @@ export default function MobileBottomNav({
                   </div>
                   <div className="min-w-0">
                     <span className="text-[11px] font-semibold block truncate">แชร์สรุปน้ำ</span>
-                    <span className="text-[9.5px] opacity-80 block truncate">ส่งต่อทาง LINE</span>
+                    <span className="text-[9.5px] opacity-80 block truncate">ส่งต่อสรุปสถานการณ์</span>
                   </div>
                 </button>
               )}

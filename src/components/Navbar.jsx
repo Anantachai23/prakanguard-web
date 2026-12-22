@@ -30,7 +30,6 @@ export default function Navbar({
   onOpenEmergency, 
   onOpenAiForecast,
   onOpenStandards,
-  onOpenAbout,
   onOpenWelcome,
   onOpenCitizenReport,
   onOpenFeedback,
@@ -300,7 +299,7 @@ export default function Navbar({
                   onOpenShare();
                 }}
                 className="w-8 h-8 rounded-full border text-xs flex items-center justify-center transition-colors cursor-pointer bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-blue-600 dark:text-cyan-400 active:scale-95 shrink-0"
-                title="แชร์สรุปสถานการณ์น้ำท่วมลง LINE / โซเชียล"
+                title="แชร์สรุปสถานการณ์น้ำท่วม"
               >
                 <UiIcon name="share" className="w-3.5 h-3.5" />
               </button>
@@ -449,7 +448,7 @@ export default function Navbar({
                   onOpenShare();
                 }}
                 className="h-[34px] px-3 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-blue-700 dark:text-cyan-300 hover:border-slate-300 dark:hover:border-slate-700 active:scale-95 shadow-2xs"
-                title="แชร์สรุปสถานการณ์น้ำท่วมลง LINE / โซเชียล"
+                title="แชร์สรุปสถานการณ์น้ำท่วม"
               >
                 <UiIcon name="share" className="w-3.5 h-3.5" />
                 <span className="hidden lg:inline">แชร์สรุป</span>
@@ -554,7 +553,7 @@ export default function Navbar({
                   }`}
                 >
                   <UiIcon name="share" className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>แชร์สรุปสถานการณ์ (LINE/โซเชียล)</span>
+                  <span>แชร์สรุปสถานการณ์</span>
                 </button>
               )}
 
@@ -613,22 +612,6 @@ export default function Navbar({
                 <span>เกณฑ์ระดับน้ำ &amp; ยานพาหนะ</span>
               </button>
 
-              {/* About / sources */}
-              <button
-                type="button"
-                onClick={() => {
-                  playModalOpenSound();
-                  setIsMenuOpen(false);
-                  if (onOpenAbout) onOpenAbout();
-                }}
-                className={`w-full p-2.5 rounded-2xl text-xs font-medium text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-                  isDark ? 'hover:bg-slate-800 text-slate-100 hover:text-white' : 'hover:bg-slate-100 text-slate-800 hover:text-slate-950'
-                }`}
-              >
-                <CivicShield className="w-4 h-4 text-slate-500 shrink-0" />
-                <span>ข้อมูลและแหล่งที่มา</span>
-              </button>
-
               {/* Emergency Hotline 1784 */}
               <button
                 type="button"
@@ -654,7 +637,10 @@ export default function Navbar({
             {/* Locked Dropdown Footer */}
             <div className="px-4 py-2 border-t border-slate-200/80 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between shrink-0">
               <span>Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-400">Flaticon</a></span>
-              <span>Real Telemetry</span>
+              <span>สภาพอากาศ: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-400">Open-Meteo</a></span>
+            </div>
+            <div className="px-4 pb-2 text-[10px] text-slate-400 shrink-0">
+              เว็บประเมินสถานการณ์เบื้องต้นโดยอาสาสมัคร ไม่ใช่หน่วยงานของรัฐ
             </div>
           </div>
         )}

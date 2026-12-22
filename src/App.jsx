@@ -6,7 +6,6 @@ import AiForecastModal from './components/AiForecastModal';
 import FloodStandardsModal from './components/FloodStandardsModal';
 import EmergencyModal from './components/EmergencyModal';
 import WelcomeModal from './components/WelcomeModal';
-import AboutModal from './components/AboutModal';
 import CitizenReportModal from './components/CitizenReportModal';
 import FeedbackModal from './components/FeedbackModal';
 import PublicUpdatesModal from './components/PublicUpdatesModal';
@@ -739,17 +738,6 @@ export default function App() {
   // Modals state
   const [isOfficialModalOpen, setIsOfficialModalOpen] = useState(false);
   const [isStandardsModalOpen, setIsStandardsModalOpen] = useState(false);
-  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
-  const [isForecastCardCollapsed, setIsForecastCardCollapsed] = useState(() => {
-    try { return localStorage.getItem('prakanguard_forecast_card_collapsed') === '1'; } catch (_) { return false; }
-  });
-  const toggleForecastCard = () => {
-    setIsForecastCardCollapsed(prev => {
-      const next = !prev;
-      try { localStorage.setItem('prakanguard_forecast_card_collapsed', next ? '1' : '0'); } catch (_) {}
-      return next;
-    });
-  };
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
 
   // Favorites State (จุดโปรดของฉัน ⭐)
@@ -2852,7 +2840,6 @@ export default function App() {
         onOpenEmergency={() => setIsEmergencyModalOpen(true)}
         onOpenAiForecast={() => setIsOfficialModalOpen(true)}
         onOpenStandards={() => setIsStandardsModalOpen(true)}
-        onOpenAbout={() => setIsAboutModalOpen(true)}
         onOpenWelcome={() => setIsWelcomeModalOpen(true)}
         onOpenCitizenReport={() => setIsCitizenReportModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
@@ -3744,7 +3731,6 @@ export default function App() {
               onLocateMe={handleLocateMe}
               locationAccuracy={locationAccuracy}
               onOpenStandards={() => setIsStandardsModalOpen(true)}
-        onOpenAbout={() => setIsAboutModalOpen(true)}
               isPickingLocation={isPickingLocationOnMap}
               onMapLocationPicked={handleMapLocationPicked}
               flyToLocation={flyToLocation}
@@ -3922,134 +3908,6 @@ export default function App() {
               </button>
             </div>
           )}
-
-          {/* DESKTOP/IPAD FLOATING SUMMARY CARD */}
-          {(() => {
-            const todayProb = weather?.forecast24h?.todayProbability ?? weather?.forecast24h?.todayMaxProb ?? weather?.rainProbabilityToday ?? 0;
-            const tomorrowProb = weather?.forecast24h?.tomorrowProbability ?? weather?.forecast24h?.tomorrowMaxProb ?? weather?.rainProbabilityTomorrow ?? 0;
-            const todayWindow = weather?.forecast24h?.todayTimeWindow || weather?.rainTimeWindowToday || 'ไม่มีฝนตก';
-            const todayDuration = weather?.forecast24h?.todayContinuousDuration || weather?.rainContinuousDurationToday || 'ไม่มีฝนต่อเนื่อง';
-            const tomorrowWindow = weather?.forecast24h?.tomorrowTimeWindow || weather?.rainTimeWindowTomorrow || 'ไม่มีฝนตก';
-
-            return (
-              <div className="hidden md:flex absolute bottom-4 left-4 right-20 max-w-3xl z-40 pointer-events-auto select-none">
-                <div
-                  className={`glass-panel w-full md:max-w-[calc(100%-225px)] lg:max-w-[calc(100%-255px)] rounded-2xl border p-3.5 px-4 shadow-xl transition-all ${
-                    isDark
-                      ? 'text-slate-200 shadow-black/50'
-                      : 'text-slate-800 shadow-slate-900/10'
-                  }`}
-                >
-                  {/* Top Row: Title + Pill Status + Live Tide + Action Button */}
-                  <div className={`flex flex-wrap items-center justify-between gap-2 ${isForecastCardCollapsed ? '' : 'pb-2.5 border-b border-slate-200/80 dark:border-slate-800'}`}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); toggleForecastCard(); }}
-                        aria-expanded={!isForecastCardCollapsed}
-                        aria-label={isForecastCardCollapsed ? 'ขยายการ์ดพยากรณ์' : 'พับการ์ดพยากรณ์'}
-                        className="flex items-center gap-1.5 cursor-pointer text-left"
-                      >
-                        <svg viewBox="0 0 24 24" className={`w-4 h-4 shrink-0 text-slate-500 transition-transform ${isForecastCardCollapsed ? '-rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                        <span className="text-[13.5px] font-extrabold tracking-tight text-slate-900 dark:text-white">
-                          พยากรณ์ฝน & สถานะน้ำสมุทรปราการ
-                        </span>
-                      </button>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
-                          todayProb >= 60
-                            ? 'bg-rose-600 text-white'
-                            : todayProb >= 35
-                            ? 'bg-amber-500 text-white'
-                            : 'bg-emerald-600 text-white'
-                        }`}
-                      >
-                        {weather?.unavailable ? 'ไม่มีข้อมูลพยากรณ์' : `วันนี้โอกาสตก ${todayProb}%`}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        try { playModalOpenSound(); } catch (_) {}
-                        setIsOfficialModalOpen(true);
-                      }}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 ${
-                        isDark
-                          ? 'bg-slate-800 border-slate-700 text-sky-300 hover:bg-slate-700'
-                          : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
-                      }`}
-                    >
-                      <span>รายละเอียดพยากรณ์</span>
-                      <UiIcon name="arrow-right" className="w-3 h-3" />
-                    </button>
-                  </div>
-
-                  {/* Bottom 4-Column Data Grid */}
-                  {!isForecastCardCollapsed && (
-                  <div className="grid grid-cols-4 gap-3 pt-2.5">
-                    <div>
-                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        เวลาที่คาดว่าจะตกวันนี้
-                      </div>
-                      <div className="text-[13px] font-bold text-slate-900 dark:text-white mt-0.5 truncate">
-                        {todayWindow}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        ตกติดกันต่อเนื่อง
-                      </div>
-                      <div className={`text-[13px] font-bold mt-0.5 truncate ${
-                        todayProb >= 35 ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-600 dark:text-emerald-400'
-                      }`}>
-                        {todayDuration}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        แนวโน้มวันพรุ่งนี้
-                      </div>
-                      <div className="text-[13px] font-bold text-slate-800 dark:text-slate-200 mt-0.5 truncate">
-                        โอกาส {tomorrowProb}% {tomorrowWindow !== 'ไม่มีฝนตก' ? `(${tomorrowWindow})` : ''}
-                      </div>
-                    </div>
-
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        try { playModalOpenSound(); } catch (_) {}
-                        setIsStandardsModalOpen(true);
-                      }}
-                      className="cursor-pointer group"
-                    >
-                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 group-hover:text-sky-500 transition-colors">
-                        เกณฑ์ระดับน้ำ (ซม.)
-                      </div>
-                      <div className="flex items-center gap-2 text-xs font-bold mt-0.5">
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          5-20
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                          21-50
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                          มากกว่า 50
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
 
         {/* FLOATING POINT DETAIL MODAL (CENTERED POPUP DIALOG) */}
         {selectedPoint && (() => {
@@ -5087,8 +4945,6 @@ export default function App() {
         theme={theme}
       />
 
-      <AboutModal isOpen={isAboutModalOpen} onClose={() => setIsAboutModalOpen(false)} theme={theme} />
-
       <FloodStandardsModal 
         isOpen={isStandardsModalOpen} 
         onClose={() => setIsStandardsModalOpen(false)}
@@ -5151,7 +5007,6 @@ export default function App() {
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
         onOpenEmergency={() => setIsEmergencyModalOpen(true)}
         onOpenStandards={() => setIsStandardsModalOpen(true)}
-        onOpenAbout={() => setIsAboutModalOpen(true)}
         onOpenShare={() => setIsShareModalOpen(true)}
         onOpenOfflineEmergency={() => setIsOfflineModalOpen(true)}
         onInstallPwa={handleInstallPwa}

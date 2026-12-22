@@ -486,7 +486,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             <div className="min-w-0">
               <h3 className="text-sm font-bold truncate">แชร์สรุปสถานการณ์น้ำ</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                ส่งต่อข้อมูลเตือนภัยทาง LINE หรือสร้างรูปภาพสรุป
+                ส่งต่อข้อมูลสถานการณ์หรือสร้างรูปภาพสรุป
               </p>
             </div>
           </div>
@@ -636,7 +636,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             className="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center justify-center gap-2 active:scale-98 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
           >
             <UiIcon name="comment-alt" size={15} />
-            <span>แชร์สรุปไปยัง LINE / แอปอื่น</span>
+            <span>แชร์สรุปสถานการณ์</span>
           </button>
 
           <div className="grid grid-cols-2 gap-2">

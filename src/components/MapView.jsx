@@ -301,7 +301,8 @@ export default function MapView({
   const lastMapMoveEndTimeRef = useRef(0);
 
   // Map Tile Style: 'osm-standard' | 'satellite'
-  const [mapStyle, setMapStyle] = useState('osm-standard');
+  const [mapStyle, setMapStyle] = useState('satellite');
+  const [tileNotice, setTileNotice] = useState('');
 
   // Inject CSS animations for pin pulsing once
   useEffect(() => {
@@ -428,6 +429,20 @@ export default function MapView({
           updateWhenIdle: true,
           attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)',
           className: 'pg-satellite-tiles'
+        }
+      };
+    }
+    if (style === 'osm-fr') {
+      return {
+        url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+        options: {
+          subdomains: 'abc',
+          maxZoom: 19,
+          keepBuffer: 8,
+          updateWhenZooming: false,
+          updateWhenIdle: true,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> | OSM France',
+          className: 'pg-roadmap-tiles'
         }
       };
     }
@@ -678,12 +693,38 @@ export default function MapView({
       map.removeLayer(tileLayerRef.current);
     }
 
-    const config = getTileConfig(mapStyle);
-    tileLayerRef.current = createTileLayer(config).addTo(map);
+    setTileNotice('');
+    let loaded = 0;
+    let failed = 0;
+    let usedFallback = false;
+    const attach = (layerStyle) => {
+      const config = getTileConfig(layerStyle);
+      const layer = createTileLayer(config).addTo(map);
+      layer.on('tileload', () => {
+        loaded += 1;
+        setTileNotice('');
+      });
+      layer.on('tileerror', (e) => {
+        failed += 1;
+        if (loaded > 0 || failed < 6) return;
+        if (layerStyle === 'osm-standard' && !usedFallback) {
+          usedFallback = true;
+          failed = 0;
+          map.removeLayer(layer);
+          tileLayerRef.current = attach('osm-fr');
+          return;
+        }
+        let host = '';
+        try { host = new URL(e && e.tile && e.tile.src).host; } catch (_) {}
+        setTileNotice(`ไม่สามารถโหลดภาพแผนที่${host ? ` (${host})` : ''} แสดงเฉพาะเขตอำเภอ`);
+      });
+      return layer;
+    };
+    tileLayerRef.current = attach(mapStyle);
 
     const tilePane = map.getPane('tilePane');
     if (tilePane) {
-      if (isDark) {
+      if (isDark && mapStyle !== 'satellite') {
         tilePane.style.setProperty('filter', DARK_ROADMAP_FILTER, 'important');
       } else {
         tilePane.style.setProperty('filter', 'none', 'important');
@@ -708,7 +749,7 @@ export default function MapView({
     if (map) {
       const tilePane = map.getPane('tilePane');
       if (tilePane) {
-        if (isDark) {
+        if (isDark && mapStyle !== 'satellite') {
           tilePane.style.setProperty('filter', DARK_ROADMAP_FILTER, 'important');
         } else {
           tilePane.style.setProperty('filter', 'none', 'important');
@@ -1129,6 +1170,14 @@ export default function MapView({
         style={{ width: '100%', height: '100%', background: isDark ? '#0b132b' : '#f8fafc' }}
       ></div>
 
+      {tileNotice && (
+        <div className={`absolute bottom-3 left-1/2 -translate-x-1/2 z-[25] px-3 py-1.5 rounded-lg border text-[11px] font-medium shadow-sm pointer-events-none ${
+          isDark ? 'bg-slate-900/95 border-slate-700 text-slate-200' : 'bg-white/95 border-slate-200 text-slate-700'
+        }`} role="status">
+          {tileNotice}
+        </div>
+      )}
+
       {/* FLOATING MAP CONTROLS (TOP RIGHT - CLEAN, UNCLUTTERED, COMPACT) */}
       <div className="absolute top-10 right-2 sm:top-4 sm:right-4 z-[25] flex flex-col items-end gap-1 sm:gap-2 pointer-events-auto">
         
@@ -1137,13 +1186,13 @@ export default function MapView({
           isDark ? 'bg-slate-900/95 border-slate-700/80 text-slate-100' : 'bg-white/95 border-slate-200 text-slate-800'
         }`}>
           {[
-            { style: 'osm-standard', Icon: CivicRouteCorridor, label: 'ถนน' },
             { style: 'satellite', Icon: CivicRadar, label: 'ดาวเทียม' },
+            { style: 'osm-standard', Icon: CivicRouteCorridor, label: 'ถนน' },
           ].map(({ style, Icon, label }) => (
             <button
               key={style}
               onClick={() => {
-                playToggleSound(style === 'satellite');
+                playToggleSound(style === 'osm-standard');
                 setMapStyle(style);
               }}
               className={`px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md font-bold transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs active:scale-95 ${
