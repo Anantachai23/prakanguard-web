@@ -99,8 +99,8 @@ try {
   assertCheck('Admin server sets X-Content-Type-Options', adminAppCode.includes("res.setHeader('X-Content-Type-Options', 'nosniff')"));
   assertCheck('Admin server sets X-Frame-Options', adminAppCode.includes("res.setHeader('X-Frame-Options', 'SAMEORIGIN')"));
   assertCheck('Admin server has /api/health endpoint', adminAppCode.includes("pathname === '/api/health'"));
-  assertCheck('Directory traversal prevention exists', adminAppCode.includes('!filePath.startsWith(ADMIN_DIR)'));
-  assertCheck('Admin server blocks static serving of /data/ and /server/', adminAppCode.includes("normPath.startsWith('/data/')") && adminAppCode.includes("normPath.startsWith('/server/')"));
+  assertCheck('Directory traversal prevention exists', adminAppCode.includes('!filePath.startsWith(adminRoot + path.sep)'));
+  assertCheck('Admin server blocks static serving of /data/ and /server/', adminAppCode.includes("lower.startsWith('/data/')") && adminAppCode.includes("lower.startsWith('/server/')"));
   assertCheck('Admin server binds to loopback 127.0.0.1 by default', adminAppCode.includes("'127.0.0.1'"));
 } catch (e) {
   assertCheck('Read admin server code', false, e.message);

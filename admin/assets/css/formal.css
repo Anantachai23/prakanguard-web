@@ -386,3 +386,6 @@ html[data-theme] .login-card-clean .floating-input-field:-webkit-autofill {
 html[data-theme] .login-card-clean .floating-label { background: #ffffff !important; color: #334155 !important; }
 html[data-theme] .login-card-clean .login-admin-only-badge { color: #a61b1b !important; }
 html[data-theme] .login-card-clean .floating-input-field:placeholder-shown { -webkit-text-fill-color: #64748b; }
+
+/* Dark map theme over OpenStreetMap tiles */
+.pg-dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }

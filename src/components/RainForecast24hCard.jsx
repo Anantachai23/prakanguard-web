@@ -51,21 +51,16 @@ export default function RainForecast24hCard({
     return () => clearTimeout(timer);
   }, []);
 
-  const activeForecast = forecast || {
-    title: "พยากรณ์ฝนตก",
-    status: "ท้องฟ้าโปร่ง",
-    temp: 29,
-    feelsLike: 32,
-    maxProbability: 45,
-    todayProbability: 45,
-    todayTimeWindow: "16:00 – 18:00 น.",
-    todayContinuousHours: 2,
-    todayContinuousDuration: "ต่อเนื่อง ~2 ชั่วโมง",
-    startTimeText: "16:00 – 18:00 น.",
-    isRainingNow: false,
-    hourly: [],
-    districtRainAnalysis: []
-  };
+  if (!forecast || forecast.unavailable) {
+    return (
+      <div role="status" className={`rounded-2xl border pointer-events-auto p-3 text-xs ${
+        theme === 'dark' ? 'bg-slate-900 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700 shadow-xs'
+      } ${className}`}>
+        ไม่มีข้อมูลพยากรณ์ฝนในขณะนี้ โปรดตรวจสอบประกาศของกรมอุตุนิยมวิทยา
+      </div>
+    );
+  }
+  const activeForecast = forecast;
 
   const todayDate = currentDate;
   const thaiDays = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];

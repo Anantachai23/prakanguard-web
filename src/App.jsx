@@ -1285,7 +1285,7 @@ export default function App() {
         if (lifecycleResult.notificationMessage && lifecycleResult.statusSignature && lastSig !== lifecycleResult.statusSignature) {
           notifyOnFloodStateChange(lifecycleResult.notificationMessage, lifecycleResult.statusSignature);
         } else {
-          setLatestUpdateNotification(`ซิงก์ข้อมูลโทรมาตร TMD / กองทัพเรือ สำเร็จ (${nowTime})`);
+          setLatestUpdateNotification(`อัปเดตข้อมูลพยากรณ์อากาศแล้ว (${nowTime})`);
           setTimeout(() => setLatestUpdateNotification(null), 5000);
         }
 
@@ -1349,7 +1349,7 @@ export default function App() {
               statusLabel: 'น้ำลดแล้ว',
               depthCm: p.depthCm || 12,
               itemTime: formatBangkokTime(),
-              source: 'กรมชลประทาน & โทรมาตร',
+              source: p.agency || 'ข้อมูลอ้างอิงในระบบ',
               lat: p.lat,
               lng: p.lng,
               rawPoint: p
@@ -1492,7 +1492,7 @@ export default function App() {
                   statusLabel: 'น้ำลดแล้ว',
                   depthCm: p.depthCm || 12,
                   itemTime: formatBangkokTime(),
-                  source: 'กรมชลประทาน & โทรมาตร',
+                  source: p.agency || 'ข้อมูลอ้างอิงในระบบ',
                   lat: p.lat,
                   lng: p.lng,
                   rawPoint: p

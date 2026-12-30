@@ -71,7 +71,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
   }).format(now);
   const tideInfo = getFortChulaTidePhase(now);
 
-  const rainProb = weather ? (weather.rainProbabilityToday || 40) : 40;
+  const rainProb = weather && !weather.unavailable ? (weather.rainProbabilityToday ?? 0) : 0;
   const rainSum = weather ? (weather.rainSumToday || 0) : 0;
   const weatherDesc = weather ? weather.weatherDesc : 'มีเมฆบางส่วน';
 
@@ -127,9 +127,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
     let shouldBeActive = point.isActive !== false && !point.isResolved && originalDepthCm > 0;
     let clearanceReason = '';
     let calculatedDepthCm = originalDepthCm;
-    let spotAgency = isTidalSpot 
-      ? 'กรมอุทกศาสตร์ กองทัพเรือ (สถานีป้อมพระจุลฯ)' 
-      : 'กรมอุตุนิยมวิทยา (TMD เรดาร์สุวรรณภูมิ) ร่วมกับ สนง.ปภ.';
+    const spotAgency = 'ประเมินโดยระบบ (พยากรณ์อากาศ Open-Meteo)';
 
     // ตรวจสอบข้อมูลสภาพอากาศเฉพาะอำเภอของจุดนั้น (Real-time 6 Districts Telemetry)
     const distWeather = weather?.districtWeather ? weather.districtWeather[point.district] : null;
@@ -153,20 +151,12 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
     if (manualAdminOverride && point.depthCm > 0) {
       shouldBeActive = true;
       calculatedDepthCm = Number(point.depthCm);
-    } else if (isDistrictTorrential) {
-      calculatedDepthCm = Math.min(65, Math.round(Math.max(originalDepthCm, 12) * 1.25));
-      shouldBeActive = true;
-    } else if (isTidalSpot && tideInfo.isSpringTidePeak && isDistrictRaining) {
-      calculatedDepthCm = Math.min(18, Math.max(originalDepthCm, 8));
-      shouldBeActive = true;
     } else if (isCurrentlyFloodingIncident && shouldBeActive && isDistrictRaining) {
       shouldBeActive = true;
       calculatedDepthCm = originalDepthCm;
     } else {
       shouldBeActive = false;
-      clearanceReason = isTidalSpot
-        ? `ระดับน้ำทะเล ${tideInfo.waterLevelM} ม.รทก. (คาดการณ์ดาราศาสตร์) ผิวจราจรปกติ`
-        : 'ไม่มีกลุ่มฝนหนักในพื้นที่ ผิวจราจรแห้งสนิท สัญจรได้ปกติ';
+      clearanceReason = 'ยังไม่มีรายงานน้ำท่วมที่จุดนี้';
       calculatedDepthCm = 0;
     }
 
@@ -224,15 +214,14 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         updatedAt: pointUpdateTime,
         statusChangedAt: pointUpdateTime,
         statusLabel: 'สัญจรปกติ (น้ำแห้งแล้ว)',
-        trafficStatus: clearanceReason || point.trafficStatus || 'ผิวจราจรแห้ง สัญจรได้ปกติทุกช่องทาง',
+        trafficStatus: clearanceReason || point.trafficStatus || 'ยังไม่มีรายงานน้ำท่วม',
         depthCm: 0,
         depthRange: '0 ซม. (แห้งปกติ)',
         level: 0,
         waterTrend: 'dry',
-        dryReason: clearanceReason || point.dryReason || 'ฝนหยุดตกสะสมในพื้นที่ ระบบสูบระบายน้ำคลองสายหลักผลักดันน้ำแห้งสนิท คืนผิวจราจร 100%',
+        dryReason: clearanceReason || point.dryReason || 'ยังไม่มีรายงานน้ำท่วมที่จุดนี้',
         verifiedSource: spotAgency,
-        lastCheckedTime: nowTime,
-        precisionScore: 'TMD / กองทัพเรือ โทรมาตร'
+        lastCheckedTime: nowTime
       };
     } else {
       return {
@@ -252,8 +241,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         depthRange: currentDepthRange,
         level: currentLevel,
         verifiedSource: spotAgency,
-        lastCheckedTime: nowTime,
-        precisionScore: 'TMD / กองทัพเรือ โทรมาตร'
+        lastCheckedTime: nowTime
       };
     }
   });
@@ -280,7 +268,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
 
     // 0) หากตัวรายงานประชาชนเองมีสถานะแห้ง/คลี่คลายแล้ว หรือเป็นรายงานเดิมที่ผ่านเวลามาแล้วและไม่มีฝนตก
     if (report.isResolved || report.autoRemovedBecauseDry || (report.depthCm !== undefined && Number(report.depthCm) <= 0) || report.waterTrend === 'dry' || (reportAgeMinutes > 60 && !isDistrictRaining)) {
-      const dryReason = report.dryReason || 'รายงานระบุระดับน้ำลดลงเหลือ 0 ซม. ผิวจราจรแห้งสนิท สัญจรได้ปกติ';
+      const dryReason = report.dryReason || 'รายงานระบุระดับน้ำลดลงเหลือ 0 ซม. ไม่มีรายงานน้ำท่วมขังต่อ';
       return {
         ...report,
         originalDepthCm,
@@ -296,9 +284,9 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         resolvedAtDetailed: report.resolvedAtDetailed || nowDetailed,
         clearedAt: report.clearedAt || nowTime,
         clearedAtDetailed: report.clearedAtDetailed || nowDetailed,
-        clearedBy: 'ระบบตรวจสอบสถานะน้ำแห้งและคืนผิวจราจร 100%',
+        clearedBy: 'ระบบปิดรายงานอัตโนมัติ',
         statusLabel: 'สัญจรปกติ (น้ำแห้งแล้ว)',
-        trafficStatus: 'ผิวจราจรแห้งสนิท สัญจรได้ปกติทุกช่องทาง',
+        trafficStatus: 'ยังไม่มีรายงานน้ำท่วมขัง โปรดตรวจสอบหน้างานก่อนเดินทาง',
         lastCheckedTime: nowTime
       };
     }
@@ -341,7 +329,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
 
       // 2) หากจุดเฝ้าระวังทางการระบายน้ำแห้งสนิทแล้ว (depth = 0 หรือ isResolved) และไม่มีฝนตกหนักในอำเภอ
       if (!isDistrictRaining && !isHeavyRainWeather) {
-        const dryReason = `เชื่อมโยงข้อมูลจุดเฝ้าระวัง "${linkedOfficialPoint.name}": ระดับน้ำลดลงเหลือ 0 ซม. ผิวจราจรแห้งสนิท สัญจรได้ปกติ`;
+        const dryReason = `เชื่อมโยงข้อมูลจุดเฝ้าระวัง "${linkedOfficialPoint.name}": ระดับน้ำลดลงเหลือ 0 ซม. ไม่มีรายงานน้ำท่วมขังต่อ`;
         const wasActive = report.isActive !== false && !report.isResolved;
 
         if (wasActive) {
@@ -374,7 +362,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
           clearedAtDetailed: report.clearedAtDetailed || nowDetailed,
           clearedBy: `ระบบประเมินอัตโนมัติ (อิงเกณฑ์สภาพอากาศ) ร่วมกับจุดเฝ้าระวัง (${linkedOfficialPoint.name})`,
           statusLabel: 'สัญจรปกติ (น้ำแห้งแล้ว)',
-          trafficStatus: 'ผิวจราจรแห้งสนิท น้ำระบายหมดแล้ว สัญจรได้ปกติทุกช่องทาง',
+          trafficStatus: 'ยังไม่มีรายงานน้ำท่วมขัง โปรดตรวจสอบหน้างานก่อนเดินทาง',
           lastCheckedTime: nowTime
         };
       }
@@ -383,7 +371,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
     // กรณีไม่มีจุดเฝ้าระวังทางการเชื่อมโยงตรงๆ หรือเป็นรายงานอิสระ:
     // 3) หากตัวรายงานประชาชนเองมีสถานะแห้งแล้ว หรือ depth <= 0
     if (report.depthCm !== undefined && Number(report.depthCm) <= 0 || report.waterTrend === 'dry' || report.isResolved) {
-      const dryReason = report.dryReason || 'รายงานระบุระดับน้ำลดลงเหลือ 0 ซม. ผิวจราจรแห้งสนิท สัญจรได้ปกติ';
+      const dryReason = report.dryReason || 'รายงานระบุระดับน้ำลดลงเหลือ 0 ซม. ไม่มีรายงานน้ำท่วมขังต่อ';
       return {
         ...report,
         originalDepthCm,
@@ -400,7 +388,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         clearedAtDetailed: report.clearedAtDetailed || nowDetailed,
         clearedBy: 'ระบบตรวจสอบสถานะน้ำแห้งอัตโนมัติ',
         statusLabel: 'สัญจรปกติ (น้ำแห้งแล้ว)',
-        trafficStatus: 'ผิวจราจรแห้งสนิท สัญจรได้ปกติทุกช่องทาง',
+        trafficStatus: 'ยังไม่มีรายงานน้ำท่วมขัง โปรดตรวจสอบหน้างานก่อนเดินทาง',
         lastCheckedTime: nowTime
       };
     }
@@ -419,7 +407,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
 
     // 5) หากไม่มีฝนในพื้นที่ และเวลาผ่านไปเกิน 60 นาที -> ปรับสถานะเป็นแห้งและนำออกจากแผนที่อัตโนมัติ
     if (reportAgeMinutes > 60) {
-      const dryReason = 'การประเมินสภาพอากาศและระบบระบายน้ำ: ผิวจราจรแห้งสนิท คืนการสัญจรปกติแล้ว';
+      const dryReason = 'การประเมินสภาพอากาศและระบบระบายน้ำ: ไม่มีรายงานน้ำท่วมขังต่อ คืนการสัญจรปกติแล้ว';
       const wasActive = report.isActive !== false && !report.isResolved;
 
       if (wasActive) {
@@ -450,7 +438,7 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
         clearedAtDetailed: report.clearedAtDetailed || nowDetailed,
         clearedBy: 'ระบบประเมินน้ำแห้งอัตโนมัติ',
         statusLabel: 'ระบายแห้งแล้ว (สัญจรปกติ)',
-        trafficStatus: 'ผิวจราจรแห้งสนิท น้ำระบายหมดแล้ว สัญจรได้ปกติทุกช่องทาง',
+        trafficStatus: 'ยังไม่มีรายงานน้ำท่วมขัง โปรดตรวจสอบหน้างานก่อนเดินทาง',
         verifiedSource: 'เครือข่ายประชาชนร่วมกับระบบประเมินอัตโนมัติ',
         lastCheckedTime: nowTime
       };
@@ -509,12 +497,12 @@ export function evaluateDynamicFloodLifecycle(points = [], citizenReports = [], 
       } else if (!tideInfo.isHighTide && isDryWeather) {
         level = 1;
         depthCm = 5;
-        trafficStatus = 'น้ำทะเลลงต่ำสุด ระบายน้ำแห้ง คืนผิวจราจรทุกช่องทาง สัญจรได้ปกติ';
+        trafficStatus = 'ยังไม่มีรายงานน้ำท่วมขัง โปรดตรวจสอบหน้างานก่อนเดินทาง';
       }
     } else if (isDryWeather) {
       level = 1;
       depthCm = Math.min(depthCm, 8);
-      trafficStatus = 'สภาพอากาศแห้ง ระบายน้ำคลี่คลาย ผิวจราจรแห้งปกติ สัญจรได้คล่องตัว';
+      trafficStatus = 'ยังไม่มีรายงานน้ำท่วมขัง โปรดตรวจสอบหน้างานก่อนเดินทาง';
     } else if (isHeavyRainWeather) {
       level = Math.max(level, 2);
       trafficStatus = 'ฝนตกหนักสะสม มีน้ำท่วมขังรอการระบายแนวยาว เลนซ้ายมีน้ำท่วมขัง ชิดเลนขวา';
@@ -625,7 +613,7 @@ export async function runOfficial24HourSync(currentPoints = [], currentReports =
     console.warn("24h telemetry sync error", e);
   }
 
-  const rainProb = weather ? (weather.rainProbabilityToday || 40) : 40;
+  const rainProb = weather && !weather.unavailable ? (weather.rainProbabilityToday ?? 0) : 0;
   const rainSum = weather ? (weather.rainSumToday || 0) : 0;
   const peakHour = weather ? (weather.peakHour || 'ช่วงบ่ายถึงค่ำ') : 'ช่วงบ่ายถึงค่ำ';
   const temp = weather ? weather.temp : 29;
@@ -658,29 +646,7 @@ export async function runOfficial24HourSync(currentPoints = [], currentReports =
     tideInfo: lifecycleResult.tideInfo,
     monitoredPointsCount: lifecycleResult.monitoredPointsCount,
     activeRiskPointsCount: lifecycleResult.activeRiskPointsCount,
-    confidencePrecision: 'ตรวจสอบผ่าน 4 องค์กรหลัก',
-    sources: [
-      {
-        agency: 'กรมอุตุนิยมวิทยา (TMD)',
-        station: 'เรดาร์ตรวจอากาศสุวรรณภูมิ และสถานีตรวจวัดสมุทรปราการ',
-        scope: 'ตรวจจับกลุ่มฝนฟ้าคะนอง ปริมาณฝนสะสม และทิศทางลม Real-time 6 อำเภอ'
-      },
-      {
-        agency: 'กรมอุทกศาสตร์ กองทัพเรือ',
-        station: 'สถานีตรวจวัดน้ำขึ้น-น้ำลงป้อมพระจุลจอมเกล้า (ปากอ่าวไทย)',
-        scope: 'ตรวจวัดคาบน้ำทะเลหนุนสูงในแม่น้ำเจ้าพระยา ตลอด 24 ชั่วโมง'
-      },
-      {
-        agency: 'กรมป้องกันและบรรเทาสาธารณภัย (ปภ.)',
-        station: 'สนง.ปภ. จังหวัดสมุทรปราการ (สายด่วนฉุกเฉิน 1784)',
-        scope: 'เกณฑ์ความปลอดภัย การเผชิญเหตุ และการประกาศจุดประสบภัย'
-      },
-      {
-        agency: 'กรมชลประทาน',
-        station: 'สถานีสูบน้ำคลองลัดโพธิ์อันเนื่องมาจากพระราชดำริ และคลองด่าน',
-        scope: 'การระบายน้ำและการพร่องน้ำออกสู่อ่าวไทย'
-      }
-    ]
+    sources: [{ agency: 'Open-Meteo', scope: 'พยากรณ์อากาศ' }]
   };
 
   return {

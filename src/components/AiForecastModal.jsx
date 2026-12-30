@@ -266,7 +266,11 @@ export default function AiForecastModal({ isOpen, onClose, userDistrict, theme =
           {loadingWeather && !weather ? (
             <div className="py-10 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
-              <span className="font-medium text-[11px]">กำลังปรับเทียบข้อมูลโทรมาตรสภาพอากาศ...</span>
+              <span className="font-medium text-[11px]">กำลังโหลดข้อมูลสภาพอากาศ...</span>
+            </div>
+          ) : (!weather || weather.unavailable) ? (
+            <div role="status" className="py-10 text-center text-xs text-slate-500">
+              ไม่มีข้อมูลสภาพอากาศในขณะนี้ กดรีเฟรชเพื่อลองใหม่ หรือตรวจสอบประกาศของกรมอุตุนิยมวิทยา
             </div>
           ) : (
             <>

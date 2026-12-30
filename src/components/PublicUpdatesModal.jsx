@@ -3,7 +3,7 @@ import { CivicBroadcast, UiIcon } from './CivicIcons';
 import { isTimestampTodayBangkok, getBangkokDateKey } from '../services/dailyUpdatesService';
 import { playCloseSound, playEmergencySound, playRefreshSound, playClickSound } from '../services/soundEffects';
 
-export default function PublicUpdatesModal({ 
+function PublicUpdatesModalContent({ 
   isOpen, 
   onClose, 
   dailyUpdates = [],
@@ -16,7 +16,6 @@ export default function PublicUpdatesModal({
   latestAnnouncement = null,
   theme = 'light' 
 }) {
-  if (!isOpen) return null;
   const isDark = theme === 'dark';
   const [expandedItemId, setExpandedItemId] = useState(null);
 
@@ -278,7 +277,7 @@ export default function PublicUpdatesModal({
               }`}>
                 <UiIcon name="check" size={18} className="text-emerald-500 mx-auto mb-1.5" />
                 <p className="font-bold text-slate-800 dark:text-slate-200">ยังไม่มีรายงานน้ำท่วมขังรุนแรงวันนี้</p>
-                <p className="text-[11px] mt-0.5 opacity-80">ทุกจุดใน 6 อำเภอสัญจรได้ตามปกติ ระบบติดตามข้อมูลตลอด 24 ชม.</p>
+                <p className="text-[11px] mt-0.5 opacity-80">ยังไม่มีรายงานใน 6 อำเภอ โปรดตรวจสอบหน้างานก่อนเดินทาง</p>
               </div>
             ) : (
               <div className={`rounded-2xl border divide-y overflow-hidden ${
@@ -474,4 +473,9 @@ export default function PublicUpdatesModal({
       </div>
     </div>
   );
+}
+
+// Mount the content only while open so its hooks always run in the same order
+export default function PublicUpdatesModal(props) {
+  return props.isOpen ? <PublicUpdatesModalContent {...props} /> : null;
 }

@@ -51,7 +51,9 @@ function parseBody(req) {
     });
     req.on('end', () => {
       try {
-        resolve(body ? JSON.parse(body) : {});
+        const parsed = body ? JSON.parse(body) : {};
+        // Routes read properties from the body, so anything but an object is treated as empty
+        resolve(parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {});
       } catch (e) {
         resolve({});
       }
@@ -70,19 +72,21 @@ function serveStatic(req, res, pathname) {
   const normPath = String(pathname || '/').replace(/\\/g, '/');
 
   // Block direct HTTP access to backend code, local JSON databases, SQL scripts, and batch files
+  // Compare in lower case: Windows and macOS file systems ignore case
+  const lower = normPath.toLowerCase();
   if (
-    normPath.startsWith('/data/') ||
-    normPath === '/data' ||
-    normPath.startsWith('/server/') ||
-    normPath === '/server' ||
-    normPath.startsWith('/database/') ||
-    normPath === '/database' ||
-    normPath === '/server.js' ||
-    normPath === '/package.json' ||
-    normPath.endsWith('.sql') ||
-    normPath.endsWith('.bat') ||
-    normPath.endsWith('.md') ||
-    normPath.split('/').some((seg) => seg.startsWith('.') && seg.length > 1)
+    lower.startsWith('/data/') ||
+    lower === '/data' ||
+    lower.startsWith('/server/') ||
+    lower === '/server' ||
+    lower.startsWith('/database/') ||
+    lower === '/database' ||
+    lower === '/server.js' ||
+    lower === '/package.json' ||
+    lower.endsWith('.sql') ||
+    lower.endsWith('.bat') ||
+    lower.endsWith('.md') ||
+    lower.split('/').some((seg) => seg.startsWith('.') && seg.length > 1)
   ) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Access Denied');

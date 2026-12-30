@@ -48,7 +48,7 @@ function truncateText(ctx, text, maxWidth) {
   return str + '...';
 }
 
-export default function CivicShareModal({
+function CivicShareModalContent({
   isOpen,
   onClose,
   weather,
@@ -58,7 +58,6 @@ export default function CivicShareModal({
   lastUpdatedTime,
   theme = 'light'
 }) {
-  if (!isOpen) return null;
   const isDark = theme === 'dark';
   const [copied, setCopied] = useState(false);
   const [isGeneratingImg, setIsGeneratingImg] = useState(false);
@@ -110,8 +109,10 @@ export default function CivicShareModal({
   }, [levelCounts, allActivePoints]);
 
   // Rain probability & time window
-  const rainProb = Number(weather?.forecast24h?.todayProbability ?? weather?.forecast24h?.todayMaxProb ?? weather?.rainProbabilityToday ?? 25);
-  const rainTime = weather?.forecast24h?.todayTimeWindow || weather?.rainTimeWindowToday || 'ไม่มีกลุ่มฝนหนัก';
+  const rainProb = Number(weather?.forecast24h?.todayProbability ?? weather?.forecast24h?.todayMaxProb ?? weather?.rainProbabilityToday ?? 0);
+  const hasWeather = Boolean(weather) && !weather.unavailable;
+  const rainTime = weather?.forecast24h?.todayTimeWindow || weather?.rainTimeWindowToday || '-';
+  const rainText = hasWeather ? `โอกาสเกิดฝน ${rainProb}% (${rainTime})` : 'ไม่มีข้อมูล';
 
   // 6 Districts status summary calculated dynamically
   const districts = useMemo(() => {
@@ -186,14 +187,14 @@ export default function CivicShareModal({
 ประจำวันที่ ${todayThaiShort} (อัปเดต ${lastUpdatedTime || 'เรียลไทม์'})
 
 • ภาพรวม: วิกฤต ${stats.severe} จุด | ปานกลาง ${stats.moderate} จุด | ปกติ ${stats.minor} จุด | น้ำลด ${stats.falling} จุด
-• พยากรณ์ฝนวันนี้: โอกาสเกิดฝน ${rainProb}% (${rainTime})
+• พยากรณ์ฝนวันนี้: ${rainText}
 ${pointLines}
 [สภาพการสัญจรรายอำเภอ]
 ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\n')}
 
 สายด่วนสาธารณภัย ปภ. 1784 (โทรฟรี 24 ชม.)
 เช็กระดับน้ำสดและเรดาร์ฝน: https://prakanguard-web.vercel.app`;
-  }, [allActivePoints, stats, rainProb, rainTime, todayThaiShort, lastUpdatedTime, districts]);
+  }, [allActivePoints, stats, rainProb, rainTime, rainText, todayThaiShort, lastUpdatedTime, districts]);
 
   const handleNativeShare = async () => {
     try { playClickSound(); } catch (_) {}
@@ -310,10 +311,10 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
 
         ctx.fillStyle = '#ffffff';
         ctx.font = `bold 28px ${fontSans}`;
-        ctx.fillText(`🌧️ โอกาสเกิดฝนตกวันนี้: ${rainProb}%`, 105, 388);
+        ctx.fillText(`🌧️ ${hasWeather ? `โอกาสเกิดฝนตกวันนี้: ${rainProb}%` : 'ข้อมูลพยากรณ์ฝน: ไม่มี'}`, 105, 388);
 
         ctx.font = `500 22px ${fontSans}`;
-        ctx.fillText(`ช่วงเวลาเสี่ยง: ${rainTime}`, 600, 388);
+        ctx.fillText(`ช่วงเวลาเสี่ยง: ${hasWeather ? rainTime : '-'}`, 600, 388);
 
         // 7. Active Flood Points Section
         ctx.fillStyle = '#f8fafc';
@@ -533,7 +534,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
                   ? 'bg-amber-500 text-white'
                   : 'bg-emerald-600 text-white'
               }`}>
-                ฝน {rainProb}%
+                ฝน {hasWeather ? `${rainProb}%` : 'ไม่มีข้อมูล'}
               </span>
             </div>
 
@@ -560,7 +561,7 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
             {/* Weather Line */}
             <div className="py-2 flex items-center justify-between text-[11px] border-b border-slate-200/60 dark:border-slate-800">
               <span className="text-slate-500 dark:text-slate-400">ช่วงเวลาเสี่ยงฝนตก:</span>
-              <strong className="text-slate-900 dark:text-white font-semibold">{rainTime}</strong>
+              <strong className="text-slate-900 dark:text-white font-semibold">{hasWeather ? rainTime : '-'}</strong>
             </div>
 
             {/* Top Active Flood Points */}
@@ -677,4 +678,9 @@ ${districts.map(d => `• ${d.name.replace(/^อ\./, '')}: ${d.status}`).join('\
       </div>
     </div>
   );
+}
+
+// Mount the content only while open so its hooks always run in the same order
+export default function CivicShareModal(props) {
+  return props.isOpen ? <CivicShareModalContent {...props} /> : null;
 }

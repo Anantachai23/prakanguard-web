@@ -191,6 +191,7 @@ export function buildNoDataWeather(savedDistrictAnalysis = null, nowDate = new D
       rainAlertLevel: "ไม่มีข้อมูล",
       riskColor: "slate",
       forecast24h: {
+        unavailable: true,
         title: "พยากรณ์ฝนตก",
         status: "ไม่สามารถโหลดข้อมูลได้",
         totalRainMm: 0,
@@ -250,10 +251,10 @@ export async function getLiveSamutPrakanWeather(forceRefresh = false) {
     const daily = primaryData.daily || {};
     const hourly = primaryData.hourly || {};
 
-    const rainProbMax = (daily.precipitation_probability_max && daily.precipitation_probability_max[0]) || 40;
+    const rainProbMax = (daily.precipitation_probability_max && daily.precipitation_probability_max[0]) ?? 0;
     const rainSum = (daily.precipitation_sum && daily.precipitation_sum[0]) || 0;
-    const tempMax = (daily.temperature_2m_max && daily.temperature_2m_max[0]) || 32;
-    const tempMin = (daily.temperature_2m_min && daily.temperature_2m_min[0]) || 25;
+    const tempMax = (daily.temperature_2m_max && daily.temperature_2m_max[0]) ?? '--';
+    const tempMin = (daily.temperature_2m_min && daily.temperature_2m_min[0]) ?? '--';
     const weatherCode = current.weather_code !== undefined ? current.weather_code : 2;
     const windSpeedNow = current.wind_speed_10m ? Math.round(current.wind_speed_10m) : 0;
     const feelsLike = current.apparent_temperature ? Math.round(current.apparent_temperature) : null;
@@ -662,7 +663,7 @@ export async function getLiveSamutPrakanWeather(forceRefresh = false) {
         const todayEp = analyzeSingleDayRain(dHourly, bkkDatePart, true, startIdx, precip, code, rain);
         const tomorrowEp = analyzeSingleDayRain(dHourly, tomorrowDatePart, false, startIdx, 0, 2, 0);
 
-        const temp = dCur.temperature_2m !== undefined ? Math.round(dCur.temperature_2m) : 28;
+        const temp = dCur.temperature_2m !== undefined ? Math.round(dCur.temperature_2m) : '--';
         const distinctProb = todayEp.probability;
 
         let icon = "☀️";
@@ -778,7 +779,7 @@ export async function getLiveSamutPrakanWeather(forceRefresh = false) {
       forecast24h = {
         title: "พยากรณ์ฝนตก",
         status: rainStatusTitle,
-        temp: current.temperature_2m !== undefined ? Math.round(current.temperature_2m) : 28,
+        temp: current.temperature_2m !== undefined ? Math.round(current.temperature_2m) : '--',
         feelsLike,
         totalRainMm: totalRain,
         maxProbability: provinceTodayMaxProb,
@@ -819,17 +820,17 @@ export async function getLiveSamutPrakanWeather(forceRefresh = false) {
     }
 
     const result = {
-      temp: current.temperature_2m ? Math.round(current.temperature_2m) : 28,
+      temp: Number.isFinite(current.temperature_2m) ? Math.round(current.temperature_2m) : '--',
       feelsLike,
       windSpeedKmh: windSpeedNow,
-      humidity: current.relative_humidity_2m || 80,
+      humidity: current.relative_humidity_2m ?? '--',
       weatherDesc: translateWeatherCode(weatherCode),
       rainProbabilityToday: forecast24h?.todayProbability ?? rainProbMax,
       rainTimeWindowToday: forecast24h?.todayTimeWindow ?? peakHour,
       rainContinuousDurationToday: forecast24h?.todayContinuousDuration ?? 'ไม่มีฝนต่อเนื่อง',
-      rainProbabilityTomorrow: forecast24h?.tomorrowProbability ?? 50,
-      rainTimeWindowTomorrow: forecast24h?.tomorrowTimeWindow ?? "15:00 – 17:00 น.",
-      rainContinuousDurationTomorrow: forecast24h?.tomorrowContinuousDuration ?? 'ต่อเนื่อง ~2 ชั่วโมง',
+      rainProbabilityTomorrow: forecast24h?.tomorrowProbability ?? 0,
+      rainTimeWindowTomorrow: forecast24h?.tomorrowTimeWindow ?? '-',
+      rainContinuousDurationTomorrow: forecast24h?.tomorrowContinuousDuration ?? '-',
       rainSumToday: rainSum,
       tempMax,
       tempMin,

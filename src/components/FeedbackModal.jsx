@@ -18,8 +18,7 @@ export const FEEDBACK_CATEGORIES = [
   { id: 'other', label: 'เรื่องอื่นๆ', desc: 'สอบถามหรือประสานงานทั่วไป' }
 ];
 
-export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeedbackSubmitted }) {
-  if (!isOpen) return null;
+function FeedbackModalContent({ isOpen, onClose, theme = 'light', onFeedbackSubmitted }) {
   const isDark = theme === 'dark';
 
   const [category, setCategory] = useState('suggestion');
@@ -339,4 +338,9 @@ export default function FeedbackModal({ isOpen, onClose, theme = 'light', onFeed
       </div>
     </div>
   );
+}
+
+// Mount the content only while open so its hooks always run in the same order
+export default function FeedbackModal(props) {
+  return props.isOpen ? <FeedbackModalContent {...props} /> : null;
 }

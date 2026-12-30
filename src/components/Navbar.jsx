@@ -10,7 +10,7 @@ import {
   CivicStandards
 } from './CivicIcons';
 import RealTimeClock from './RealTimeClock';
-import { 
+import { playCloseSound, 
   playToggleSound, 
   playSelectSound, 
   playReportSound, 

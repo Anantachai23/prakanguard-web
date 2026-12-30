@@ -822,8 +822,9 @@ function renderAIAdvisory() {
   const activeReps = state.reports.filter(r => !r.is_resolved && !r.isResolved);
   const activeSts = (state.officialPoints || []).filter(p => !p.isResolved && Number(p.depthCm ?? 0) > 0);
   const pending = activeReps.filter(r => !r.is_approved && !r.isApproved).length;
-  const l3Count = activeReps.filter(r => r.level === 3).length + activeSts.filter(p => p.level === 3).length;
-  const l2Count = activeReps.filter(r => r.level === 2).length + activeSts.filter(p => p.level === 2).length;
+  const approved = activeReps.filter(r => r.is_approved || r.isApproved);
+  const l3Count = approved.filter(r => r.level === 3).length + activeSts.filter(p => p.level === 3).length;
+  const l2Count = approved.filter(r => r.level === 2).length + activeSts.filter(p => p.level === 2).length;
   const activeVis = state.activeVisitors.length;
   const w = state.liveTelemetry?.weather;
   const tide = state.liveTelemetry?.tide || getFortChulaTideInfo();
@@ -892,7 +893,7 @@ function renderOverviewAutoCleared() {
         r.subdistrict ? h('div', { class: 'text-muted', style: { fontSize: '11px', marginTop: '2px' } }, `ต.${String(r.subdistrict).replace(/^ต\./, '')}`) : null
       ),
       h('td', {}, h('span', { class: 'cell-mono text-muted' }, `~${originalDepth} ซม.`)),
-      h('td', {}, h('div', { style: { fontSize: '11.5px', color: 'var(--text-secondary)', maxWidth: '260px' } }, r.dry_reason || r.dryReason || 'น้ำระบายแห้งสนิท')),
+      h('td', {}, h('div', { style: { fontSize: '11.5px', color: 'var(--text-secondary)', maxWidth: '260px' } }, r.dry_reason || r.dryReason || 'ไม่ได้ระบุ')),
       h('td', {}, h('div', { style: { fontSize: '11px', color: 'var(--text-secondary)' } }, linkedName)),
       h('td', { class: 'cell-mono', style: { fontSize: '11px' } }, timeStr),
       h('td', {}, h('span', { class: 'badge badge-ok' }, 'แห้งปกติ')),
@@ -1250,10 +1251,16 @@ function initReportsMap() {
   });
   state.reportsMap = map;
 
+  // Same providers as the public map: no API key, public use allowed with attribution
+  const osm = (className) => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, className, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+  });
   mapTilesObj = {
-    dark: L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=th&x={x}&y={y}&z={z}', { subdomains: ['0', '1', '2', '3'], maxZoom: 20, attribution: '&copy; Google Maps' }),
-    street: L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=th&x={x}&y={y}&z={z}', { subdomains: ['0', '1', '2', '3'], maxZoom: 20, attribution: '&copy; Google Maps' }),
-    satellite: L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=th&x={x}&y={y}&z={z}', { subdomains: ['0', '1', '2', '3'], maxZoom: 20, attribution: '&copy; ภาพถ่ายดาวเทียม Google' })
+    dark: osm('pg-dark-tiles'),
+    street: osm(''),
+    satellite: L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {
+      maxNativeZoom: 14, maxZoom: 19, attribution: '<a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX (Contains modified Copernicus Sentinel data 2024)'
+    })
   };
 
   setMapTileLayer(state.theme === 'light' ? 'street' : 'dark');
